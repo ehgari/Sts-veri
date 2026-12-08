@@ -160,7 +160,7 @@ a{color:var(--acc2)}
 </section>
 
 <section id="settings" class="page">
- <h2>Veri <span class="small">· sürüm 11.2</span></h2>
+ <h2>Veri <span class="small">· sürüm 11.3</span></h2>
  <div class="card">
   <h3>API-Football</h3>
   <input id="apiKey" type="password" placeholder="API anahtarı">
@@ -392,9 +392,11 @@ function signals(pr,t){
  if(t==="u05")return !!(Fv&&Fv[0]+Fv[1]===0);
  return true;
 }
+/* İlk yarı kesinleşti mi: skor var ve maç 1. yarıda/başlamamış değil */
+function htDone(m){return hasPart(m,"HT")&&!["NS","TBD","1H","PST","CANC"].includes(m.status)&&(isFinished(m)||isLive(m)&&m.status!=="1H");}
 /* Sonuç: true=tuttu, false=tutmadı, null=değerlendirilemez */
 function evalType(pr,m,t){
- let H=rpair(pr.ht),Fv=rpair(pr.ft),aH=hasPart(m,"HT")?[sc(m,"HT","H"),sc(m,"HT","A")]:null,aF=isFinished(m)?[sc(m,"FT","H"),sc(m,"FT","A")]:null;
+ let H=rpair(pr.ht),Fv=rpair(pr.ft),aH=htDone(m)?[sc(m,"HT","H"),sc(m,"HT","A")]:null,aF=isFinished(m)?[sc(m,"FT","H"),sc(m,"FT","A")]:null;
  switch(t){
   case "hs":return H&&aH?H[0]===aH[0]&&H[1]===aH[1]:null;
   case "fs":return Fv&&aF?Fv[0]===aF[0]&&Fv[1]===aF[1]:null;
