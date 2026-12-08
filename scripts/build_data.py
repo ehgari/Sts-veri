@@ -63,7 +63,17 @@ def main():
            "rows": rows, "fixtures": up}
     with open("sts-data.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    # Açılışta hızlı güncelleme için küçük dosya: son 14 gün + fikstür
+    def dt(d):
+        for f in ("%d/%m/%Y", "%d/%m/%y"):
+            try: return datetime.datetime.strptime(d, f).date()
+            except ValueError: pass
+    since = datetime.date.today() - datetime.timedelta(days=14)
+    recent = {**out, "rows": [r for r in rows if (dt(r[0]) or since) >= since]}
+    with open("sts-recent.json", "w", encoding="utf-8") as f:
+        json.dump(recent, f, ensure_ascii=False, separators=(",", ":"))
     print("\n".join(log)); print(f"Toplam {len(rows)} maç, {len(up)} fikstür")
+    print(f"Son 14 gün: {len(recent['rows'])} maç")
     if not rows: sys.exit(1)
 
 if __name__ == "__main__":
