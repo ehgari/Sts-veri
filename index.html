@@ -93,7 +93,7 @@ a{color:var(--acc2)}
 .star{background:none;border:0;color:var(--muted);font-size:19px;line-height:1;padding:0 2px;cursor:pointer}.star.on{color:var(--acc2)}
 .mc{cursor:pointer}.foot{margin-top:6px}
 .cov{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}.cov.low{color:var(--orange);border-color:rgba(245,158,11,.5)}.cov.bad{color:var(--red);border-color:rgba(239,68,68,.4)}
-#filters .flbl{font-size:10px;color:var(--muted);margin:0 0 3px 2px;text-transform:uppercase;letter-spacing:1px}#filters select{margin-top:0}
+.fsum{width:100%;height:30px;margin-bottom:6px;border:1px solid var(--line);background:var(--panel);color:var(--acc2);border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;text-align:left;padding:0 10px}.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:8px}#filters .flbl{font-size:10px;color:var(--muted);margin:0 0 3px 2px;text-transform:uppercase;letter-spacing:1px}#filters select{margin-top:0}
 .desc{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}.desc p{margin:0 0 6px}
 .desc table,.wk{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.desc td,.wk td,.wk th{padding:4px 2px;border-bottom:1px solid var(--line);text-align:left}.wk th{color:var(--muted);font-weight:600}
 .hint{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;border-color:var(--acc)}
@@ -121,11 +121,11 @@ a{color:var(--acc2)}
   <div class="stat"><div class="lbl">Yaklaşan</div><span class="val" id="statUpcoming">0</span></div>
   <div class="stat"><div class="lbl">Seçtiğim</div><span class="val" id="statFollowed">0</span></div>
  </div>
- <div id="fs-overview"><div id="filters">
+ <div id="fs-overview"><div id="filters"><button class="fsum" id="fSum"></button><div id="fBody">
   <div class="flbl">Son maç</div><div class="chips" id="winChips"></div>
   <div class="flbl">Başarı dönemi · Lig</div><div class="chips" id="perChips"></div>
   <select id="typeSel"></select>
- </div></div>
+ </div></div></div>
  <div class="card"><h3>En iyi 5 yaklaşan maç</h3><div id="bulletin"></div></div>
  <div class="card"><h3>Seçtiğim maçlar</h3><div id="pickSummary"></div><div id="overviewPicks"></div></div>
 </section>
@@ -140,6 +140,7 @@ a{color:var(--acc2)}
   <input id="teamSearch" type="search" placeholder="Takım ara">
  </div>
  <div class="chips" id="sortChips"></div>
+ <div id="predRow"></div>
  <div id="matchList"></div>
  <button class="btn" id="moreBtn" style="display:none">Daha fazla</button>
 </section>
@@ -155,13 +156,14 @@ a{color:var(--acc2)}
 
 <section id="picks" class="page">
  <h2>Seçimlerim</h2>
+ <div id="fs-picks"></div>
  <div id="pickSummary2"></div>
  <div id="pickHistory"></div>
  <div id="pickList"></div>
 </section>
 
 <section id="settings" class="page">
- <h2>Veri <span class="small">· sürüm 12.0</span></h2>
+ <h2>Veri <span class="small">· sürüm 12.1</span></h2>
  <div class="card">
   <h3>API-Football</h3>
   <input id="apiKey" type="password" placeholder="API anahtarı">
@@ -206,7 +208,7 @@ let isFetching=false,busy=false;
 const ui={day:"week",status:"all",sort:"date",scope:"all",shown:40,mdType:"fs"};
 const DEFAULT_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/main/sts-data.json"; /* GitHub kurulunca: https://raw.githubusercontent.com/KULLANICI/REPO/main/sts-data.json */
 const PERIODS=[["10w","10 hafta",70],["1y","1 yıl",365],["2y","2 yıl",730],["4y","4 yıl",1461]];
-let F=Object.assign({win:8,period:"10w",leagueOn:true,type:"skor",protoLeague:""},settings.F||{});
+const FDEF={win:8,period:"10w",leagueOn:true,type:"skor",protoLeague:""},FPAGES=["overview","matches","protocols","picks"];let FT=settings.FT||{};FPAGES.forEach(pg=>FT[pg]=Object.assign({},FDEF,settings.F||{},FT[pg]||{}));let curPage="overview",F=FT.overview;
 if(!settings.v11){F.win=8;F.period="10w";settings.v11=1;saved=[...new Set(saved.map(c=>String(c).replace(/(İYS|IYS|MS)$/,"")))];boosts={};settings.F=F;}
 if(!settings.firstRun)settings.firstRun=Date.now();
 if(settings.k12!==3){settings.k12=3;saved=saved.filter(b=>!/^12KOM/.test(b));for(const k in boosts)if(/^12KOM/.test(k))delete boosts[k];}
@@ -484,7 +486,7 @@ function domLeague(m,has){let L=leagueOf(m);if(has(L))return L;for(const [idx,k]
 let SCAN=null;
 async function computeScan(){
  if(SCAN&&SCAN.ver===settings.dataVer)return SCAN;
- let c=load("STS_SCAN",null);if(c&&c.ver===settings.dataVer)return SCAN=c;
+ let c=load("STS_SCAN",null);if(c&&c.ver===settings.dataVer&&c.C&&c.C13&&c.C.length===4)return SCAN=c;
  let now=Date.now(),cut=PERIODS.map(p=>now-p[2]*864e5),list=uniqFinished.filter(m=>tOf(m)>=cut[3]).sort((a,b)=>tOf(a)-tOf(b));
  let B=[{},{},{},{}],B13=[{},{},{},{}],RR={};
  const add=(o,lk,b,t,r)=>{let x=o[lk]||(o[lk]={}),q=x[b]||(x[b]={}),cc=q[t]||(q[t]=[0,0]);cc[1]++;if(r)cc[0]++;};
@@ -519,6 +521,11 @@ function statLeague(m){
  for(const [idx,k] of [[homeIdx,m._hk||teamKey(m.home)],[awayIdx,m._ak||teamKey(m.away)]]){let l=idx.get(k);if(l&&l.length&&S[leagueOf(l[0])])return leagueOf(l[0]);}
  return null;
 }
+const s0=p=>p?sgn(...p).replace("X","0"):"?";
+function outTxt(b,t){let H=rpair(b.ht),Fv=rpair(b.ft);if(t==="hr")return "· "+s0(H);if(t==="fr")return "· "+s0(Fv);if(t==="hf"||t==="rev")return "· "+s0(H)+"/"+s0(Fv);if(t==="o35"||t==="h25")return "· Üst";if(t==="u05")return "· 0-0";return "";}
+function predOf(m){let b=bestFor(m,"hf");return b?s0(rpair(b.ht))+"/"+s0(rpair(b.ft)):"";}
+function renderPred(){const O=["1/1","1/0","1/2","0/1","0/0","0/2","2/1","2/0","2/2"];
+ $("predRow").innerHTML=`<div class="chips" style="grid-auto-flow:row;grid-template-columns:1fr"><button class="chip ${ui.pred?"active":""}" onclick="ui.predOpen=!ui.predOpen;renderPred()">Tahmin İY/MS${ui.pred?": "+ui.pred:""} ${ui.predOpen?"▲":"▼"}</button></div>`+(ui.predOpen?`<div class="pgrid">${O.map(v=>`<button class="chip ${ui.pred===v?"active":""}" onclick="ui.pred=ui.pred==='${v}'?'':'${v}';ui.predOpen=false;ui.shown=40;renderPred();renderMatches()">${v}</button>`).join("")}<button class="chip" onclick="ui.pred='';ui.predOpen=false;renderPred();renderMatches()">Temizle</button></div>`:"");}
 function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">+${r.boost}⚡</span>`:"")+(r.low?` <span class="lowtag">az veri</span>`:"");}
 /* Maç için en iyi protokol (önce yıldızlı protokoller), seçili türe göre */
 function bestFor(m,t){
@@ -560,7 +567,7 @@ function matchCard(m){
  let b=bestFor(m),body="";
  if(b){
   body=`<div class="pr2">${lineHtml(m,b,"HT")}${lineHtml(m,b,"FT")}</div><div class="pbase"><span>Protokol: ${esc(b.base)}${saved.includes(b.base)?" ★":""}</span><span class="tot">Toplam ${pctTxt(rate(b.base,"skor",statLeague(m)))}</span></div>`;
-  if(!["skor","hs","fs"].includes(F.type)){let r=rate(b.base,F.type,statLeague(m));body=`<div class="pl mk"><b>${esc(TYPE_NAME[F.type])}</b><span class="pp">${pctTxt(r)}</span>${tickHtml(evalType(b,m,F.type),m)}</div>`+body;}
+  if(!["skor","hs","fs"].includes(F.type)){let r=rate(b.base,F.type,statLeague(m));body=`<div class="pl mk"><b>${esc(TYPE_NAME[F.type])} ${outTxt(b,F.type)}</b><span class="pp">${pctTxt(r)}</span>${tickHtml(evalType(b,m,F.type),m)}</div>`+body;}
  }else if(predsFor(m).size&&SIGNAL_TYPES.has(F.type))body=`<div class="small">${esc(TYPE_NAME[F.type])} sinyali yok</div>`;
  return `<div class="mc ${live?"st-live":""}" onclick="openMatch('${esc(id)}')">
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span>${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>
@@ -576,9 +583,10 @@ function renderFilters(){
  renderChips("winChips",[3,4,5,6,7,8,9,10].map(n=>[String(n),String(n)]),String(F.win),async v=>{F.win=+v;saveF();await refresh();});
  renderChips("perChips",[...PERIODS.map(p=>[p[0],p[1]]),["lg",F.leagueOn?"Lig ✓":"Tüm ligler"]],F.period,async v=>{if(v==="lg"){F.leagueOn=!F.leagueOn;saveF();renderFilters();renderAll();return;}F.period=v;saveF();await refresh();});
  $("perChips").lastChild.classList.toggle("active",F.leagueOn);
+ $("fSum").textContent=`Son ${F.win} · ${PERIODS.find(p=>p[0]===F.period)[1]} · ${F.leagueOn?"Lig ✓":"Tüm ligler"} · ${TYPE_NAME[F.type]} ${ui.fOpen?"▲":"▼"}`;$("fBody").style.display=ui.fOpen?"block":"none";
  $("typeSel").innerHTML=TYPES.map(([v,t])=>`<option value="${v}" ${v===F.type?"selected":""}>${t}</option>`).join("");
 }
-function saveF(){settings.F=F;storeSmall();}
+function saveF(){FT[curPage]=F;settings.FT=FT;storeSmall();}
 async function refresh(){renderFilters();await computeStats();renderAll();}
 function placeFilters(page){let slot=$("fs-"+page);if(slot)slot.appendChild($("filters"));$("filters").style.display=slot?"block":"none";$("protoLeagueRow").style.display=page==="protocols"&&F.leagueOn?"flex":"none";}
 
@@ -587,7 +595,7 @@ function renderChips(id,items,cur,on){
  $(id).innerHTML=items.map(([v,t])=>`<button class="chip ${v===cur?"active":""}" data-v="${v}">${t}</button>`).join("");
  $(id).querySelectorAll(".chip").forEach(b=>b.onclick=()=>on(b.dataset.v));
 }
-function renderStatic(){
+function renderStatic(){renderPred();
  renderChips("dayChips",[["yest","Dün"],["today","Bugün"],["tom","Yarın"],["week","±7 Gün"],["all","Tümü"]],ui.day,v=>{ui.day=v;ui.shown=40;renderStatic();renderMatches();});
  renderChips("statusChips",[["all","Tümü"],["up","Bekleyen"],["live","Canlı"],["done","Biten"]],ui.status,v=>{ui.status=v;ui.shown=40;renderStatic();renderMatches();});
  renderChips("sortChips",[["date","Tarihe göre"],["success","Başarıya göre"]],ui.sort,v=>{ui.sort=v;renderStatic();renderMatches();});
@@ -621,7 +629,7 @@ function filteredMatches(){
  let L=$("leagueFilter").value,q=norm($("teamSearch").value);
  let arr=matches.filter(m=>{if(m._dup)return false;let t=tOf(m);if(t<from||t>=to)return false;if(L&&leagueOf(m)!==L)return false;
   if(q&&!norm(m.home).includes(q)&&!norm(m.away).includes(q))return false;
-  if(ui.status==="up")return isUpcoming(m);if(ui.status==="live")return isStarted(m);if(ui.status==="done")return isFinished(m);return true;});
+  if(ui.pred&&predOf(m)!==ui.pred)return false;if(ui.status==="up")return isUpcoming(m);if(ui.status==="live")return isStarted(m);if(ui.status==="done")return isFinished(m);return true;});
  if(ui.sort==="success")arr=arr.map(m=>[m,bestPct(m)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
  else arr.sort((a,b)=>ui.day==="all"?tOf(b)-tOf(a):tOf(a)-tOf(b));
  return arr;
@@ -635,11 +643,11 @@ function protoRows(){
  let lg=F.leagueOn?F.protoLeague:null,list=basesFor(F.win);
  saved.forEach(b=>{if(!list.includes(b))list.push(b);});Object.keys(boosts).forEach(b=>{if(!list.includes(b))list.push(b);});
  let cur=new Set(basesFor(F.win));
- return list.filter(b=>ui.scope==="saved"?saved.includes(b):ui.scope==="boost"?boosts[b]>0:cur.has(b)&&!/^12KOM/.test(b))
+ return list.filter(b=>ui.scope==="saved"?saved.includes(b):ui.scope==="boost"?boosts[b]>0:cur.has(b))
   .map(b=>({b,r:rate(b,F.type,lg)})).sort((x,y)=>y.r.score-x.r.score||y.r.tot-x.r.tot);
 }
 function renderProtocols(){
- let k12="12KOM"+F.win,rows=protoRows().slice(0,Number($("protocolLimit").value));if(ui.scope==="all")rows.unshift({b:k12,r:rate(k12,F.type,F.leagueOn?F.protoLeague:null),pin:1});let lg=F.leagueOn?F.protoLeague:"Tüm ligler",per=PERIODS.find(p=>p[0]===F.period)[1];
+ let k12="12KOM"+F.win,rows=protoRows().slice(0,Number($("protocolLimit").value));let lg=F.leagueOn?F.protoLeague:"Tüm ligler",per=PERIODS.find(p=>p[0]===F.period)[1];
  let head=ui.scope==="boost"&&rows.length?`<button class="btn btn-red" style="margin-bottom:8px" onclick="resetBoost()">Tüm güçlendirmeleri sıfırla</button>`:"";
  $("protocolList").innerHTML=head+(rows.length?rows.map(({b,r})=>{let on=saved.includes(b),open=ui.openProto===b;
   return `<div class="pc-card${b.startsWith("12KOM")?" pin":""}" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
@@ -671,7 +679,7 @@ function setMd(v){ui.mdType=v;renderBulletin();renderMatches();renderPicks();}
 async function toggleLeague(){F.leagueOn=!F.leagueOn;saveF();renderFilters();renderAll();}
 function detailHtml(m){
  let t=ui.mdType||"fs",L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1];
- if(ui.best)return bestHtml(m,t);
+ if(ui.best){try{return bestHtml(m,t);}catch(e){return '<div class="det empty">En iyi hatası: '+esc(e.message)+'</div>';}}
  let list=[...allPreds(m).values()].map(p=>({p,r:rate(p.base,t==="hf"?"skor":t,L)})).sort((a,b)=>b.r.score-a.r.score||b.r.tot-a.r.tot).slice(0,10);
  let lgTxt=!F.leagueOn?"Tüm ligler":L?(L===leagueOf(m)?L:L+" (takımın kendi ligi)"):"Tüm ligler (bu lig için veri yok)";
  const chip=(v,txt)=>`<button class="chip ${t===v?"active":""}" onclick="setMd('${v}')">${txt}</button>`;
@@ -683,13 +691,14 @@ function detailHtml(m){
    <span class="pp">${pctTxt(r)}<small>${r.hit}/${r.tot}</small></span></div>`).join(""):'<div class="empty">Bu maç için geçmiş veri yok.</div>'}
  </div>`;
 }
-async function toggleBest(){ui.best=!ui.best;if(ui.best&&!(SCAN&&SCAN.ver===settings.dataVer)){renderBulletin();renderMatches();renderPicks();await computeScan();}renderBulletin();renderMatches();renderPicks();}
+async function toggleBest(){ui.best=!ui.best;ui.bestErr="";if(ui.best&&!(SCAN&&SCAN.ver===settings.dataVer)){renderBulletin();renderMatches();renderPicks();try{await computeScan();}catch(e){SCAN=null;ui.bestErr=String(e&&e.message||e);finishStats();}}renderBulletin();renderMatches();renderPicks();}
 function bestHtml(m,t){
  const chip=(v,txt)=>`<button class="chip ${t===v?"active":""}" onclick="setMd('${v}')">${txt}</button>`;
  let head=`<div class="det" onclick="event.stopPropagation()"><div class="small">En iyi: tüm ayarlar taranır (son 3-10 maç · 10 hafta-4 yıl · lig açık/kapalı)</div>
   <div class="chips">${chip("hs","İYS")}${chip("fs","MS")}${chip("hf","İYS/MS")}<button class="chip active" onclick="toggleBest()">En iyi ✓</button></div>`;
+ if(ui.bestErr)return head+'<div class="empty">Tarama hatası: '+esc(ui.bestErr)+'</div></div>';
  if(!(SCAN&&SCAN.ver===settings.dataVer))return head+'<div class="empty">Taranıyor... (ilk seferde biraz sürer, sonra hazır)</div></div>';
- let tt=t==="hf"?"skor":t,{out,K,hist}=bestList(m,tt);
+ let tt=t==="hf"?"skor":t,out,K,hist;try{({out,K,hist}=bestList(m,tt));}catch(e){return head+'<div class="empty">Hesap hatası: '+esc(e.message)+'</div></div>';}
  if(!out.length)return head+'<div class="empty">Bu maç için geçmiş veri yok.</div></div>';
  let sug=K?`<div class="mrow sug"><span class="rk">★</span><span class="pb">Önerilen · 13BEST</span><span>${K.ht&&tt!=="fs"?`İY <b>${K.ht.h}:${K.ht.a}</b>${tickHtml(evalType(K,m,"hs"),m)}`:""}${K.ft&&tt!=="hs"?` MS <b>${K.ft.h}:${K.ft.a}</b>${tickHtml(evalType(K,m,"fs"),m)}`:""}</span><span class="pp">%${hist.pct.toFixed(1)}<small>${hist.hit}/${hist.tot} geçmiş</small></span></div>`:"";
  return head+sug+out.map((r,i)=>`<div class="mrow"><span class="rk">${i+1}</span><span class="pb">${esc(r.p.base)}</span>
@@ -705,8 +714,10 @@ function resetBoost(b){if(b)delete boosts[b];else boosts={};storeSmall();renderA
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");$(b.dataset.page).classList.add("active");placeFilters(b.dataset.page);window.scrollTo(0,0);
+ b.classList.add("active");$(b.dataset.page).classList.add("active");let pg=b.dataset.page;let sw=FT[pg]&&pg!==curPage;if(sw){curPage=pg;F=FT[pg];}placeFilters(pg);window.scrollTo(0,0);
+ if(sw)refresh();
 });
+$("fSum").onclick=()=>{ui.fOpen=!ui.fOpen;renderFilters();};
 $("moreBtn").onclick=()=>{ui.shown+=40;renderMatches();};
 $("leagueFilter").onchange=()=>{ui.shown=40;renderMatches();};
 let st;$("teamSearch").oninput=()=>{clearTimeout(st);st=setTimeout(()=>{ui.shown=40;renderMatches();},250);};
