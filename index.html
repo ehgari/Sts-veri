@@ -160,7 +160,7 @@ a{color:var(--acc2)}
 </section>
 
 <section id="settings" class="page">
- <h2>Veri <span class="small">· sürüm 11.3</span></h2>
+ <h2>Veri <span class="small">· sürüm 11.4</span></h2>
  <div class="card">
   <h3>API-Football</h3>
   <input id="apiKey" type="password" placeholder="API anahtarı">
@@ -208,6 +208,7 @@ const PERIODS=[["10w","10 hafta",70],["1y","1 yıl",365],["2y","2 yıl",730],["4
 let F=Object.assign({win:8,period:"10w",leagueOn:true,type:"skor",protoLeague:""},settings.F||{});
 if(!settings.v11){F.win=8;F.period="10w";settings.v11=1;saved=[...new Set(saved.map(c=>String(c).replace(/(İYS|IYS|MS)$/,"")))];boosts={};settings.F=F;}
 if(!settings.firstRun)settings.firstRun=Date.now();
+if(!settings.k12){settings.k12=1;saved=saved.filter(b=>!/^12KOM.*x/.test(b));for(const k in boosts)if(/^12KOM.*x/.test(k))delete boosts[k];}
 if(!settings.apiRange)settings.apiRange="1";
 if(!settings.dataVer)settings.dataVer=1;
 
@@ -337,7 +338,7 @@ function addHalfWin(s,list,part,side){if(!s)return null;let w=list.filter(x=>{le
 const SUFS=["İYS","MS"];
 const BASE_TYPES=["1E","2D","3ET","4TD","5ED","6ETD","7EKD","8EH","9HD","10KOM","11KOM"];
 const COMBO12=[];["1E","3ET","8EH"].forEach(e=>["2D","4TD","9HD"].forEach(d=>COMBO12.push([e,d])));
-function basesFor(n){return [...BASE_TYPES.map(t=>t+n),...COMBO12.map(([e,d])=>"12KOM"+e+n+"x"+d+n)];}
+function basesFor(n){return [...BASE_TYPES.map(t=>t+n),"12KOM"+n];}
 function baseOf(code){return String(code).replace(/(İYS|IYS|MS)$/,"");}
 function isCombo(b){return /KOM/.test(b);}
 function protocolsFor(m,part,N){
@@ -363,7 +364,9 @@ function protocolsFor(m,part,N){
   if(vals.length){let h=avg(vals.map(x=>x.h)),a=avg(vals.map(x=>x.a)),os=Math.min(...vals.map(x=>x.os));if(h>=a)h+=1;else a+=1;res.push({code:"11KOM"+n+suf,h,a,os});}
   /* 12KOM - B seçeneği: sadece aynı pencere */
   let evs=[["1E",s1],["3ET",s3],["8EH",s8]].filter(x=>x[1]),deps=[["2D",s2],["4TD",s4],["9HD",s9]].filter(x=>x[1]);
-  evs.forEach(([eh,ev])=>deps.forEach(([dh,dv])=>res.push({code:"12KOM"+eh+n+"x"+dh+n+suf,h:avg([ev.h,dv.h]),a:avg([ev.a,dv.a]),os:Math.min(ev.os,dv.os)})));
+  /* Pencere başına tek 12KOM: 9 ev×deplasman eşleşmesinin (1E/3ET/8EH × 2D/4TD/9HD) ortalaması */
+  if(evs.length&&deps.length){let pr=[];evs.forEach(([,ev])=>deps.forEach(([,dv])=>pr.push({h:avg([ev.h,dv.h]),a:avg([ev.a,dv.a]),os:Math.min(ev.os,dv.os)})));
+   res.push({code:"12KOM"+n+suf,h:avg(pr.map(x=>x.h)),a:avg(pr.map(x=>x.a)),os:Math.min(...pr.map(x=>x.os))});}
  }
  return res;
 }
@@ -414,7 +417,7 @@ const STAT_TYPES=["hs","fs","hr","fr","hf","rev","o35","h25","u05"];
 
 /* ---------- Başarı istatistiği: dönem + pencere bazında, lig ayrımlı, cihazda önbellekli ---------- */
 let S={},statInfo={count:0};const memStats=new Map();
-function statKey(){return settings.dataVer+"|"+F.period+"|"+F.win;}
+function statKey(){return "p2|"+settings.dataVer+"|"+F.period+"|"+F.win;}
 async function computeStats(force){
  let key=statKey();
  if(!force&&memStats.has(key)){({S,statInfo}=memStats.get(key));return finishStats();}
@@ -469,8 +472,7 @@ function bestPct(m){let b=bestFor(m);return b?b.r.score:0;}
 /* ---------- Protokol açıklamaları ---------- */
 const DESC={"1E":"Ev sahibinin kendi evindeki son {n} maçının skor ortalaması.","2D":"Deplasman takımının deplasmandaki son {n} maçının skor ortalaması.","3ET":"Ev sahibinin aynı ligde, evindeki son {n} maçının ortalaması.","4TD":"Deplasman takımının aynı ligde, deplasmandaki son {n} maçının ortalaması.","5ED":"İki takımın aynı ev/deplasman düzenindeki son {n} karşılaşmasının ortalaması.","6ETD":"İki takımın aynı ligdeki son {n} karşılaşmasının ortalaması.","7EKD":"1E ve 2D'nin ortalaması: ev sahibinin evdeki, deplasmanın deplasmandaki son {n} maçı.","8EH":"1E'ye ek olarak ev sahibinin bu {n} maçta galip gelme oranı ev golüne eklenir.","9HD":"2D'ye ek olarak deplasmanın bu {n} maçta galip gelme oranı deplasman golüne eklenir.","10KOM":"1E ve 2D kombinasyonu (son {n} maç).","11KOM":"1E, 2D, 3ET, 4TD, 8EH ve 9HD'nin ortalaması; önde görünen tarafa +1 gol eklenir."};
 function describe(b){
- let m=b.match(/^12KOM([A-Z]+)(\d+)x([A-Z]+)\d+$/);
- if(m)return `${m[1]}${m[2]} ile ${m[3]}${m[2]} protokollerinin ortalaması (ev tarafı × deplasman tarafı, aynı pencere).`;
+ if(/^12KOM\d+$/.test(b)){let n=b.slice(5);return `Ev tarafı (1E${n}, 3ET${n}, 8EH${n}) ile deplasman tarafı (2D${n}, 4TD${n}, 9HD${n}) protokollerinin 9 eşleşmesinin ortalaması (son ${n} maç).`;}
  let k=b.replace(/\d+$/,""),n=b.match(/\d+$/)?.[0];return (DESC[k]||"").replace("{n}",n);
 }
 
