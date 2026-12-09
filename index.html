@@ -102,6 +102,7 @@ a{color:var(--acc2)}
 .pk-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 8px;align-items:center;border-radius:9px;padding:6px 8px;margin-top:4px;font-size:12px;background:var(--panel2);border-left:3px solid transparent;opacity:.45}
 .pk-row.on{opacity:1;border-left-color:var(--acc);background:rgba(212,175,55,.12)}
 .pk-row .pt{color:var(--muted);font-size:11px}.pk-row.on .pt{color:var(--acc2)}
+.pkm{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:12px 12px 90px}.pkm .pkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pk-act{display:block;width:100%;text-align:left;font-size:12px;margin-bottom:8px}
 .mrow{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center;background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:4px;font-size:12px}
 .mrow .rk{color:var(--muted);font-weight:700;grid-row:span 2}.mrow .pb{font-weight:700}.mrow .pp{grid-row:span 2;grid-column:3;grid-row-start:1;text-align:right;color:var(--acc2);font-weight:700}.mrow .pp small{display:block;color:var(--muted);font-weight:500}
@@ -213,6 +214,7 @@ a{color:var(--acc2)}
  <button data-page="settings"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Veri</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div id="pkModal" class="pkm" style="display:none" onclick="if(event.target===this){ui.pkOpen=null;renderPicks()}"></div>
 <div id="pk" onclick="pkClose()"></div>
 
 <script>
@@ -738,7 +740,7 @@ function matchCard(m,o){o=o||{};
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>${top}</div>
   <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
   ${body}<div class="foot">${covHtml(m)}${b?`<button class="ib${b.r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(b.base)}')">⚡ Güçlendir${b.r.boost?" +"+b.r.boost:""}</button>`:""}<span class="fr2"><button class="star ${picked?"on":""}" onclick="event.stopPropagation();togglePick('${esc(id)}')">${picked?"★":"☆"}</button><span class="more">${ui.openMatch===id?"▲ Kapat":"▼ En iyi "+LIST_N+" protokol"}</span></span></div>
-  ${note}${ui.openMatch===id?detailHtml(m):""}
+  ${note}${o.pks?pselBtn(id):""}${ui.openMatch===id?detailHtml(m):""}
  </div>`;
 }
 
@@ -897,6 +899,17 @@ async function fullScan(){
 function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
 /* Seçimlerim kartı: maç başına TEK kart, içinde o maçın bütün seçimleri satır satır (aktif renkli, pasif soluk) */
 function pickTick(q,m){if(!q.b)return "";let pr=predsFor(m).get(q.b);return pr?tickHtml(evalType(pr,m,q.t),m):"";}
+/* Seçimler penceresi (tam ekran): o maçın her seçimi ana kart gibi; aktif yapılan üstteki "Aktif seçimlerim"e satır olur */
+function pkList(id){return psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id&&q.b);}
+function pselBtn(id){let n=pkList(id).length;return n?`<div style="margin-top:6px" onclick="event.stopPropagation()"><button class="chip" onclick="ui.pkOpen='${esc(id)}';renderPkModal()">Seçimler (${n}) ▸</button></div>`:"";}
+function pkPct(q,m){let pr=predsFor(m).get(q.b);if(!pr)return q.pct!=null?" · %"+q.pct:"";let r=rateM(pr,q.t,statLeague(m));return " · %"+r.pct.toFixed(1);}
+function renderPkModal(){let el=$("pkModal");if(!el)return;let id=ui.pkOpen,m=id&&findMatch(id);if(!m||!pkList(id).length){el.style.display="none";el.innerHTML="";return;}
+ let rows=pkList(id).map(([q,k])=>{let pr=predsFor(m).get(q.b),r=pr?rateM(pr,q.t,statLeague(m)):null;
+  return `<div class="mc" style="${q.on?"border-color:var(--acc)":"opacity:.6"}"><div class="meta"><span class="lg">${esc(tgtName(q.t))}</span><span class="dt">${esc(q.b)}</span><span class="tot">%${r?r.pct.toFixed(1):q.pct??"-"}</span></div>
+  <div class="pl mk"><b>${esc(pr?predTxt(pr,q.t):q.txt)}</b>${pr?tickHtml(evalType(pr,m,q.t),m):""}</div>
+  <div class="pnote">${r?r.hit+"/"+r.tot+" tutarlı · ":""}${esc(describe(q.b)).slice(0,140)}</div>
+  <div class="foot"><button class="chip ${q.on?"active":""}" onclick="pickOn(${k});renderPkModal()">${q.on?"Aktif ✓ (pasif yap)":"Aktif yap"}</button><button class="ib" onclick="pickDel(${k})">✕ Sil</button></div></div>`;}).join("");
+ el.innerHTML=`<div class="pkh"><b>${esc(m.home)} - ${esc(m.away)}</b><button class="chip" onclick="ui.pkOpen=null;renderPicks()">✕ Kapat</button></div><div class="small" style="margin-bottom:8px">${esc(leagueOf(m))} · ${esc(formatDateTime(m.date))}</div>${rows}`;el.style.display="block";}
 function pickCard(m){
  let id=fixtureId(m),fin=isFinished(m),live=isStarted(m),rows=psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id);
  let ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
@@ -909,11 +922,11 @@ function pickCard(m){
 }
 function renderPicks(){
  let arr=matches.filter(m=>picks.includes(fixtureId(m))).sort((a,b)=>tOf(b)-tOf(a)),shown=arr.filter(cardOk);
- let html=shown.length?shown.map(pickCard).join(""):arr.length?'<div class="empty">Filtreye uygun seçim yok.</div>':'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
- let act=psel.map((q,k)=>[q,k]).filter(([q])=>q.on),am=new Map(matches.filter(m=>picks.includes(fixtureId(m))).map(m=>[fixtureId(m),m]));
+ let html=shown.length?shown.map(m=>matchCard(m,{boost:true,pks:true})).join(""):arr.length?'<div class="empty">Filtreye uygun seçim yok.</div>':'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
+ let act=psel.map((q,k)=>[q,k]).filter(([q])=>q.on&&q.b),am=new Map(matches.filter(m=>picks.includes(fixtureId(m))).map(m=>[fixtureId(m),m]));
  let top=`<button class="chip pk-act ${ui.pkAct?"active":""}" onclick="ui.pkAct=!ui.pkAct;renderPicks()">${ui.pkAct?"▲":"▼"} Aktif seçimlerim (${act.length})</button>`+
-  (ui.pkAct?(act.length?act.map(([q,k])=>{let m=am.get(q.id);return m?`<div class="pk-row on"><span class="pt">${esc(tgtName(q.t))}</span><span><b>${esc(m.home)} - ${esc(m.away)}</b> · ${esc(q.txt||"-")}${pickTick(q,m)}</span><span class="pt">${esc(formatDateTime(m.date).slice(0,5))}</span><button class="ib" onclick="pickOn(${k})">Pasif yap</button></div>`:"";}).join(""):'<div class="empty">Aktif seçim yok. Maç kartındaki satıra basarak aktif yap.</div>'):"");
- $("pickList").innerHTML=top+html;$("overviewPicks").innerHTML=html;
+  (ui.pkAct?(act.length?act.map(([q,k])=>{let m=am.get(q.id);return m?`<div class="pk-row on"><span class="pt">${esc(tgtName(q.t))}</span><span><b>${esc(m.home)} - ${esc(m.away)}</b> · ${esc(q.txt||"-")}${pickTick(q,m)} <span class="pt">${esc(q.b)}${pkPct(q,m)}</span></span><span class="pt">${esc(formatDateTime(m.date).slice(0,5))}</span><button class="ib" onclick="pickOn(${k})">Pasif yap</button></div>`:"";}).join(""):'<div class="empty">Aktif seçim yok. Maç kartındaki satıra basarak aktif yap.</div>'):"");
+ $("pickList").innerHTML=top+html;$("overviewPicks").innerHTML=html;renderPkModal();
  let tot={hs:[0,0],fs:[0,0]},open=0,weeks=new Map();
  arr.forEach(m=>{let b=bestFor(m,"skor");if(!b)return;let w=weekStart(tOf(m));if(!weeks.has(w))weeks.set(w,{hs:[0,0],fs:[0,0]});let any=false;
   ["hs","fs"].forEach(t=>{let r=evalType(b,m,t);if(r===null){any=true;return;}tot[t][1]++;weeks.get(w)[t][1]++;if(r){tot[t][0]++;weeks.get(w)[t][0]++;}});if(any)open++;});
