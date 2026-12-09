@@ -3,6 +3,7 @@ Sadece İY + MS skoru olan 22 ana lig alınır. Kullanım:
   python scripts/build_data.py            # son 4 yıl + bu sezon, internetten
   python scripts/build_data.py --local DIR  # DIR içindeki data*.zip dosyalarından
 """
+import extra_sources as X
 import csv, io, json, sys, os, zipfile, datetime, urllib.request
 
 LEAGUES = ["E0","E1","E2","E3","EC","SC0","SC1","SC2","SC3","D1","D2","I1","I2",
@@ -49,6 +50,12 @@ def main():
             r = rows_from_zip(data); rows += r; log.append(f"{s}: {len(r)}")
         except Exception as e:
             log.append(f"{s}: HATA {e}")
+    if not local:
+        m = X.Matcher({r[3] for r in rows} | {r[4] for r in rows})
+        ofs = [f"{2000+int(x[:2])}-{x[2:]}" for x in seasons()]
+        for fn in (lambda: X.openfootball(ofs, m), lambda: X.api_archive(m)):
+            try: r, l = fn(); rows = X.merge(rows, r); log += l
+            except Exception as e: log.append(f"ek kaynak HATA {e}")
     up = []
     if not local:
         try:
