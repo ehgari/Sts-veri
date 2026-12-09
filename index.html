@@ -554,8 +554,9 @@ function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">⚡ G
 /* Maç için en iyi protokol (önce yıldızlı protokoller), seçili türe göre */
 function bestFor(m,t){
  t=t||F.type;let pr=[...allPreds(m).values()];if(!pr.length)return null;
- let pool=pr.filter(p=>signals(p,t)&&!rate(p.base,t,statLeague(m)).low);if(!pool.length)return null;
- let best=null,bs=-Infinity;for(const p of pool){let r=rate(p.base,t,statLeague(m));if(r.score>bs||(r.score===bs&&best&&r.tot>best.r.tot)){bs=r.score;best={...p,...(p.z?p.z[t]:{}),r};}}
+ let L=statLeague(m),pool=pr.filter(p=>!p.z&&signals(p,t)&&!rate(p.base,"skor",L).low);if(!pool.length)return null;
+ /* V11: kart protokolü ve sıralama TOPLAM (İY+MS skor) başarısına göre; seçili tür sadece sinyal ve bilgi */
+ let best=null,bs=-Infinity;for(const p of pool){let r=rate(p.base,"skor",L);if(r.score>bs||(r.score===bs&&best&&r.tot>best.r.tot)){bs=r.score;best={...p,...(p.z?p.z[t]:{}),r,rt:rate(p.base,t,L)};}}
  return best;
 }
 function bestPct(m){let b=bestFor(m);return b?b.r.score:0;}
@@ -593,8 +594,8 @@ function matchCard(m){
  let mid=ftH!==null?`${ftH} : ${ftA}`:live?'<span style="color:var(--orange)">● '+esc(m.status&&m.status!=="NS"?m.status:"Canlı")+"</span>":'<span class="vsx">–</span>';
  let b=bestFor(m),body="";
  if(b){
-  body=`<div class="pr2">${lineHtml(m,b,"HT")}${lineHtml(m,b,"FT")}</div><div class="pbase">${(r=>`<span>${esc(b.base)}${saved.includes(b.base)?" ★":""} · son ${F.win} · ${PERIODS.find(p=>p[0]===F.period)[1]} · ${F.leagueOn?"Grup":"Genel"} · ${r.hit}/${r.tot} tutarlı</span><span class="tot${eks(b)?" pe":""}">${eks(b)?'<span class="eks">Eksik veri</span> ':""}${pctTxt(r)}</span>`)(b.r)}</div>`;
-  if(!["hs","fs"].includes(F.type)){let r=b.r;body=`<div class="pl mk"><b>${esc(TYPE_NAME[F.type])} ${F.type[0]==="r"?"":outTxt(b,F.type)}</b><span class="pp">${pctTxt(r)}</span>${tickHtml(evalType(b,m,F.type),m)}</div>`+body;}
+  body=`<div class="pr2">${lineHtml(m,b,"HT")}${lineHtml(m,b,"FT")}</div><div class="pbase">${(r=>`<span>${esc(b.base)}${saved.includes(b.base)?" ★":""} · son ${F.win} · ${PERIODS.find(p=>p[0]===F.period)[1]} · ${F.leagueOn?"Grup":"Genel"} · ${r.hit}/${r.tot} tutarlı</span><span class="tot${eks(b)?" pe":""}">${eks(b)?'<span class="eks">Eksik veri</span> ':""}Toplam ${pctTxt(r)}</span>`)(b.r)}</div>`;
+  if(!["hs","fs"].includes(F.type)){let r=b.rt;body=`<div class="pl mk"><b>${esc(TYPE_NAME[F.type])} ${F.type[0]==="r"?"":outTxt(b,F.type)}</b><span class="pp">${pctTxt(r)}</span>${tickHtml(evalType(b,m,F.type),m)}</div>`+body;}
  }else if(predsFor(m).size)body=`<div class="small">${SIGNAL_TYPES.has(F.type)?esc(TYPE_NAME[F.type])+" sinyali yok":"Yeterli geçmiş yok"+(F.leagueOn?" (Genel seçilebilir)":"")}</div>`;
  return `<div class="mc ${live?"st-live":""}" onclick="openMatch('${esc(id)}')">
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span>${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>
@@ -710,15 +711,15 @@ function filterRow(extra){return `<div class="frow" onclick="event.stopPropagati
 function predCell(p,m,t){let q=zq(p,t)||{},s=["hs","fs"].includes(t)?"":`<b>${outTxt(p,t).replace("· ","")}</b> `;return s+(q.ht&&t!=="fs"?`İY <b>${fl(q.ht.h)}:${fl(q.ht.a)}</b>${tickHtml(evalType(p,m,"hs"),m)}`:"")+(q.ft&&t!=="hs"?` MS <b>${rnd(q.ft.h)}:${rnd(q.ft.a)}</b>${tickHtml(evalType(p,m,"fs"),m)}`:"");}
 function pbHtml(b,pre){return `<span class="pb" onclick="ui.desc=ui.desc==='${b}'?null:'${b}';rdet()">${pre||""}${esc(b)} ⓘ</span>`;}
 function descRow(b){return ui.desc===b?`<span class="hn">${esc(describe(b))}</span>`:"";}
-function curRows(m,t){let L=statLeague(m);return [...allPreds(m).values()].filter(p=>signals(p,t)).map(p=>({p,r:rate(p.base,t,L)})).sort((a,b)=>b.r.score-a.r.score||b.r.tot-a.r.tot);}
+function curRows(m,t){let L=statLeague(m);return [...allPreds(m).values()].filter(p=>signals(p,t)).map(p=>({p,r:rate(p.base,t,L),k:rate(p.base,"skor",L)})).sort((a,b)=>b.k.score-a.k.score||b.k.tot-a.k.tot);}
 function detailHtml(m){
  let t=F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1];
  let head=`<div class="det" onclick="event.stopPropagation()">${filterRow(`<button class="chip ${F.leagueOn?"active":""}" onclick="setF('leagueOn',!F.leagueOn)">${F.leagueOn?"Grup":"Genel"}</button><button class="chip ${ui.best?"active":""}" onclick="toggleBest()">En iyi${ui.best?" ✓":""}</button>`)}`;
  if(ui.best){try{return bestHtml(m,t,head);}catch(e){return head+'<div class="empty">En iyi hatası: '+esc(e.message)+'</div></div>';}}
  let list=curRows(m,t).slice(0,10);
  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
-  ${list.length?list.map(({p,r},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span>${predCell(p,m,t)}</span>
-   <span class="pp">${pctTxt(r)}<small>${r.hit}/${r.tot}</small></span>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
+  ${list.length?list.map(({p,r,k},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span>${predCell(p,m,t)}</span>
+   <span class="pp">Toplam ${pctTxt(k)}<small>${esc(TYPE_NAME[t])} %${r.pct.toFixed(1)}</small></span>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
  </div>`;
 }
 async function toggleBest(){ui.best=!ui.best;ui.bestErr="";if(ui.best&&!scanOk()){rdet();try{await computeScan();}catch(e){SCAN=null;ui.bestErr=String(e&&e.message||e);finishStats();}}rdet();}
