@@ -134,6 +134,7 @@ a{color:var(--acc2)}
   <div class="stat"><div class="lbl">Yaklaşan</div><span class="val" id="statUpcoming">0</span></div>
   <div class="stat"><div class="lbl">Seçtiğim</div><span class="val" id="statFollowed">0</span></div>
  </div>
+ <div id="fs-overview"></div>
  <div class="card"><h3>En iyi 5 yaklaşan maç</h3><div id="bulletin"></div></div>
  <div class="card"><h3>Seçtiğim maçlar</h3><div id="pickSummary"></div><div id="overviewPicks"></div></div>
 </section>
@@ -160,6 +161,7 @@ a{color:var(--acc2)}
 
 <section id="picks" class="page">
  <h2>Seçimlerim</h2>
+ <div id="fs-picks"></div>
  <div id="pickSummary2"></div>
  <div id="pickList"></div>
 </section>
@@ -787,7 +789,7 @@ function descRow(b){return ui.desc===b?`<span class="hn">${esc(describe(b))}</sp
 function curRows(m,t){let L=statLeague(m);return [...predsFor(m).values()].filter(p=>signals(p,t)).map(p=>({p,r:rateM(p,t||"skor",L),k:rateM(p,"skor",L)})).sort((a,b)=>(b.p.zOnly?b.r.score:b.k.score)-(a.p.zOnly?a.r.score:a.k.score)||b.k.tot-a.k.tot);}
 function detailHtml(m){
  let t=F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1];
- let head=`<div class="det" onclick="event.stopPropagation()">${filterRow(grpChip())}`;
+ let head=`<div class="det" onclick="event.stopPropagation()">`; /* filtre sadece üstteki açılır panelde */
  let list=curRows(m,t).slice(0,LIST_N),sh=t&&t!=="skor";
  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
   ${list.length?list.map(({p,r,k},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span>${predCell(p,m,t)}</span>
