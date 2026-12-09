@@ -163,7 +163,6 @@ a{color:var(--acc2)}
  <h2>Seçimlerim</h2>
  <div id="fs-picks"></div>
  <div id="pickSummary2"></div>
- <div id="pickHistory"></div>
  <div id="pickList"></div>
 </section>
 
@@ -777,9 +776,8 @@ function renderPicks(){
   ["hs","fs"].forEach(t=>{let r=evalType(b,m,t);if(r===null){any=true;return;}tot[t][1]++;weeks.get(w)[t][1]++;if(r){tot[t][0]++;weeks.get(w)[t][0]++;}});if(any)open++;});
  const pc=x=>x[1]?"%"+(x[0]/x[1]*100).toFixed(0):"-";
  let ws=[...weeks.entries()].filter(([,v])=>v.hs[1]||v.fs[1]).sort((a,b)=>b[0]-a[0]);
- let sum=arr.length?`<div class="thin"><span>İY <b class="okc">${tot.hs[0]}✓</b> <b class="noc">${tot.hs[1]-tot.hs[0]}✗</b> ${pc(tot.hs)}</span><span>MS <b class="okc">${tot.fs[0]}✓</b> <b class="noc">${tot.fs[1]-tot.fs[0]}✗</b> ${pc(tot.fs)}</span><span>Bekleyen <b>${open}</b></span>${ws.length?`<button class="ib" onclick="ui.wkOpen=!ui.wkOpen;renderPicks()">Haftalık ${ui.wkOpen?"▲":"▼"}</button>`:""}</div>`:"";
+ let sum=arr.length?`<div class="thin"><span>İY <b class="okc">${tot.hs[0]}✓</b> <b class="noc">${tot.hs[1]-tot.hs[0]}✗</b> ${pc(tot.hs)}</span><span>MS <b class="okc">${tot.fs[0]}✓</b> <b class="noc">${tot.fs[1]-tot.fs[0]}✗</b> ${pc(tot.fs)}</span><span>Bekleyen <b>${open}</b></span></div>`:"";
  $("pickSummary").innerHTML=sum;$("pickSummary2").innerHTML=sum;
- $("pickHistory").innerHTML=ws.length&&ui.wkOpen?`<div class="card"><table class="wk"><tr><th>Hafta</th><th>İY</th><th>MS</th></tr>${ws.map(([w,v])=>`<tr><td>${formatDateTime(new Date(w).toISOString()).slice(0,5)}</td><td>${v.hs[0]}/${v.hs[1]} <span class="muted">${pc(v.hs)}</span></td><td>${v.fs[0]}/${v.fs[1]} <span class="muted">${pc(v.fs)}</span></td></tr>`).join("")}</table></div>`:"";
 }
 
 /* ---------- Maç detayı: en iyi 9 protokol ---------- */
@@ -791,7 +789,7 @@ function descRow(b){return ui.desc===b?`<span class="hn">${esc(describe(b))}</sp
 function curRows(m,t){let L=statLeague(m);return [...predsFor(m).values()].filter(p=>signals(p,t)).map(p=>({p,r:rateM(p,t||"skor",L),k:rateM(p,"skor",L)})).sort((a,b)=>(b.p.zOnly?b.r.score:b.k.score)-(a.p.zOnly?a.r.score:a.k.score)||b.k.tot-a.k.tot);}
 function detailHtml(m){
  let t=F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1];
- let head=`<div class="det" onclick="event.stopPropagation()">${filterRow(grpChip())}`;
+ let head=`<div class="det" onclick="event.stopPropagation()">`; /* filtre sadece üstteki açılır panelde */
  let list=curRows(m,t).slice(0,LIST_N),sh=t&&t!=="skor";
  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
   ${list.length?list.map(({p,r,k},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span>${predCell(p,m,t)}</span>
