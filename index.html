@@ -342,7 +342,7 @@ function buildAutoAlias(){
 /* ---------- İndeks ---------- */
 let homeIdx=new Map(),awayIdx=new Map(),h2hIdx=new Map(),teamIdx=new Map(),predCache=new Map(),allCache=new Map(),uniqFinished=[];
 function buildIndex(){
- homeIdx=new Map();awayIdx=new Map();h2hIdx=new Map();teamIdx=new Map();predCache=new Map();allCache=new Map();tabCache=new Map();durCache=new Map();bestCache.clear();
+ oppCache.clear();homeIdx=new Map();awayIdx=new Map();h2hIdx=new Map();teamIdx=new Map();predCache=new Map();allCache=new Map();tabCache=new Map();durCache=new Map();bestCache.clear();
  /* Aynı maç hem API hem geçmiş dosyada varsa tek kayıt say (öncelik: API) */
  const pri={api:3,fd:2};let groups=new Map();
  for(const m of matches){
@@ -386,11 +386,29 @@ function famOf(b){return isGen(b)?b:String(b).slice(0,-1);}
 let tabCache=new Map(),durCache=new Map();
 /* M seti için ek listeler (14.3): 6=dep takımının EV maçları, 7=ev takımının DEP maçları, 8-9 aynı turnuvada. Veriler 174'ten, sayılar 286'dan */
 
+/* M seti rakip düzeltmesi (14.4): geçmiş maçtaki rakibin o maçtan ÖNCEKİ gücü (son 9; ev rakibinin depteki, dep rakibinin evdeki maçları).
+   Dönüş: [atak çarpanı, savunma çarpanı] İY ve MS için; rakip ortalama ise 1. */
+const oppCache=new Map();
+function oppF(x,side){let k=x.id+side,c=oppCache.get(k);if(c)return c;
+ let L=side==="a"?before(awayIdx.get(x._ak),x,WMAX):before(homeIdx.get(x._hk),x,WMAX),lg=lgAvg(x),f=[1,1,1,1];
+ if(L.length>=WMIN){let s=[0,0,0,0],nh=0;for(const y of L){let a=sc(y,"HT","H"),b=sc(y,"HT","A");if(a!==null&&b!==null){s[0]+=a;s[1]+=b;nh++;}s[2]+=sc(y,"FT","H");s[3]+=sc(y,"FT","A");}
+  const cl=v=>Math.min(3,Math.max(.33,v)),n=L.length;
+  /* dep rakibi (side a, depteki maçları): yediği = ev gol tipi (ref ev ort.), attığı = dep gol tipi. Ev rakibi (side h, evdeki maçları): attığı = ev tipi, yediği = dep tipi */
+  if(side==="a")f=[nh?cl(s[0]/nh/lg[0]):1,nh?cl(s[1]/nh/lg[1]):1,cl(s[2]/n/lg[2]),cl(s[3]/n/lg[3])]; /* [savunma(İY),atak(İY),savunma(MS),atak(MS)] */
+  else f=[nh?cl(s[1]/nh/lg[1]):1,nh?cl(s[0]/nh/lg[0]):1,cl(s[3]/n/lg[3]),cl(s[2]/n/lg[2])];}
+ oppCache.set(k,f);return f;}
+/* 1E/2D/3ET/4TD listeleri için rakibe göre düzeltilmiş atak/savunma ortalamaları: adj[p][x] = [İY atak, İY savunma, MS atak, MS savunma] (ilgili takımın) */
+function adjOf(Ls){let A=[];for(let p=0;p<4;p++){let L=Ls[p],out={},s=[0,0,0,0],htOk=true;
+  for(let i=0;i<L.length;i++){let x=L[i],home=p%2===0,f=oppF(x,home?"a":"h"),hH=sc(x,"HT","H"),hA=sc(x,"HT","A"),fH=sc(x,"FT","H"),fA=sc(x,"FT","A");
+   let [gs,gc,Gs,Gc]=home?[hH,hA,fH,fA]:[hA,hH,fA,fH];
+   if(gs===null||gc===null)htOk=false;else if(htOk){s[0]+=gs/f[0];s[1]+=gc/f[1];}s[2]+=Gs/f[2];s[3]+=Gc/f[3];let n=i+1;
+   if(n>=WMIN)out[n]=[htOk?s[0]/n:null,htOk?s[1]/n:null,s[2]/n,s[3]/n];}
+  A.push(out);}return A;}
 function tab(m){
  let T=tabCache.get(m.id);if(T)return T;T=new Int16Array(174).fill(-1);
  let hk=m._hk||teamKey(m.home),ak=m._ak||teamKey(m.away),hl=homeIdx.get(hk),al=awayIdx.get(ak),hh=h2hIdx.get(hk+"|"+ak);
  let Ls=[before(hl,m,WMAX),before(al,m,WMAX),before(hl,m,WMAX,true),before(al,m,WMAX,true),before(hh,m,WMAX),before(hh,m,WMAX,true)];
- T.lg=lgAvg(m);
+ T.lg=lgAvg(m);T.adj=adjOf(Ls);
  for(let p=0;p<6;p++){let L=Ls[p],ob=0,pp=p;T[168+p]=L.length;if(L.length<WMIN)continue;
   let s0_=0,s1_=0,s2_=0,s3_=0,htOk=true;
   for(let i=0;i<L.length;i++){let x=L[i],a=sc(x,"HT","H"),b=sc(x,"HT","A");if(a===null||b===null)htOk=false;else if(htOk){s0_+=a;s1_+=b;}s2_+=sc(x,"FT","H");s3_+=sc(x,"FT","A");let n=i+1;
@@ -412,14 +430,18 @@ function avgParts(list){
    ev golü = ev takımının EVDEKİ atağı × dep takımının DEPTEKİ savunması / lig ortalaması; dep golü = dep takımının DEPTEKİ atağı × ev takımının EVDEKİ savunması / lig ortalaması.
    M1E/M2D: 1E ve 2D kapsamı (ev evde son x, dep depte son x), M3ET/M4TD: aynı turnuvada (3ET, 4TD kapsamı), M5ED/M6ETD: karşılıklı maçlar (zaten aynı ev/dep düzeni).
    71/83/9 bileşenlerin M halleri. İY ayrı, normal yuvarlama. Lig ortalaması maçtan önceki 380 lig maçından (sızıntı yok). */
-function capMq(T,q){return q<2?capOf(T,0):q<4?capOf(T,2):T[168+q];}
+function capMq(T,q){return q<2?capOf(T,0):q<4?capOf(T,2):T[168+q];} /* M1E-M4TD: iki takımın uygun maçından az olanı (ana protokolle aynı) */
 function combM(T,q,x){
  if(q>=6){if(q<8){let a=combM(T,q===6?0:2,x),b=combM(T,q===6?1:3,x);if(!a||!b)return null;let ht=a.ht&&b.ht?[(a.ht[0]+b.ht[0])/2,(a.ht[1]+b.ht[1])/2]:null,ft=a.ft&&b.ft?[(a.ft[0]+b.ft[0])/2,(a.ft[1]+b.ft[1])/2]:null;return ht||ft?{ht,ft,os:x,mr:1}:null;}
   let c=avgParts([0,1,2,3,4,5].map(k=>combM(T,k,x)));if(c)c.mr=1;return c;}
  if(x>capMq(T,q))return null;let lg=T.lg||[.65,.5,1.5,1.2],ht=null,ft=null;
- if(q<4){let H=rd(T,q<2?0:2,x),A=rd(T,q<2?1:3,x);if(!H||!A)return null; /* H: ev takımı evde [attı, yedi]; A: dep takımı depte [ev sahibi attı=A yedi, A attı] */
-  const mh=(i,j)=>{let hS=H[i]?H[i][0]:null,hC=H[i]?H[i][1]:null,aC=A[i]?A[i][0]:null,aS=A[i]?A[i][1]:null;if(hS===null||aS===null)return null;return [hS*aC/lg[j],aS*hC/lg[j+1]];};
-  ht=mh("ht",0);ft=mh("ft",2);}
+ if(q<4){let own=q%2===0,P=q<2?(own?0:1):(own?2:3),Q=q<2?(own?1:0):(own?3:2),ad=T.adj&&T.adj[P]&&T.adj[P][Math.min(x,T[168+P])],o=rd(T,Q,x);if(!ad||!o)return null;
+  /* M1E/M3ET: ev takımının evdeki maçları, her maç rakibinin gücüne göre düzeltilmiş (atak, savunma); bugünkü rakip (dep) depteki son x maçıyla.
+     M2D/M4TD: dep takımının depteki maçları rakibe göre düzeltilmiş; bugünkü rakip (ev) evdeki son x maçıyla. */
+  const mk=(i,k)=>{let at=ad[i],df=ad[i+1];if(at==null||df==null||!o[k])return null;
+   if(own)return [at*o[k][0]/lg[i],df*o[k][1]/lg[i+1]]; /* o = dep depte: [yediği(ev tipi), attığı(dep tipi)] */
+   return [df*o[k][0]/lg[i],at*o[k][1]/lg[i+1]];}; /* o = ev evde: [attığı(ev tipi), yediği(dep tipi)] */
+  ht=mk(0,"ht");ft=mk(2,"ft");}
  else{let c=rd(T,q,x);if(!c)return null; /* karşılıklı maçlar: ev atağı ve dep savunması aynı maçlardan */
   if(c.ht)ht=[c.ht[0]*c.ht[0]/lg[0],c.ht[1]*c.ht[1]/lg[1]];if(c.ft)ft=[c.ft[0]*c.ft[0]/lg[2],c.ft[1]*c.ft[1]/lg[3]];}
  return ht||ft?{ht,ft,os:x,mr:1}:null;
@@ -524,9 +546,9 @@ function keyOf(pr,t){let P=pairs(pr,t);if(!P)return "";let [H,Fv]=P;if(t==="hs")
    14.0 hız: GitHub her gün sabit protokollerin (1-9 × son 3-9) sayımlarını hazır hesaplar (pre/ klasörü).
    Telefon hazır sayımı indirir/saklar; sadece hazır hesaptan sonra biten maçları ve kendi üreteç protokollerini ekler (artımlı).
    İnternet yoksa son indirilen hazır hesap kullanılır; o da yoksa her şey telefonda hesaplanır. */
-const PRE_VER="p14e";
+const PRE_VER="p14f";
 let S={},statInfo={count:0};const memStats=new Map();
-function statKey(){return "p11|"+settings.dataVer+"|"+GEN.ver+"|"+F.period+"|"+F.win;}
+function statKey(){return "p12|"+settings.dataVer+"|"+GEN.ver+"|"+F.period+"|"+F.win;}
 function addS(R,lk,b,t,r){let o=R[lk]||(R[lk]={}),q=o[b]||(o[b]={}),c=q[t]||(q[t]=[0,0]);c[1]++;if(r)c[0]++;}
 /* mode: "all" = sabit + üreteç, "fixed" = sadece 1-9, "gen" = sadece üreteç protokolleri */
 function predsMode(m,n,mode){
@@ -564,7 +586,7 @@ async function preGet(name){
 }
 /* Seçili dönem için her pencerenin (3-9) başarı tablosu: veri eksik maçta protokol, mevcut en büyük penceresiyle (ör. 1E5) gösterilir */
 const SW=new Map();let swTok=0;
-function statKeyOf(per,win){return "p11|"+settings.dataVer+"|"+GEN.ver+"|"+per+"|"+win;}
+function statKeyOf(per,win){return "p12|"+settings.dataVer+"|"+GEN.ver+"|"+per+"|"+win;}
 async function getStats(per,win,force,local,quiet){
  let key=statKeyOf(per,win);
  if(!force&&memStats.has(key))return memStats.get(key);
@@ -641,7 +663,7 @@ function bestPct(m){let b=bestFor(m);return b?b.r.score:0;}
 
 /* ---------- Protokol açıklamaları ---------- */
 const DESC={"1E":"Ev sahibinin evindeki son {n} maçının skor ortalaması.","2D":"Deplasman takımının deplasmandaki son {n} maçının skor ortalaması.","3ET":"Ev sahibinin evindeki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","4TD":"Deplasman takımının deplasmandaki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","5ED":"İki takımın aynı ev/deplasman düzenindeki son {n} karşılaşmasının ortalaması.","6ETD":"5ED'nin aynısı; karşılaşmalar bu maçla aynı turnuva/ligde olmalı (son {n}).","71EO2D":"1E ve 2D'nin ortalaması (son {n}).","83TO4D":"3ET ve 4TD'nin ortalaması (son {n}).","9EOD":"Aynı pencerede 1E, 2D, 3ET, 4TD, 5ED ve 6ETD'nin ortalaması (son {n})."};
-Object.assign(DESC,{"M1E":"Maher (çarpımsal), 1E kapsamı: ev takımının evdeki ve dep takımının depteki son {n} maçı; ev golü = ev atağı × dep savunması / lig ortalaması, dep golü aynası. Normal yuvarlama.","M2D":"Maher, 2D kapsamı: ev evde, dep depte son {n}; atak × savunma / lig ortalaması.","M3ET":"Maher, 3ET kapsamı (aynı turnuva/lig, ev evde, dep depte, son {n}).","M4TD":"Maher, 4TD kapsamı (aynı turnuva/lig, ev evde, dep depte, son {n}).","M5ED":"Maher, iki takımın aynı ev/dep düzenindeki karşılıklı son {n} maçıyla.","M6ETD":"M5ED, aynı turnuva/ligdeki karşılıklı maçlarla (son {n}).","M71EO2D":"M1E ve M2D'nin ortalaması (son {n}).","M83TO4D":"M3ET ve M4TD'nin ortalaması (son {n}).","M9EOD":"Aynı pencerede M1E…M6ETD'nin ortalaması (son {n})."});
+Object.assign(DESC,{"M1E":"1E kapsamı, çarpımsal: ev takımının evdeki son {n} maçı, her maç o maçtaki rakibin (depteki) gücüne göre düzeltilir; bugünkü dep rakibin depteki gücüyle çarpılır, lig ortalamasına bölünür. Normal yuvarlama.","M2D":"2D kapsamı, çarpımsal: dep takımının depteki son {n} maçı, her maç o maçtaki ev rakibinin (evdeki) gücüne göre düzeltilir; bugünkü ev rakibin evdeki gücüyle çarpılır.","M3ET":"M1E, aynı turnuva/lig şartıyla (3ET kapsamı, son {n}).","M4TD":"M2D, aynı turnuva/lig şartıyla (4TD kapsamı, son {n}).","M5ED":"Maher, iki takımın aynı ev/dep düzenindeki karşılıklı son {n} maçıyla.","M6ETD":"M5ED, aynı turnuva/ligdeki karşılıklı maçlarla (son {n}).","M71EO2D":"M1E ve M2D'nin ortalaması (son {n}).","M83TO4D":"M3ET ve M4TD'nin ortalaması (son {n}).","M9EOD":"Aynı pencerede M1E…M6ETD'nin ortalaması (son {n})."});
 const GDESC={"11EN6":"En başarılı 6 protokolün düz ortalamasını arar.","12UYM":"Tüm protokol-pencerelerde uyum arar (skor, İY/MS, MS, İYS, üst/alt sırasıyla); uyuşanların skor ortalamasını verir.","10FLT":"Maçın durumuna (form farkı × gol seviyesi × İY hakimiyeti) göre en başarılı protokolü seçen düzeni arar.","13KRM":"Tüm protokoller ve durum bilgileriyle Poisson modeli kurar; en olası skoru ve sonucu verir."};
 function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].split(" (")[0]+" "+(v===1?"1":v===2?"2":"0");return TYPE_NAME[t];}
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
