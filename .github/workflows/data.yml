@@ -1,8 +1,7 @@
 name: Gecmis veriyi guncelle
 on:
   schedule:
-    - cron: "0 4 * * *"     # sabah: API kotasından telefona 40 istek bırakılır
-    - cron: "30 22 * * *"   # gece (API kotası 00:00 UTC'de sıfırlanır): kalan kotanın çoğu geçmiş sezonlara
+    - cron: "0 4 * * *"     # her gün 04:00 UTC (API-Football: sadece dünün maçları, 1 istek)
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -26,7 +25,6 @@ jobs:
         run: python scripts/build_data.py
         env:
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
-          API_RESERVE: ${{ github.event.schedule == '30 22 * * *' && '5' || '40' }}
       - name: Hazır hesap (telefonda hız için)
         run: node scripts/precompute.js sts-data.json pre
       - name: Kapsam özeti

@@ -1,10 +1,8 @@
 """Ek kaynaklar (hepsi ücretsiz):
   1. openfootball UEFA (ŞL/AL/KL, İY dahil)
   2. API-Football günlük arşiv: dünün biten maçları (1 istek/gün)
-  3. API-Football geçmiş sezon doldurma: fixtures?league=&season= (ücretsiz planın izin verdiği sezonlar, İY dahil),
-     günlük kota payına göre her gün biraz; durum archive/api-hist/state.json'da
-  4. ESPN herkese açık skor servisi (anahtarsız): tüm ESPN futbol ligleri, son 4 yıl, aylık parçalar, İY yarı skorlarından
-  5. football-data.co.uk ek ligler (16 lig, sadece MS)
+  3. ESPN herkese açık skor servisi (anahtarsız): tüm ESPN futbol ligleri, son 4 yıl, aylık parçalar, İY yarı skorlarından
+  4. football-data.co.uk ek ligler (16 lig, sadece MS)
 Satır biçimi sts-fd-1: [tarih dd/mm/yyyy (Londra), saat, grup, ev, dep, İYev, İYdep, MSev, MSdep]. İY bilinmiyorsa None.
 Takım ve grup adları otomatik eşleşir: kaynak ligi, ortak takımlarına bakılarak mevcut gruba bağlanır."""
 import csv, io, json, os, re, time, datetime, unicodedata, urllib.request, urllib.error
@@ -161,10 +159,9 @@ def openfootball(seasons):
             log.append(f"openfootball {s} {lg}: {n}")
     return rows, log
 
-# ---------------------------------------------------------------- 2+3. API-Football
+# ---------------------------------------------------------------- 2. API-Football (sadece dün)
 API = "https://v3.football.api-sports.io/"
 ARCH = "archive"
-HIST = os.path.join(ARCH, "api-hist")
 
 def api_call(path, k):
     resp = json.loads(fetch(API + path, {"x-apisports-key": k}))
@@ -194,14 +191,6 @@ def x_to_row(x):
     if hh is None or ha is None: hh = ha = None
     return [d, t, api_group(x.get("country"), x.get("league")), x["home"], x["away"], hh, ha, x["ft"][0], x["ft"][1]]
 
-def api_quota(k):
-    try:
-        r = api_call("status", k)["response"]
-        req = r.get("requests", {}) if isinstance(r, dict) else {}
-        return int(req.get("current", 0)), int(req.get("limit_day", 100))
-    except Exception:
-        return None, 100
-
 def api_archive(k, log):
     """Dünün biten maçları (1 istek)."""
     d = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
@@ -214,76 +203,13 @@ def api_archive(k, log):
     except Exception as e:
         log.append(f"API dün HATA {e}")
 
-def api_backfill(k, budget, protect_groups, log, wait=6.5):
-    """Ücretsiz planın açık olduğu geçmiş sezonları lig lig indirir. Önce uygulamada görülen ligler."""
-    st = jload(os.path.join(HIST, "state.json"), {"range": None, "done": {}, "fail": {}, "leagues_at": 0})
-    used = 0
-    leagues = jload(os.path.join(HIST, "leagues.json"), None)
-    if leagues is None or time.time() - st.get("leagues_at", 0) > 14 * 86400:
-        if budget - used < 1: return
-        try:
-            resp = api_call("leagues", k); used += 1
-            leagues = [{"id": x["league"]["id"], "name": x["league"]["name"], "type": x["league"]["type"],
-                        "country": (x.get("country") or {}).get("name"), "seasons": [s["year"] for s in x.get("seasons", [])]}
-                       for x in resp.get("response", [])]
-            jsave(os.path.join(HIST, "leagues.json"), leagues); st["leagues_at"] = time.time()
-            log.append(f"API lig listesi: {len(leagues)} lig")
-        except Exception as e:
-            log.append(f"API lig listesi HATA {e}"); return
-    # Öncelik: günlük arşivde kaç maçı var (kullanıcının gördüğü ligler), sonra lig > kupa, sonra id
-    seen = {}
-    for fn in os.listdir(ARCH):
-        if fn.startswith("api-") and fn.endswith(".json"):
-            for x in jload(os.path.join(ARCH, fn), []):
-                g = api_group(x.get("country"), x.get("league")); seen[g] = seen.get(g, 0) + 1
-    lo, hi = (st["range"] or [None, None])
-    queue = []
-    for L in leagues:
-        g = api_group(L["country"], L["name"])
-        if g in protect_groups: continue
-        for y in sorted(L["seasons"], reverse=True):
-            if lo is not None and not (lo <= y <= hi): continue
-            if lo is None and y > datetime.date.today().year - 1: continue
-            kk = f"{L['id']}-{y}"
-            if kk in st["done"] or st["fail"].get(kk, 0) >= 2: continue
-            queue.append((-seen.get(g, 0), 0 if L["type"] == "League" else 1, -y, L["id"], y, g))
-    queue.sort()
-    n_ok = n_rows = 0
-    for _, _, _, lid, y, g in queue:
-        if used >= budget: break
-        if st["range"] and not (st["range"][0] <= y <= st["range"][1]): continue
-        kk = f"{lid}-{y}"
-        try:
-            if used: time.sleep(wait)              # ücretsiz plan: dakikada 10 istek
-            resp = api_call(f"fixtures?league={lid}&season={y}", k); used += 1
-            rows = fx_rows(resp)
-            jsave(os.path.join(HIST, f"{kk}.json"), rows); st["done"][kk] = len(rows); n_ok += 1; n_rows += len(rows)
-        except Exception as e:
-            used += 1; msg = str(e)
-            m = re.search(r"from (\d{4}) to (\d{4})", msg)
-            if m:
-                st["range"] = [int(m.group(1)), int(m.group(2))]; lo, hi = st["range"]
-                if not (lo <= y <= hi): continue      # sezon aralık dışı: sayma, aralık öğrenildi
-            if re.search(r"request|limit|quota", msg, re.I) and not m:
-                log.append(f"API kota/sınır: {msg[:120]}"); break
-            st["fail"][kk] = st["fail"].get(kk, 0) + 1
-    jsave(os.path.join(HIST, "state.json"), st)
-    left = sum(1 for q in queue if f"{q[3]}-{q[4]}" not in st["done"] and (st["range"] is None or st["range"][0] <= q[4] <= st["range"][1]))
-    log.append(f"API geçmiş doldurma: bu çalışmada {n_ok} lig-sezon, {n_rows} maç ({used} istek). "
-               f"Açık sezon aralığı: {st['range'] or 'henüz öğrenilmedi'}. Toplam tamamlanan: {len(st['done'])} lig-sezon, kalan ~{left}.")
-
 def api_rows(log):
     rows = []
     for fn in sorted(os.listdir(ARCH)):
         if fn.startswith("api-") and fn.endswith(".json"):
             rows += [r for r in map(x_to_row, jload(os.path.join(ARCH, fn), [])) if r]
-    hist = []
-    if os.path.isdir(HIST):
-        for fn in sorted(os.listdir(HIST)):
-            if re.match(r"\d+-\d{4}\.json$", fn):
-                hist += [r for r in map(x_to_row, jload(os.path.join(HIST, fn), [])) if r]
-    log.append(f"API arşiv: {len(rows)} maç (günlük), {len(hist)} maç (geçmiş sezonlar)")
-    return hist + rows
+    log.append(f"API günlük arşiv: {len(rows)} maç")
+    return rows
 
 # ---------------------------------------------------------------- 4. ESPN
 ESPN_SB = "https://site.api.espn.com/apis/site/v2/sports/soccer/{}/scoreboard?dates={}-{}&limit=1000"

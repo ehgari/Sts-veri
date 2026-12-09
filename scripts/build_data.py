@@ -1,14 +1,13 @@
 """Tüm geçmiş veriyi tek sts-data.json'da toplar (hepsi ücretsiz kaynak):
   - football-data.co.uk: 22 ana lig, son 4 sezon + bu sezon (İY + MS)        [ana kaynak]
   - openfootball: UEFA ŞL/AL/KL (İY + MS)
-  - API-Football (secret APIFOOTBALL_KEY): dünün tüm biten maçları + ücretsiz planın açık olduğu geçmiş sezonlar,
-    günlük kotanın bir kısmıyla her gün biraz daha (İY + MS)
+  - API-Football (secret APIFOOTBALL_KEY): sadece dünün tüm biten maçları, günde 1 istek (İY + MS)
   - ESPN herkese açık skor servisi: tüm ESPN futbol ligleri, son 4 yıl, her çalışmada biraz daha (İY çoğunda var)
   - football-data.co.uk ek 16 lig (sadece MS)
 Kullanım:
   python scripts/build_data.py              # internetten
   python scripts/build_data.py --local DIR  # DIR içindeki data*.zip dosyalarından (sadece 22 lig)
-Ortam: APIFOOTBALL_KEY, API_RESERVE (telefona bırakılacak istek, vars. 40), ESPN_MAX_REQ (vars. 2500)
+Ortam: APIFOOTBALL_KEY, ESPN_MAX_REQ (vars. 2500)
 """
 import extra_sources as X
 import csv, io, json, sys, os, zipfile, datetime, urllib.request
@@ -81,13 +80,7 @@ def main():
         add("openfootball UEFA", of)
         k = os.environ.get("APIFOOTBALL_KEY")
         if k:
-            cur, lim = X.api_quota(k)
-            reserve = int(os.environ.get("API_RESERVE", "40"))
-            budget = max(0, lim - (cur or 0) - reserve - 1)
-            log.append(f"API kota: bugün kullanılan {cur}/{lim}, telefona bırakılan {reserve}, geçmiş doldurmaya {budget}")
-            X.api_archive(k, log)
-            try: X.api_backfill(k, budget, protect, log)
-            except Exception as e: log.append(f"API geçmiş doldurma HATA {e}")
+            X.api_archive(k, log)          # sadece dünün maçları: günde 1 istek
         else:
             log.append("API: APIFOOTBALL_KEY secret yok -> API-Football geçmişi ve günlük arşiv atlandı")
         add("API-Football", lambda: X.api_rows(log))
