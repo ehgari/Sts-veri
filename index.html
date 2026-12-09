@@ -134,7 +134,6 @@ a{color:var(--acc2)}
   <div class="stat"><div class="lbl">Yaklaşan</div><span class="val" id="statUpcoming">0</span></div>
   <div class="stat"><div class="lbl">Seçtiğim</div><span class="val" id="statFollowed">0</span></div>
  </div>
- <div id="fs-overview"></div>
  <div class="card"><h3>En iyi 5 yaklaşan maç</h3><div id="bulletin"></div></div>
  <div class="card"><h3>Seçtiğim maçlar</h3><div id="pickSummary"></div><div id="overviewPicks"></div></div>
 </section>
@@ -161,9 +160,7 @@ a{color:var(--acc2)}
 
 <section id="picks" class="page">
  <h2>Seçimlerim</h2>
- <div id="fs-picks"></div>
  <div id="pickSummary2"></div>
- <div id="pickHistory"></div>
  <div id="pickList"></div>
 </section>
 
@@ -777,9 +774,8 @@ function renderPicks(){
   ["hs","fs"].forEach(t=>{let r=evalType(b,m,t);if(r===null){any=true;return;}tot[t][1]++;weeks.get(w)[t][1]++;if(r){tot[t][0]++;weeks.get(w)[t][0]++;}});if(any)open++;});
  const pc=x=>x[1]?"%"+(x[0]/x[1]*100).toFixed(0):"-";
  let ws=[...weeks.entries()].filter(([,v])=>v.hs[1]||v.fs[1]).sort((a,b)=>b[0]-a[0]);
- let sum=arr.length?`<div class="thin"><span>İY <b class="okc">${tot.hs[0]}✓</b> <b class="noc">${tot.hs[1]-tot.hs[0]}✗</b> ${pc(tot.hs)}</span><span>MS <b class="okc">${tot.fs[0]}✓</b> <b class="noc">${tot.fs[1]-tot.fs[0]}✗</b> ${pc(tot.fs)}</span><span>Bekleyen <b>${open}</b></span>${ws.length?`<button class="ib" onclick="ui.wkOpen=!ui.wkOpen;renderPicks()">Haftalık ${ui.wkOpen?"▲":"▼"}</button>`:""}</div>`:"";
+ let sum=arr.length?`<div class="thin"><span>İY <b class="okc">${tot.hs[0]}✓</b> <b class="noc">${tot.hs[1]-tot.hs[0]}✗</b> ${pc(tot.hs)}</span><span>MS <b class="okc">${tot.fs[0]}✓</b> <b class="noc">${tot.fs[1]-tot.fs[0]}✗</b> ${pc(tot.fs)}</span><span>Bekleyen <b>${open}</b></span></div>`:"";
  $("pickSummary").innerHTML=sum;$("pickSummary2").innerHTML=sum;
- $("pickHistory").innerHTML=ws.length&&ui.wkOpen?`<div class="card"><table class="wk"><tr><th>Hafta</th><th>İY</th><th>MS</th></tr>${ws.map(([w,v])=>`<tr><td>${formatDateTime(new Date(w).toISOString()).slice(0,5)}</td><td>${v.hs[0]}/${v.hs[1]} <span class="muted">${pc(v.hs)}</span></td><td>${v.fs[0]}/${v.fs[1]} <span class="muted">${pc(v.fs)}</span></td></tr>`).join("")}</table></div>`:"";
 }
 
 /* ---------- Maç detayı: en iyi 9 protokol ---------- */
