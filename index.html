@@ -900,11 +900,11 @@ function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate(
 /* Seçimlerim kartı: maç başına TEK kart, içinde o maçın bütün seçimleri satır satır (aktif renkli, pasif soluk) */
 function pickTick(q,m){if(!q.b)return "";let pr=predsFor(m).get(q.b);return pr?tickHtml(evalType(pr,m,q.t),m):"";}
 /* Seçimler penceresi (tam ekran): o maçın her seçimi ana kart gibi; aktif yapılan üstteki "Aktif seçimlerim"e satır olur */
-function pkList(id){return psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id&&q.b);}
-function pselBtn(id){let n=pkList(id).length;return n?`<div style="margin-top:6px" onclick="event.stopPropagation()"><button class="chip" onclick="ui.pkOpen='${esc(id)}';renderPkModal()">Seçimler (${n}) ▸</button></div>`:"";}
+function pselList(id){return psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id&&q.b);}
+function pselBtn(id){let n=pselList(id).length;return n?`<div style="margin-top:6px" onclick="event.stopPropagation()"><button class="chip" onclick="ui.pkOpen='${esc(id)}';renderPkModal()">Seçimler (${n}) ▸</button></div>`:"";}
 function pkPct(q,m){let pr=predsFor(m).get(q.b);if(!pr)return q.pct!=null?" · %"+q.pct:"";let r=rateM(pr,q.t,statLeague(m));return " · %"+r.pct.toFixed(1);}
-function renderPkModal(){let el=$("pkModal");if(!el)return;let id=ui.pkOpen,m=id&&findMatch(id);if(!m||!pkList(id).length){el.style.display="none";el.innerHTML="";return;}
- let rows=pkList(id).map(([q,k])=>{let pr=predsFor(m).get(q.b),r=pr?rateM(pr,q.t,statLeague(m)):null;
+function renderPkModal(){let el=$("pkModal");if(!el)return;let id=ui.pkOpen,m=id&&findMatch(id);if(!m||!pselList(id).length){el.style.display="none";el.innerHTML="";return;}
+ let rows=pselList(id).map(([q,k])=>{let pr=predsFor(m).get(q.b),r=pr?rateM(pr,q.t,statLeague(m)):null;
   return `<div class="mc" style="${q.on?"border-color:var(--acc)":"opacity:.6"}"><div class="meta"><span class="lg">${esc(tgtName(q.t))}</span><span class="dt">${esc(q.b)}</span><span class="tot">%${r?r.pct.toFixed(1):q.pct??"-"}</span></div>
   <div class="pl mk"><b>${esc(pr?predTxt(pr,q.t):q.txt)}</b>${pr?tickHtml(evalType(pr,m,q.t),m):""}</div>
   <div class="pnote">${r?r.hit+"/"+r.tot+" tutarlı · ":""}${esc(describe(q.b)).slice(0,140)}</div>
