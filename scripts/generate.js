@@ -1,20 +1,30 @@
-/* GitHub Action: üreteçlerin (10FLT, 11EN6, 12UYM, 13KRM) günlük ağır taraması. Uygulamanın kendi kodu (index.html) kullanılır.
+/* GitHub Action: üreteçlerin (10FLT, 11ENO6, 11ENX6, 12UYO, 12UYX, 13KRM) günlük ağır taraması. Uygulamanın kendi kodu (index.html) kullanılır.
    Önceki gen.json (varsa) okunur, yeni ürünler eklenir, gen.json yazılır; telefon bunu indirir ve çevrimdışı kullanır.
-   Kullanım: node scripts/generate.js [sts-data.json] [gen.json] */
+   Kullanım: node scripts/generate.js [sts-data.json] [gen.json] [pre klasörü] */
 "use strict";
 const fs = require("fs"), path = require("path");
 const { load } = require("./headless.js");
-const dataPath = process.argv[2] || "sts-data.json", out = process.argv[3] || "gen.json";
+const dataPath = process.argv[2] || "sts-data.json", out = process.argv[3] || "gen.json", preDir = process.argv[4] || "pre";
 const A = load(path.join(__dirname, "..", "index.html"));
 A.__ctx.HEADLESS = true;
 const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 (async () => {
   const t0 = Date.now();
   A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
-  if (fs.existsSync(out)) { try { const j = JSON.parse(fs.readFileSync(out, "utf8")); if (Array.isArray(j.list)) A.GEN = { ver: 1, at: j.at || 0, list: j.list }; } catch (e) {} }
+  if (fs.existsSync(out)) { try { const j = JSON.parse(fs.readFileSync(out, "utf8")); if (Array.isArray(j.list)) { A.normGen(j.list); A.GEN = { ver: 1, at: j.at || 0, list: j.list }; } } catch (e) {} }   // eski adlar (11EN6, 12UYM, M...) yeni adlara
   const before = A.GEN.list.length;
   await A.runGen(true);
   const G = A.GEN;
   fs.writeFileSync(out, JSON.stringify({ at: G.at, last: G.last, list: G.list }));
+  // 14.5: üretilmişlerin başarı sayımları da hazır (telefon sadece sonradan biten maçları ekler): pre/G-<dönem>.json
+  const now = Date.now(), cuts = A.PERIODS.map(p => now - p[2] * 864e5);
+  const list = A.uniqFinished.filter(m => A.tOf(m) >= cuts[3]).sort((a, b) => A.tOf(a) - A.tOf(b)), cut = list.length ? A.tOf(list[list.length - 1]) : 0;
+  const parts = [[], [], [], []]; list.forEach(m => parts[cuts.findIndex(x => A.tOf(m) >= x)].push(m));
+  const add = (dst, src) => { for (const lk in src) for (const b in src[lk]) for (const t in src[lk][b]) { const x = dst[lk] || (dst[lk] = {}), q = x[b] || (x[b] = {}), c = q[t] || (q[t] = [0, 0]); c[0] += src[lk][b][t][0]; c[1] += src[lk][b][t][1]; } };
+  fs.mkdirSync(preDir, { recursive: true });
+  const B = []; for (let pi = 0; pi < 4; pi++) B.push(await A.statsAdd({}, parts[pi], 9, "gen", true));
+  const acc = {};
+  for (let pi = 0; pi < 4; pi++) { add(acc, B[pi]); const per = A.PERIODS[pi][0];
+    fs.writeFileSync(path.join(preDir, `G-${per}.json`), JSON.stringify({ ver: A.PRE_VER, generated: d.generated, gat: G.at, cut, count: parts.slice(0, pi + 1).reduce((s, p) => s + p.length, 0), S: acc })); }
   console.log(`Üretim: önce ${before}, şimdi ${G.list.length} (${G.last}), ${Math.round((Date.now() - t0) / 1000)} sn`);
 })().catch(e => { console.error(e); process.exit(1); });

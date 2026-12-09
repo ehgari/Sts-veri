@@ -28,7 +28,7 @@ jobs:
       - name: Hazır hesap (telefonda hız için)
         run: node scripts/precompute.js sts-data.json pre
       - name: Üreteçler (günlük ağır tarama, ürünler telefona iner)
-        run: node scripts/generate.js sts-data.json gen.json || echo "üretim hatası, önceki gen.json korunur"
+        run: node scripts/generate.js sts-data.json gen.json pre || echo "üretim hatası, önceki gen.json korunur"
       - name: Kapsam özeti
         run: head -n 60 coverage.txt >> "$GITHUB_STEP_SUMMARY"
       - name: data dalına yayınla (tek commit; depo şişmez)
