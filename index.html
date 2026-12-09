@@ -408,7 +408,8 @@ function buildPreds(m,n,withGen=true){
 function predsFor(m,n){
  n=n||F.win;let k=m.id+"|"+n,c=predCache.get(k);if(c)return c;
  if(predCache.size>6000)predCache.clear();
- c=buildPreds(m,n);predCache.set(k,c);return c;
+ let T=tab(m);c=T[168]<3||T[169]<3?new Map():buildPreds(m,n); /* ev evde / dep depde 3 maçtan az: tahmin yok */
+ predCache.set(k,c);return c;
 }
 function coverage(m,n){n=n||F.win;let T=tab(m);return {h:Math.min(T[168],n),a:Math.min(T[169],n),n};}
 
@@ -680,8 +681,8 @@ function renderLimit(){if(!$("plimitBtn"))return;let v=ui.plimit||9999;$("plimit
 function fsum(){let per=PERIODS.find(p=>p[0]===F.period)[1];return `${F.type?TYPE_NAME[F.type]:"Tümü"} · Son ${F.win} · ${per} · ${curPage==="protocols"?(F.protoLeague||"Tüm ligler"):(F.leagueOn?"Grup":"Genel")}`;}
 function renderTop(){
  let pg=curPage;FPAGES.forEach(p=>{if(p!==pg&&$("fs-"+p))$("fs-"+p).innerHTML="";});
- let el=$("fs-"+pg);if(!el)return;let open=!!ui.fOpen[pg];
- el.innerHTML=`<button class="fsum" onclick="ui.fOpen['${pg}']=!ui.fOpen['${pg}'];renderTop()">${esc(fsum())} <span class="muted">${open?"▲":"▼ Filtre"}</span></button>`+(open?`<div class="fpanel">${pg!=="protocols"?'<div id="predRow"></div>':""}${filterRow(pg==="protocols"?leagueSel():grpChip(),true)}${pg==="protocols"?protoSelHtml()+'<div class="row" style="flex-wrap:nowrap;margin-top:6px"><div class="chips" id="scopeChips" style="flex:1"></div><span id="plimitBtn" style="flex:0 0 86px;min-width:86px;margin-bottom:8px"></span></div>':""}</div>`:"");
+ let el=$("fs-"+pg);if(!el)return;let open=true; /* filtre her sekmede sabit açık */
+ el.innerHTML=(open?`<div class="fpanel">${pg!=="protocols"?'<div id="predRow"></div>':""}${filterRow(pg==="protocols"?leagueSel():grpChip(),true)}${pg==="protocols"?protoSelHtml()+'<div class="row" style="flex-wrap:nowrap;margin-top:6px"><div class="chips" id="scopeChips" style="flex:1"></div><span id="plimitBtn" style="flex:0 0 86px;min-width:86px;margin-bottom:8px"></span></div>':""}</div>`:"");
  if(pg!=="protocols"&&open)renderPred();if(pg==="protocols"&&open){renderScope();renderLimit();}
 }
 function protoSelHtml(){
@@ -716,7 +717,7 @@ function renderBackupHint(){
 /* Kart süzgeci (Tam isabet / Güçl. / Eksik gizle): her ekranda aynı */
 function cardOk(m){if(ui.hideEks&&isEks(m))return false;if(ui.exact||ui.bst){let b=bestFor(m);if(!b)return false;if(ui.bst&&!(boosts[b.base]>0))return false;if(ui.exact&&evalType(b,m,b.t)!==true)return false;}return true;}
 function renderBulletin(){
- let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)).map(m=>[m,bestPct(m)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+ let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)&&!isEks(m)).map(m=>{let b=bestFor(m);return [m,b&&!eks(b)&&b.r.tot>=MIN_N?b.r.score:0];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
  $("bulletin").innerHTML=arr.length?arr.map(matchCard).join(""):'<div class="empty">Tahmin yapılabilen yaklaşan maç yok.</div>';
 }
 function renderLeagues(){
