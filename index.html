@@ -167,7 +167,7 @@ a{color:var(--acc2)}
 </section>
 
 <section id="settings" class="page">
- <h2>Veri <span class="small">· sürüm 14.2</span></h2>
+ <h2>Veri <span class="small">· sürüm 14.3</span></h2>
  <div class="card">
   <h3>API-Football</h3>
   <input id="apiKey" type="password" placeholder="API anahtarı">
@@ -356,10 +356,18 @@ function buildIndex(){
    if(keep.ftHome==null&&!isLive(keep)){keep.ftHome=drop.ftHome;keep.ftAway=drop.ftAway;}}
   drop._dup=true;groups.set(k,keep);
  }
- uniqFinished=matches.filter(m=>!m._dup&&isFinished(m)).sort((a,b)=>tOf(b)-tOf(a));
+ uniqFinished=matches.filter(m=>!m._dup&&isFinished(m)).sort((a,b)=>tOf(b)-tOf(a));buildLg();
  const push=(map,k,m)=>{let a=map.get(k);if(!a)map.set(k,a=[]);a.push(m);};
  for(const m of uniqFinished){push(homeIdx,m._hk,m);push(awayIdx,m._ak,m);push(h2hIdx,m._hk+"|"+m._ak,m);push(teamIdx,m._hk,m);push(teamIdx,m._ak,m);}
 }
+/* Lig gol ortalamaları (M seti için): maçtan ÖNCEKİ son 380 lig maçı (sızıntı yok). [İY ev, İY dep, MS ev, MS dep] */
+let lgIdx=new Map();
+function buildLg(){lgIdx=new Map();let asc=[...uniqFinished].reverse(),add=(k,m)=>{let o=lgIdx.get(k);if(!o)lgIdx.set(k,o={t:[],c:[[0,0,0,0,0,0]]});let a=o.c[o.c.length-1],hH=sc(m,"HT","H"),hA=sc(m,"HT","A"),h=hH!==null&&hA!==null;
+ o.t.push(tOf(m));o.c.push([a[0]+(h?hH:0),a[1]+(h?hA:0),a[2]+(h?1:0),a[3]+sc(m,"FT","H"),a[4]+sc(m,"FT","A"),a[5]+1]);};
+ for(const m of asc){add(leagueOf(m),m);add("*",m);}}
+function lgAvg(m){const get=k=>{let o=lgIdx.get(k);if(!o)return null;let t=tOf(m),lo=0,hi=o.t.length;while(lo<hi){let md=(lo+hi)>>1;if(o.t[md]<t)lo=md+1;else hi=md;}
+  let i=lo,j=Math.max(0,i-380),a=o.c[i],b=o.c[j],n=a[5]-b[5],nh=a[2]-b[2];if(n<30||nh<30)return null;return [(a[0]-b[0])/nh,(a[1]-b[1])/nh,(a[3]-b[3])/n,(a[4]-b[4])/n];};
+ return get(leagueOf(m))||get("*")||[.65,.5,1.5,1.2];}
 /* Listeden (yeniden eskiye sıralı) m'den önceki ilk n maç */
 function before(list,m,n,leagueOnly){
  if(!list)return[];let t=tOf(m),lo=0,hi=list.length;
@@ -369,22 +377,25 @@ function before(list,m,n,leagueOnly){
 }
 
 /* ---------- Protokoller: 1-9 sabit, pencere 3-9 (en az 3 maç) ---------- */
-const FAMS=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N=9;
+const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,...FAMS0.map(f=>"M"+f)],WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N=9;
 const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
 const GENS=["10FLT","11EN6","12UYM","13KRM"];
 const isGen=b=>/-\d+$/.test(b);
 function famOf(b){return isGen(b)?b:String(b).slice(0,-1);}
 /* Maç başına tablo: 6 ana liste (1E,2D,3ET,4TD,5ED,6ETD) × pencere 3-9 × (İY ev, İY dep, MS ev, MS dep) */
 let tabCache=new Map(),durCache=new Map();
+/* M seti için ek listeler (14.3): 6=dep takımının EV maçları, 7=ev takımının DEP maçları, 8-9 aynı turnuvada. Veriler 174'ten, sayılar 286'dan */
+const MO=174,MC=286;
 function tab(m){
- let T=tabCache.get(m.id);if(T)return T;T=new Int16Array(174).fill(-1);
- let hk=m._hk||teamKey(m.home),ak=m._ak||teamKey(m.away),hl=homeIdx.get(hk),al=awayIdx.get(ak),hh=h2hIdx.get(hk+"|"+ak);
- let Ls=[before(hl,m,WMAX),before(al,m,WMAX),before(hl,m,WMAX,true),before(al,m,WMAX,true),before(hh,m,WMAX),before(hh,m,WMAX,true)];
- for(let p=0;p<6;p++){let L=Ls[p];T[168+p]=L.length;if(L.length<WMIN)continue;
+ let T=tabCache.get(m.id);if(T)return T;T=new Int16Array(290).fill(-1);
+ let hk=m._hk||teamKey(m.home),ak=m._ak||teamKey(m.away),hl=homeIdx.get(hk),al=awayIdx.get(ak),hh=h2hIdx.get(hk+"|"+ak),ah=homeIdx.get(ak),ha=awayIdx.get(hk);
+ let Ls=[before(hl,m,WMAX),before(al,m,WMAX),before(hl,m,WMAX,true),before(al,m,WMAX,true),before(hh,m,WMAX),before(hh,m,WMAX,true),before(ah,m,WMAX),before(ha,m,WMAX),before(ah,m,WMAX,true),before(ha,m,WMAX,true)];
+ T.lg=lgAvg(m);
+ for(let p=0;p<10;p++){let L=Ls[p],ob=p<6?0:MO,pp=p<6?p:p-6;T[p<6?168+p:MC+pp]=L.length;if(L.length<WMIN)continue;
   let s0_=0,s1_=0,s2_=0,s3_=0,htOk=true;
   for(let i=0;i<L.length;i++){let x=L[i],a=sc(x,"HT","H"),b=sc(x,"HT","A");if(a===null||b===null)htOk=false;else if(htOk){s0_+=a;s1_+=b;}s2_+=sc(x,"FT","H");s3_+=sc(x,"FT","A");let n=i+1;
    if(n<WMIN)continue;
-   for(const xw of WINS){if(Math.min(xw,L.length)!==n)continue;let o=(p*7+xw-3)*4;if(htOk){T[o]=Math.round(s0_/n*SCL);T[o+1]=Math.round(s1_/n*SCL);}T[o+2]=Math.round(s2_/n*SCL);T[o+3]=Math.round(s3_/n*SCL);}}
+   for(const xw of WINS){if(Math.min(xw,L.length)!==n)continue;let o=ob+(pp*7+xw-3)*4;if(htOk){T[o]=Math.round(s0_/n*SCL);T[o+1]=Math.round(s1_/n*SCL);}T[o+2]=Math.round(s2_/n*SCL);T[o+3]=Math.round(s3_/n*SCL);}}
  }
  tabCache.set(m.id,T);return T;
 }
@@ -397,19 +408,39 @@ function avgParts(list){
  return {ht:hs.length?[avg(hs.map(v=>v.ht[0])),avg(hs.map(v=>v.ht[1]))]:null,ft:fs.length?[avg(fs.map(v=>v.ft[0])),avg(fs.map(v=>v.ft[1]))]:null,os:Math.min(...u.map(v=>v.os))};
 }
 /* p: 0-5 ana, 6=71EO2D (1E ort 2D), 7=83TO4D (3ET ort 4TD) bileşenlerinin sınırını alır, 8=9EOD (aynı pencerede mevcut olanların ortalaması: 1-4 sınır içindeyse, 5ED/6ETD varsa) */
+/* M seti (Maher çarpımsal): ev golü = ev atağı × dep savunması / lig ortalaması, dep golü aynası; İY ayrı; normal yuvarlama.
+   M1E: iki takımın EV maçları, M2D: iki takımın DEP maçları, M3ET/M4TD aynı turnuvada, M5ED/M6ETD karşılıklı maçlarda; 71/83/9 bileşenlerin M halleri */
+function rdM(T,q,x){if(x<WMIN||x>T[MC+q])return null;let o=MO+(q*7+x-3)*4;return {ht:T[o]<0?null:[T[o]/SCL,T[o+1]/SCL],ft:T[o+2]<0?null:[T[o+2]/SCL,T[o+3]/SCL]};}
+function capMq(T,q){return q===0?Math.min(T[168],T[MC]):q===1?Math.min(T[169],T[MC+1]):q===2?Math.min(T[170],T[MC+2]):q===3?Math.min(T[171],T[MC+3]):T[168+q];}
+function combM(T,q,x){
+ if(q>=6){if(q<8){let a=combM(T,q===6?0:2,x),b=combM(T,q===6?1:3,x);if(!a||!b)return null;let ht=a.ht&&b.ht?[(a.ht[0]+b.ht[0])/2,(a.ht[1]+b.ht[1])/2]:null,ft=a.ft&&b.ft?[(a.ft[0]+b.ft[0])/2,(a.ft[1]+b.ft[1])/2]:null;return ht||ft?{ht,ft,os:x,mr:1}:null;}
+  let c=avgParts([0,1,2,3,4,5].map(k=>combM(T,k,x)));if(c)c.mr=1;return c;}
+ if(x>capMq(T,q))return null;let lg=T.lg||[.65,.5,1.5,1.2],H,A;
+ /* H/A: [İY ev-gol, İY dep-gol, MS ev-gol, MS dep-gol] ortalamaları; att/def -> beklenen gol */
+ const half=(hs,hc,as,ac,lh,la)=>[hs*ac/la,as*hc/lh]; /* ev: att(ev)×def(dep)/ref, dep: att(dep)×def(ev)/ref */
+ let ht=null,ft=null;
+ if(q===0||q===2){H=rd(T,q,x);A=rdM(T,q===0?0:2,x);if(!H||!A)return null; /* iki takımın ev maçları: atılan=[0], yenen=[1] */
+  if(H.ht&&A.ht)ht=half(H.ht[0],H.ht[1],A.ht[0],A.ht[1],lg[0],lg[1]);ft=H.ft&&A.ft?half(H.ft[0],H.ft[1],A.ft[0],A.ft[1],lg[2],lg[3]):null;}
+ else if(q===1||q===3){A=rd(T,q,x);H=rdM(T,q===1?1:3,x);if(!H||!A)return null; /* iki takımın dep maçları: atılan=[1], yenen=[0] */
+  if(H.ht&&A.ht)ht=[H.ht[1]*A.ht[0]/lg[1],A.ht[1]*H.ht[0]/lg[0]];ft=H.ft&&A.ft?[H.ft[1]*A.ft[0]/lg[3],A.ft[1]*H.ft[0]/lg[2]]:null;}
+ else{let c=rd(T,q,x);if(!c)return null; /* karşılıklı maçlar: ev atağı = dep savunması aynı maçlardan */
+  if(c.ht)ht=[c.ht[0]*c.ht[0]/lg[0],c.ht[1]*c.ht[1]/lg[1]];if(c.ft)ft=[c.ft[0]*c.ft[0]/lg[2],c.ft[1]*c.ft[1]/lg[3]];}
+ return ht||ft?{ht,ft,os:x,mr:1}:null;
+}
 function comb(T,p,x){
+ if(p>=9)return combM(T,p-9,x);
  if(p<6)return rd(T,p,x);
  if(p<8){let a=rd(T,p===6?0:2,x),b=rd(T,p===6?1:3,x);if(!a||!b)return null;
   let ht=a.ht&&b.ht?[(a.ht[0]+b.ht[0])/2,(a.ht[1]+b.ht[1])/2]:null,ft=a.ft&&b.ft?[(a.ft[0]+b.ft[0])/2,(a.ft[1]+b.ft[1])/2]:null;
   return ht||ft?{ht,ft,os:Math.min(a.os,b.os)}:null;}
  return avgParts([0,1,2,3,4,5].map(q=>rd(T,q,x)));
 }
-function mkPred(code,c,x){if(!c||(!c.ht&&!c.ft))return null;return {base:code,ht:c.ht?{h:c.ht[0],a:c.ht[1],os:c.os}:undefined,ft:c.ft?{h:c.ft[0],a:c.ft[1],os:c.os}:undefined,ek:c.os<x};}
+function mkPred(code,c,x){if(!c||(!c.ht&&!c.ft))return null;return {mr:c.mr?1:0,base:code,ht:c.ht?{h:c.ht[0],a:c.ht[1],os:c.os}:undefined,ft:c.ft?{h:c.ft[0],a:c.ft[1],os:c.os}:undefined,ek:c.os<x};}
 /* Bir maç için seçili penceredeki tahminler + üretilen protokoller */
-function capP(T,p){return p<6?capOf(T,p):p===6?Math.min(capOf(T,0),capOf(T,1)):p===7?Math.min(capOf(T,2),capOf(T,3)):capOf(T,0);}
+function capP(T,p){if(p>=9){let q=p-9;return q<6?capMq(T,q):q===6?Math.min(capMq(T,0),capMq(T,1)):q===7?Math.min(capMq(T,2),capMq(T,3)):Math.min(capMq(T,0),capMq(T,1));}return p<6?capOf(T,p):p===6?Math.min(capOf(T,0),capOf(T,1)):p===7?Math.min(capOf(T,2),capOf(T,3)):capOf(T,0);}
 function buildPreds(m,n,withGen=true,fit=false){
  let c=new Map(),T=tab(m);
- for(let p=0;p<9;p++){let x=fit?Math.min(n,capP(T,p)):n;if(x<WMIN)continue;let pr=mkPred(FAMS[p]+x,comb(T,p,x),x);if(pr){pr.w=x;c.set(pr.base,pr);}}
+ for(let p=0;p<FAMS.length;p++){let x=fit?Math.min(n,capP(T,p)):n;if(x<WMIN)continue;let pr=mkPred(FAMS[p]+x,comb(T,p,x),x);if(pr){pr.w=x;c.set(pr.base,pr);}}
  if(withGen&&GEN.list.length){let cx={m,T};for(const g of GEN.list){let pr=null;try{pr=genPred(m,g,cx);}catch(e){}if(pr)c.set(g.code,pr);}}
  return c;
 }
@@ -434,7 +465,8 @@ const FLOOR_HT=new Set(["hs","hr","r11","r22","hfs","hfr"]),FLOOR_FT=new Set(["r
 function rp(p,f){return p?(f?[fl(p.h),fl(p.a)]:[rnd(p.h),rnd(p.a)]):null;}
 function rpair(p){return rp(p,false);}
 function zq(pr,t){if(pr.z&&t in pr.z)return pr.z[t];return pr.zOnly?null:pr;}
-function pairs(pr,t){let q=zq(pr,t);if(!q)return null;return [rp(q.ht,FLOOR_HT.has(t)),rp(q.ft,FLOOR_FT.has(t))];}
+function pairs(pr,t){let q=zq(pr,t);if(!q)return null;if(pr.mr)return [rp(q.ht,false),rp(q.ft,false)]; /* M seti: normal yuvarlama */
+ return [rp(q.ht,FLOOR_HT.has(t)),rp(q.ft,FLOOR_FT.has(t))];}
 const s0=p=>p?sgn(...p).replace("X","0"):"?";
 /* Tahmin bu türde "sinyal" veriyor mu */
 function signals(pr,t){
@@ -472,8 +504,8 @@ function actOf(m){let hH=sc(m,"HT","H"),hA=sc(m,"HT","A"),fH=sc(m,"FT","H"),fA=s
 function evalFast(pr,A,o,m){
  if(pr.z||pr.zOnly){for(let i=0;i<ET.length;i++){let r=evalType(pr,m,ET[i]);o[i]=r===null?-1:r?1:0;}return o;}
  let ht=pr.ht,ft=pr.ft,H=A.hok,F_=A.fok,Hf0,Hf1,Hr0,Hr1,Ff0,Ff1,Fr0,Fr1;
- if(ht){Hf0=fl(ht.h);Hf1=fl(ht.a);Hr0=rnd(ht.h);Hr1=rnd(ht.a);}
- if(ft){Ff0=fl(ft.h);Ff1=fl(ft.a);Fr0=rnd(ft.h);Fr1=rnd(ft.a);}
+ if(ht){Hr0=rnd(ht.h);Hr1=rnd(ht.a);Hf0=pr.mr?Hr0:fl(ht.h);Hf1=pr.mr?Hr1:fl(ht.a);}
+ if(ft){Fr0=rnd(ft.h);Fr1=rnd(ft.a);Ff0=pr.mr?Fr0:fl(ft.h);Ff1=pr.mr?Fr1:fl(ft.a);}
  o[0]=ht&&H?(Hf0===A.hH&&Hf1===A.hA?1:0):-1;
  o[1]=ft&&F_?(Fr0===A.fH&&Fr1===A.fA?1:0):-1;
  o[2]=ht&&H?(sN(Hf0,Hf1)===A.hS?1:0):-1;
@@ -495,9 +527,9 @@ function keyOf(pr,t){let P=pairs(pr,t);if(!P)return "";let [H,Fv]=P;if(t==="hs")
    14.0 hız: GitHub her gün sabit protokollerin (1-9 × son 3-9) sayımlarını hazır hesaplar (pre/ klasörü).
    Telefon hazır sayımı indirir/saklar; sadece hazır hesaptan sonra biten maçları ve kendi üreteç protokollerini ekler (artımlı).
    İnternet yoksa son indirilen hazır hesap kullanılır; o da yoksa her şey telefonda hesaplanır. */
-const PRE_VER="p14c";
+const PRE_VER="p14d";
 let S={},statInfo={count:0};const memStats=new Map();
-function statKey(){return "p9|"+settings.dataVer+"|"+GEN.ver+"|"+F.period+"|"+F.win;}
+function statKey(){return "p10|"+settings.dataVer+"|"+GEN.ver+"|"+F.period+"|"+F.win;}
 function addS(R,lk,b,t,r){let o=R[lk]||(R[lk]={}),q=o[b]||(o[b]={}),c=q[t]||(q[t]=[0,0]);c[1]++;if(r)c[0]++;}
 /* mode: "all" = sabit + üreteç, "fixed" = sadece 1-9, "gen" = sadece üreteç protokolleri */
 function predsMode(m,n,mode){
@@ -535,7 +567,7 @@ async function preGet(name){
 }
 /* Seçili dönem için her pencerenin (3-9) başarı tablosu: veri eksik maçta protokol, mevcut en büyük penceresiyle (ör. 1E5) gösterilir */
 const SW=new Map();let swTok=0;
-function statKeyOf(per,win){return "p9|"+settings.dataVer+"|"+GEN.ver+"|"+per+"|"+win;}
+function statKeyOf(per,win){return "p10|"+settings.dataVer+"|"+GEN.ver+"|"+per+"|"+win;}
 async function getStats(per,win,force,local,quiet){
  let key=statKeyOf(per,win);
  if(!force&&memStats.has(key))return memStats.get(key);
@@ -607,6 +639,7 @@ function bestPct(m){let b=bestFor(m);return b?b.r.score:0;}
 
 /* ---------- Protokol açıklamaları ---------- */
 const DESC={"1E":"Ev sahibinin evindeki son {n} maçının skor ortalaması.","2D":"Deplasman takımının deplasmandaki son {n} maçının skor ortalaması.","3ET":"Ev sahibinin evindeki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","4TD":"Deplasman takımının deplasmandaki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","5ED":"İki takımın aynı ev/deplasman düzenindeki son {n} karşılaşmasının ortalaması.","6ETD":"5ED'nin aynısı; karşılaşmalar bu maçla aynı turnuva/ligde olmalı (son {n}).","71EO2D":"1E ve 2D'nin ortalaması (son {n}).","83TO4D":"3ET ve 4TD'nin ortalaması (son {n}).","9EOD":"Aynı pencerede 1E, 2D, 3ET, 4TD, 5ED ve 6ETD'nin ortalaması (son {n})."};
+Object.assign(DESC,{"M1E":"Maher (çarpımsal): iki takımın evdeki son {n} maçı; ev golü = ev atağı × dep savunması / lig ortalaması, dep golü aynası. Normal yuvarlama.","M2D":"Maher: iki takımın deplasmandaki son {n} maçı; atak × savunma / lig ortalaması.","M3ET":"M1E, aynı turnuva/ligdeki maçlarla (son {n}).","M4TD":"M2D, aynı turnuva/ligdeki maçlarla (son {n}).","M5ED":"Maher, iki takımın aynı ev/dep düzenindeki karşılıklı son {n} maçıyla.","M6ETD":"M5ED, aynı turnuva/ligdeki karşılıklı maçlarla (son {n}).","M71EO2D":"M1E ve M2D'nin ortalaması (son {n}).","M83TO4D":"M3ET ve M4TD'nin ortalaması (son {n}).","M9EOD":"Aynı pencerede M1E…M6ETD'nin ortalaması (son {n})."});
 const GDESC={"11EN6":"En başarılı 6 protokolün düz ortalamasını arar.","12UYM":"Tüm protokol-pencerelerde uyum arar (skor, İY/MS, MS, İYS, üst/alt sırasıyla); uyuşanların skor ortalamasını verir.","10FLT":"Maçın durumuna (form farkı × gol seviyesi × İY hakimiyeti) göre en başarılı protokolü seçen düzeni arar.","13KRM":"Tüm protokoller ve durum bilgileriyle Poisson modeli kurar; en olası skoru ve sonucu verir."};
 function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].split(" (")[0]+" "+(v===1?"1":v===2?"2":"0");return TYPE_NAME[t];}
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
@@ -818,7 +851,7 @@ function renderPicks(){
 /* ---------- Maç detayı: en iyi 9 protokol ---------- */
 function openMatch(id){ui.openMatch=ui.openMatch===id?null:id;renderBulletin();renderMatches();renderPicks();}
 function rdet(){renderBulletin();renderMatches();renderPicks();}
-function predCell(p,m,t){let q=zq(p,t)||{};if(p.z&&t in p.z||p.zOnly)return `<b>${outTxt(p,t).replace("· ","")}</b>`;let s=!t||["hs","fs","hfs"].includes(t)?"":`<b>${outTxt(p,t).replace("· ","")}</b> `;return s+(q.ht&&t!=="fs"?`İY <b>${fl(q.ht.h)}:${fl(q.ht.a)}</b>${tickHtml(evalType(p,m,"hs"),m)}`:"")+(q.ft&&t!=="hs"?` MS <b>${rnd(q.ft.h)}:${rnd(q.ft.a)}</b>${tickHtml(evalType(p,m,"fs"),m)}`:"");}
+function predCell(p,m,t){let q=zq(p,t)||{};if(p.z&&t in p.z||p.zOnly)return `<b>${outTxt(p,t).replace("· ","")}</b>`;let s=!t||["hs","fs","hfs"].includes(t)?"":`<b>${outTxt(p,t).replace("· ","")}</b> `;return s+(q.ht&&t!=="fs"?`İY <b>${p.mr?rnd(q.ht.h):fl(q.ht.h)}:${p.mr?rnd(q.ht.a):fl(q.ht.a)}</b>${tickHtml(evalType(p,m,"hs"),m)}`:"")+(q.ft&&t!=="hs"?` MS <b>${rnd(q.ft.h)}:${rnd(q.ft.a)}</b>${tickHtml(evalType(p,m,"fs"),m)}`:"");}
 function pbHtml(b,pre){return `<span class="pb" onclick="ui.desc=ui.desc==='${b}'?null:'${b}';rdet()">${pre||""}${esc(b)} ⓘ</span>`;}
 function descRow(b){return ui.desc===b?`<span class="hn">${esc(describe(b))}</span>`:"";}
 function curRows(m,t){let L=statLeague(m);t=selT(t);return [...predsFor(m).values()].filter(p=>signals(p,t)).map(p=>({p,r:rateM(p,t,L)})).sort((a,b)=>b.r.score-a.r.score||b.r.tot-a.r.tot);}
@@ -868,8 +901,8 @@ function actMask(A){let mk=0;if(A.hok){mk|=1<<(A.hS===1?0:A.hS===0?1:2);if(A.hH+
 function zPair(j){const P=s=>s===1?{h:1,a:0,os:9}:s===2?{h:0,a:1,os:9}:{h:0,a:0,os:9};let v=OUTS[j][1];
  if(j<3)return {ht:P(v)};if(j<6)return {ft:P(v)};if(j<15)return {ht:P(Math.floor(v/10)),ft:P(v%10)};
  if(j===15)return {ht:{h:2,a:1,os:9}};if(j===16)return {ft:{h:2,a:2,os:9}};return {ft:{h:0,a:0,os:9}};}
-function cxMasks(cx){if(cx.mk)return cx;let mk=new Int32Array(63),cnt=new Uint8Array(18);
- for(let ci=0;ci<63;ci++){let c=comb(cx.T,COMBOS[ci].p,COMBOS[ci].x),v=c?outMask(c):0;mk[ci]=v;for(let j=0;j<18;j++)if(v>>j&1)cnt[j]++;}
+function cxMasks(cx){if(cx.mk)return cx;let mk=new Int32Array(COMBOS.length),cnt=new Uint8Array(18);
+ for(let ci=0;ci<COMBOS.length;ci++){let c=comb(cx.T,COMBOS[ci].p,COMBOS[ci].x),v=c?outMask(c):0;mk[ci]=v;for(let j=0;j<18;j++)if(v>>j&1)cnt[j]++;}
  cx.mk=mk;cx.cnt=cnt;return cx;}
 /* Durum bilgileri: form farkı, gol, İY hakimiyeti vb. (son 9 ev / son 9 dep / son 5 karşılıklı) */
 function durum(m){
@@ -889,17 +922,18 @@ function durum(m){
 }
 function cellOf(d,cuts){const b=(v,c)=>isNaN(v)?1:v<c[0]?0:v<c[1]?1:2;return b(d[0],cuts[0])*9+b(d[1],cuts[1])*3+b(d[5]-d[6],cuts[2]);}
 /* 13KRM: Poisson modeli */
-const KD=9*3*4+9+18+4+1,FAC=[1,1,2,6,24,120,720];
-function krmRaw(m,cx){
- if(cx.raw)return cx.raw;let T=cx.T,v=new Float64Array(KD-5),k=0;
- for(let p=0;p<9;p++){for(const x of [3,6,9]){let c=comb(T,p,x),e=comb(T,8,x);
+/* fv1: 9 protokol (13KRM-1), fv2: 18 protokol (bizim set + M seti) */
+const KD=9*3*4+9+18+4+1,KD2=18*3*4+18+18+4+1,kdOf=g=>g&&g.fv===2?KD2:KD,FAC=[1,1,2,6,24,120,720];
+function krmRaw(m,cx,fv){
+ let ck=fv===2?"raw2":"raw";if(cx[ck])return cx[ck];let NP=fv===2?18:9,T=cx.T,v=new Float64Array((fv===2?KD2:KD)-5),k=0;
+ for(let p=0;p<NP;p++){for(const x of [3,6,9]){let c=comb(T,p,x),e=comb(T,p<9?8:17,x);
    for(const [part,i] of [["ht",0],["ht",1],["ft",0],["ft",1]]){let q=c&&c[part]?c[part][i]:NaN;if(isNaN(q))q=e&&e[part]?e[part][i]:NaN;v[k++]=q;}}
   let c6=comb(T,p,6);v[k++]=!c6||c6.os<6||!c6.ht?1:0;}
  let d=durum(m);for(let i=0;i<18;i++)v[k++]=d[i];
- return cx.raw=v;
+ return cx[ck]=v;
 }
-function krmX(raw,L,g,out){let x=out||new Float64Array(KD),n=KD-5;for(let i=0;i<n;i++){let z=(raw[i]-g.mu[i])/g.sd[i];x[i]=isFinite(z)?z:0;}
- let la=g.lg[L]||g.lg["*"];for(let i=0;i<4;i++){let z=(la[i]-g.mu[n+i])/g.sd[n+i];x[n+i]=isFinite(z)?z:0;}x[KD-1]=1;return x;}
+function krmX(raw,L,g,out){let K=kdOf(g),x=out||new Float64Array(K),n=K-5;for(let i=0;i<n;i++){let z=(raw[i]-g.mu[i])/g.sd[i];x[i]=isFinite(z)?z:0;}
+ let la=g.lg[L]||g.lg["*"];for(let i=0;i<4;i++){let z=(la[i]-g.mu[n+i])/g.sd[n+i];x[n+i]=isFinite(z)?z:0;}x[K-1]=1;return x;}
 function pm(l){let o=new Float64Array(7),e=Math.exp(-l),p=1;for(let i=0;i<7;i++){o[i]=e*p/FAC[i];p*=l;}return o;}
 function krmProbs(lam){
  let [ih,ia,fh,fa]=lam,a=pm(ih),b=pm(ia),HT=new Float64Array(49),FT=new Float64Array(49),SH=new Float64Array(49),rho=-.05,s=0;
@@ -915,7 +949,7 @@ function krmProbs(lam){
  let ev={h25:1-u25,o35:1-u35,u05:FT[0]};RT.forEach(x=>{let t="r"+x.replace("/","");ev[t]=HF[Math.floor(RK[t]/10)*3+RK[t]%10];});
  return {hs:am(HT),fs:am(FT),hr:am(pI),fr:am(pF),ev};
 }
-function krmLam(m,g,cx,xb){let x=krmX(krmRaw(m,cx),leagueOf(m),g,xb),lam=[0,0,0,0];for(let k=0;k<4;k++){let s=0,w=g.w[k];for(let i=0;i<KD;i++)s+=w[i]*x[i];lam[k]=Math.exp(Math.max(-10,Math.min(3,s)));}return lam;}
+function krmLam(m,g,cx,xb){let K=kdOf(g),x=krmX(krmRaw(m,cx,g.fv),leagueOf(m),g,xb),lam=[0,0,0,0];for(let k=0;k<4;k++){let s=0,w=g.w[k];for(let i=0;i<K;i++)s+=w[i]*x[i];lam[k]=Math.exp(Math.max(-10,Math.min(3,s)));}return lam;}
 function krmPred(m,g,cx){
  let P=krmProbs(krmLam(m,g,cx)),S2=s=>s===1?{h:1,a:0,os:9}:s===2?{h:0,a:1,os:9}:{h:0,a:0,os:9},z={hr:{ht:S2(P.hr)},fr:{ft:S2(P.fr)}};
   return {base:g.code,ht:{h:Math.floor(P.hs/7),a:P.hs%7,os:9},ft:{h:Math.floor(P.fs/7),a:P.fs%7,os:9},z,ek:cx.T[168]<WMAX||cx.T[169]<WMAX};
@@ -923,7 +957,7 @@ function krmPred(m,g,cx){
 /* 12UYM (14.2): 1-9'un 3-9 pencerelerinin hepsi (63) taranır; uyum sınırsız (en az 2 protokol aynı).
    Sıra: tam skor (İY+MS) -> İY/MS sonucu -> MS sonucu -> İYS -> üst/alt. En kalabalık uyuşan grubun skor ortalaması verilir. */
 function uymPred(g,cx){
- let L=[];for(let ci=0;ci<63;ci++){let {p,x}=COMBOS[ci],c=comb(cx.T,p,x);if(!c)continue;let pr=mkPred("",c,x);if(pr)L.push([c,pr]);}
+ let L=[];for(let ci=0;ci<COMBOS.length;ci++){let {p,x}=COMBOS[ci],c=comb(cx.T,p,x);if(!c)continue;let pr=mkPred("",c,x);if(pr)L.push([c,pr]);}
  if(!L.length)return null;
  const steps=[pr=>{let P=pairs(pr,"hfs");return P&&P[0]&&P[1]?P[0].join(":")+"|"+P[1].join(":"):null;},
   pr=>{let P=pairs(pr,"r11");return P&&P[0]&&P[1]?s0(P[0])+"/"+s0(P[1]):null;},
@@ -952,8 +986,8 @@ function choleskySolve(H,g,D){
  let x=new Float64Array(D);for(let i=D-1;i>=0;i--){let s=y[i];for(let k=i+1;k<D;k++)s-=L[k*D+i]*x[k];x[i]=s/L[i*D+i];}
  return x;
 }
-async function poisFit(X,N,y,label){
- const D=KD,l2=10;let w=new Float64Array(D),my=0;for(let i=0;i<N;i++)my+=y[i];w[D-1]=Math.log(Math.max(my/N,.02));
+async function poisFit(X,N,y,label,D){
+ const l2=10;let w=new Float64Array(D),my=0;for(let i=0;i<N;i++)my+=y[i];w[D-1]=Math.log(Math.max(my/N,.02));
  for(let it=0;it<7;it++){
   let H=new Float64Array(D*D),g=new Float64Array(D);
   for(let i=0;i<N;i++){let o=i*D,s=0;for(let a=0;a<D;a++)s+=X[o+a]*w[a];let lam=Math.exp(Math.max(-10,Math.min(3,s))),r=lam-y[i];
@@ -964,26 +998,21 @@ async function poisFit(X,N,y,label){
  }
  return Array.from(w,v=>+v.toPrecision(6));
 }
-async function trainKRM(fit,Af,cxF){
- let n=KD-5,N=fit.length,mu=new Float64Array(KD-1),sd=new Float64Array(KD-1),cn=new Float64Array(n);
+async function trainKRM(fit,Af,cxF,fv){
+ const KD_=fv===2?KD2:KD;let n=KD_-5,N=fit.length,mu=new Float64Array(KD_-1),sd=new Float64Array(KD_-1),cn=new Float64Array(n);
  /* lig ortalamaları (MS gol, İY gol, MS ev, MS dep) */
  let lgS={},all=[0,0,0,0,0];
  for(let i=0;i<N;i++){let A=Af[i],L=leagueOf(fit[i]),q=lgS[L]||(lgS[L]=[0,0,0,0,0]),v=[A.fH+A.fA,A.hH+A.hA,A.fH,A.fA];for(let k=0;k<4;k++){q[k]+=v[k];all[k]+=v[k];}q[4]++;all[4]++;}
  let lg={"*":all.slice(0,4).map(v=>+(v/all[4]).toFixed(4))};for(const L in lgS){let q=lgS[L];if(q[4]>=30)lg[L]=q.slice(0,4).map(v=>+(v/q[4]).toFixed(4));}
- let raws=fit.map((m,i)=>krmRaw(m,cxF[i]));
+ let raws=fit.map((m,i)=>krmRaw(m,cxF[i],fv));
  for(const r of raws)for(let i=0;i<n;i++)if(!isNaN(r[i])){mu[i]+=r[i];cn[i]++;}for(let i=0;i<n;i++)mu[i]/=cn[i]||1;
  for(const r of raws)for(let i=0;i<n;i++)if(!isNaN(r[i]))sd[i]+=(r[i]-mu[i])**2;for(let i=0;i<n;i++)sd[i]=Math.sqrt(sd[i]/(cn[i]||1))+1e-9;
  let lv=fit.map(m=>lg[leagueOf(m)]||lg["*"]);for(let k=0;k<4;k++){let s=0;lv.forEach(v=>s+=v[k]);mu[n+k]=s/N;let q=0;lv.forEach(v=>q+=(v[k]-mu[n+k])**2);sd[n+k]=Math.sqrt(q/N)+1e-9;}
- let g={mu:Array.from(mu,v=>+v.toPrecision(6)),sd:Array.from(sd,v=>+v.toPrecision(6)),lg,w:[],thr:{}};
+ let g={fv,mu:Array.from(mu,v=>+v.toPrecision(6)),sd:Array.from(sd,v=>+v.toPrecision(6)),lg,w:[],thr:{}};
  /* en yeni 12.000 maçla eğit (telefonda hızlı) */
- let st=Math.max(0,N-12000),M=N-st,X=new Float64Array(M*KD),Y=[new Float64Array(M),new Float64Array(M),new Float64Array(M),new Float64Array(M)];
- for(let i=0;i<M;i++){let m=fit[st+i],A=Af[st+i];krmX(raws[st+i],leagueOf(m),g,X.subarray(i*KD,(i+1)*KD));Y[0][i]=A.hH;Y[1][i]=A.hA;Y[2][i]=A.fH;Y[3][i]=A.fA;}
- for(let k=0;k<4;k++)g.w.push(await poisFit(X,M,Y[k],["İY ev","İY dep","MS ev","MS dep"][k]));
- /* olay eşikleri (İY/MS, üst/alt): seçim döneminde en isabetli eşik, yeterli örnekle */
- let PR=[],xb=new Float64Array(KD);for(let i=0;i<N;i++){PR.push(krmProbs(krmLam(fit[i],g,cxF[i],xb)).ev);if(i%2000===0){setBusy("13KRM eşikler...",i/N);await tick();}}
- for(let j=6;j<18;j++){let t=OUTS[j][0],idx=[...Array(N).keys()].sort((a,b)=>PR[b][t]-PR[a][t]),h=0,best=null,minN=Math.max(30,Math.round(N*.004)),maxN=Math.round(N*.2);
-  for(let k=0;k<maxN;k++){if(actMask(Af[idx[k]])>>j&1)h++;let nn=k+1;if(nn>=minN&&(nn%5===0)){let r=h/nn;if(!best||r>best.r)best={r,thr:PR[idx[k]][t]};}}
-  g.thr[t]=best?+best.thr.toPrecision(5):9;}
+ let st=Math.max(0,N-12000),M=N-st,X=new Float64Array(M*KD_),Y=[new Float64Array(M),new Float64Array(M),new Float64Array(M),new Float64Array(M)];
+ for(let i=0;i<M;i++){let m=fit[st+i],A=Af[st+i];krmX(raws[st+i],leagueOf(m),g,X.subarray(i*KD_,(i+1)*KD_));Y[0][i]=A.hH;Y[1][i]=A.hA;Y[2][i]=A.fH;Y[3][i]=A.fA;}
+ for(let k=0;k<4;k++)g.w.push(await poisFit(X,M,Y[k],["İY ev","İY dep","MS ev","MS dep"][k],KD_));
  return g;
 }
 async function runGen(manual){
@@ -1004,7 +1033,7 @@ async function runGen(manual){
    let out={};for(const t of TG){let a=one(C[0],t),b=one(C[1],t);out[t]=a<0||b<0?-1:Math.min(a,b);}await tick();return out;
   }
   let best={};TG.forEach(t=>best[t]=-1);const upd=s=>TG.forEach(t=>{if(s[t]>best[t])best[t]=s[t];});
-  for(let ci=0;ci<63;ci++){setBusy("Üreteçler: mevcut protokoller ölçülüyor "+(ci+1)+"/63",ci/63);let {p,x,code}=COMBOS[ci];upd(await valScore((m,i)=>mkPred(code,comb(cxV[i].T,p,x),x)));}
+  for(let ci=0;ci<COMBOS.length;ci++){setBusy("Üreteçler: mevcut protokoller ölçülüyor "+(ci+1)+"/"+COMBOS.length,ci/COMBOS.length);let {p,x,code}=COMBOS[ci];upd(await valScore((m,i)=>mkPred(code,comb(cxV[i].T,p,x),x)));}
   for(const g of GEN.list)upd(await valScore((m,i)=>genPred(m,g,cxV[i])));
   /* aday seç: hedef türde mevcut en iyiden en çok üstün olan; üstün değilse eklenmez */
   async function pick(name,cands){
@@ -1016,35 +1045,27 @@ async function runGen(manual){
   }
   /* seçim döneminde (eski %75) ölçümler: protokol-pencere × durum hücresi × tür, ve 12UYM uyum çiftleri */
   let D=fit.map(durum),pick3=k=>{let v=D.map(d=>k(d)).filter(x=>!isNaN(x)).sort((a,b)=>a-b);return [v[Math.floor(v.length/3)]??0,v[Math.floor(v.length*2/3)]??0];};
-  let cuts=[pick3(d=>d[0]),pick3(d=>d[1]),pick3(d=>d[5]-d[6])],NE=ET.length,CELL=new Float64Array(27*63*NE*2);
-  const LV=[0,10,25,40],NP=63*63,PT=new Int32Array(18*NP*4),PH=new Int32Array(18*NP*4),lists=Array.from({length:18},()=>new Int16Array(63));
+  let cuts=[pick3(d=>d[0]),pick3(d=>d[1]),pick3(d=>d[5]-d[6])],NE=ET.length,NCB=COMBOS.length,CELL=new Float64Array(27*NCB*NE*2);
   for(let i=0;i<fit.length;i++){
-   let m=fit[i],A=Af[i],cell=cellOf(D[i],cuts),am=actMask(A),T=cxF[i].T,ln=new Uint8Array(18);
-   for(let ci=0;ci<63;ci++){let {p,x}=COMBOS[ci],c=comb(T,p,x);if(!c)continue;evalFast(mkPred("",c,x),A,o,m);let base=((cell*63+ci)*NE)*2;
-    for(let j=0;j<NE;j++)if(o[j]>=0){CELL[base+2*j+1]++;if(o[j])CELL[base+2*j]++;}
-    let mk=outMask(c);for(let j=0;j<18;j++)if(mk>>j&1)lists[j][ln[j]++]=ci;}
-   for(let j=0;j<18;j++){let n=ln[j];if(n<2)continue;let hit=am>>j&1,L=lists[j],lvMax=0;while(lvMax<3&&n>=LV[lvMax+1])lvMax++;
-    for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){let base=(j*NP+L[a]*63+L[b])*4;for(let lv=0;lv<=lvMax;lv++){PT[base+lv]++;if(hit)PH[base+lv]++;}}}
+   let m=fit[i],A=Af[i],cell=cellOf(D[i],cuts),T=cxF[i].T;
+   for(let ci=0;ci<NCB;ci++){let {p,x}=COMBOS[ci],c=comb(T,p,x);if(!c)continue;evalFast(mkPred("",c,x),A,o,m);let base=((cell*NCB+ci)*NE)*2;
+    for(let j=0;j<NE;j++)if(o[j]>=0){CELL[base+2*j+1]++;if(o[j])CELL[base+2*j]++;}}
    if(i%500===0){setBusy("Üreteçler: geçmiş taranıyor "+i+"/"+fit.length,i/fit.length);await tick();}
   }
-  const cr=(cell,ci,t)=>{const at=(c,j)=>{let b=((c*63+ci)*NE+j)*2;return [CELL[b],CELL[b+1]];};let cs=cell<0?[...Array(27).keys()]:[cell],h=0,n=0;
+  const cr=(cell,ci,t)=>{const at=(c,j)=>{let b=((c*NCB+ci)*NE+j)*2;return [CELL[b],CELL[b+1]];};let cs=cell<0?[...Array(27).keys()]:[cell],h=0,n=0;
    for(const c of cs){if(t==="skor"){let a=at(c,0),b=at(c,1);h+=a[0]+b[0];n+=a[1]+b[1];}else{let a=at(c,ET.indexOf(t));h+=a[0];n+=a[1];}}return [h,n];};
   /* 11EN6: hedef türde en başarılı 6 protokolün (farklı protokoller) düz ortalaması */
   let c10=[];for(const t of TG){let r=COMBOS.map((c,ci)=>{let [h,n]=cr(-1,ci,t);return {ci,p:c.p,x:c.x,s:n>=needV(t)*3?h/n:-1};}).filter(q=>q.s>=0).sort((a,b)=>b.s-a.s),used=new Set(),mem=[];
    for(const q of r){if(used.has(q.p))continue;used.add(q.p);mem.push([q.p,q.x]);if(mem.length===6)break;}if(mem.length)c10.push({g:"11EN6",t,mem});}
   setBusy("11EN6 aranıyor...",.1);await pick("11EN6",c10);
-  /* 12UYM: iki protokol aynı sonuç + uyum eşiği; seçim döneminde en sağlam 3 aday/sonuç */
-  let c11=[];for(let j=0;j<18;j++){let t=OUTS[j][0],minN=j<6?200:40,tops=[];
-   for(let a=0;a<63;a++)for(let b=a+1;b<63;b++)for(let lv=0;lv<4;lv++){let base=(j*NP+a*63+b)*4+lv,n=PT[base];if(n<minN)continue;let w=wil(PH[base],n);if(tops.length<3||w>tops[tops.length-1].w){tops.push({w,a,b,k:LV[lv]});tops.sort((x,y)=>y.w-x.w);if(tops.length>3)tops.pop();}}
-   tops.forEach(q=>c11.push({g:"12UYM",t,j,a:q.a,b:q.b,k:q.k}));}
-  void c11;setBusy("12UYM aranıyor...",.3);if(!GEN.list.some(g=>g.g==="12UYM")){GEN.list.push({g:"12UYM",v:2,code:"12UYM-1",t:"skor",cut:tOf(fit[fit.length-1])});added.push("12UYM-1");} /* 12UYM tek kural (14.2): her maçta üretir */
+  setBusy("12UYM aranıyor...",.3);if(!GEN.list.some(g=>g.g==="12UYM")){GEN.list.push({g:"12UYM",v:2,code:"12UYM-1",t:"skor",cut:tOf(fit[fit.length-1])});added.push("12UYM-1");} /* 12UYM tek kural (14.2): her maçta üretir */
   /* 10FLT: her durum hücresinde hedef türde en başarılı protokol-pencere */
   let c12=[];for(const t of TG){let gl=-1,gs=-1;COMBOS.forEach((c,ci)=>{let [h,n]=cr(-1,ci,t);if(n>=needV(t)*3&&h/n>gs){gs=h/n;gl=ci;}});if(gl<0)continue;
    let map=[];for(let cell=0;cell<27;cell++){let bi=gl,bs=-1;COMBOS.forEach((c,ci)=>{let [h,n]=cr(cell,ci,t);if(n>=(SIGNAL_TYPES.has(t)?15:40)){let s=wil(h,n);if(s>bs){bs=s;bi=ci;}}});map.push([COMBOS[bi].p,COMBOS[bi].x]);}
    c12.push({g:"10FLT",t,cuts,map});}
   setBusy("10FLT aranıyor...",.5);await pick("10FLT",c12);
   /* 13KRM: Poisson modeli */
-  let g13=await trainKRM(fit,Af,cxF);setBusy("13KRM doğrulanıyor...",.95);await pick("13KRM",[{g:"13KRM",...g13}]);
+  let g13=await trainKRM(fit,Af,cxF,2);setBusy("13KRM doğrulanıyor...",.95);await pick("13KRM",[{g:"13KRM",...g13}]);
   GEN.at=Date.now();GEN.last=added.length?"yeni: "+added.join(", "):"yeni protokol yok (mevcutlardan iyisi bulunamadı)";
   if(added.length)GEN.ver=(GEN.ver||1)+1;
   try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){GEN.list=GEN.list.filter(g=>!added.includes(g.code));GEN.last="kaydedilemedi (yer yok)";}
