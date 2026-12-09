@@ -1,13 +1,25 @@
-"""football-data.co.uk sezon ZIP'lerinden tek sts-data.json üretir.
-Sadece İY + MS skoru olan 22 ana lig alınır. Kullanım:
-  python scripts/build_data.py            # son 4 yıl + bu sezon, internetten
-  python scripts/build_data.py --local DIR  # DIR içindeki data*.zip dosyalarından
+"""Tüm geçmiş veriyi tek sts-data.json'da toplar (hepsi ücretsiz kaynak):
+  - football-data.co.uk: 22 ana lig, son 4 sezon + bu sezon (İY + MS)        [ana kaynak]
+  - openfootball: UEFA ŞL/AL/KL (İY + MS)
+  - API-Football (secret APIFOOTBALL_KEY): sadece dünün tüm biten maçları, günde 1 istek (İY + MS)
+  - ESPN herkese açık skor servisi: tüm ESPN futbol ligleri, son 4 yıl, her çalışmada biraz daha (İY çoğunda var)
+  - football-data.co.uk ek 16 lig (sadece MS)
+Kullanım:
+  python scripts/build_data.py              # internetten
+  python scripts/build_data.py --local DIR  # DIR içindeki data*.zip dosyalarından (sadece 22 lig)
+Ortam: APIFOOTBALL_KEY, ESPN_MAX_REQ (vars. 2500)
 """
 import extra_sources as X
 import csv, io, json, sys, os, zipfile, datetime, urllib.request
 
 LEAGUES = ["E0","E1","E2","E3","EC","SC0","SC1","SC2","SC3","D1","D2","I1","I2",
            "SP1","SP2","F1","F2","N1","B1","P1","T1","G1"]
+FD_NAMES = {"E0":"England · Premier League","E1":"England · Championship","E2":"England · League One","E3":"England · League Two",
+            "EC":"England · National League","SC0":"Scotland · Premiership","SC1":"Scotland · Championship","SC2":"Scotland · League One",
+            "SC3":"Scotland · League Two","D1":"Germany · Bundesliga","D2":"Germany · 2. Bundesliga","I1":"Italy · Serie A",
+            "I2":"Italy · Serie B","SP1":"Spain · La Liga","SP2":"Spain · Segunda División","F1":"France · Ligue 1","F2":"France · Ligue 2",
+            "N1":"Netherlands · Eredivisie","B1":"Belgium · Jupiler Pro League","P1":"Portugal · Primeira Liga","T1":"Turkey · Süper Lig",
+            "G1":"Greece · Super League 1"}   # uygulamadaki FD_LEAGUES ile aynı
 BASE = "https://football-data.co.uk/mmz4281/{}/data.zip"
 
 def seasons(years=4):
@@ -36,8 +48,9 @@ def rows_from_zip(data):
             for r in csv.DictReader(io.StringIO(text)):
                 d, h, a = r.get("Date"), r.get("HomeTeam"), r.get("AwayTeam")
                 fh, fa, hh, ha = (to_int(r.get(k)) for k in ("FTHG","FTAG","HTHG","HTAG"))
-                if not (d and h and a) or None in (fh, fa, hh, ha):   # İY veya MS eksikse alma
+                if not (d and h and a) or None in (fh, fa):
                     continue
+                if hh is None or ha is None: hh = ha = None
                 out.append([d, r.get("Time") or "", r.get("Div") or div, h.strip(), a.strip(), hh, ha, fh, fa])
     return out
 
@@ -47,15 +60,34 @@ def main():
     for s in seasons():
         try:
             data = open(os.path.join(local, f"data{s}.zip"), "rb").read() if local else fetch(BASE.format(s))
-            r = rows_from_zip(data); rows += r; log.append(f"{s}: {len(r)}")
+            r = rows_from_zip(data); rows += r; log.append(f"football-data {s}: {len(r)}")
         except Exception as e:
-            log.append(f"{s}: HATA {e}")
+            log.append(f"football-data {s}: HATA {e}")
     if not local:
-        m = X.Matcher({r[3] for r in rows} | {r[4] for r in rows})
+        pool = X.Pool(); pool.add_rows([[r[0], r[1], FD_NAMES.get(r[2], r[2]), *r[3:]] for r in rows])
+        protect = set(FD_NAMES.values())
+        def add(name, fn):
+            nonlocal rows
+            try:
+                got = pool.align(fn(), protect)
+                before = len(rows); rows = X.merge(rows, got); pool.add_rows(rows[before:])
+                log.append(f"{name}: +{len(rows) - before} yeni maç eklendi")
+            except Exception as e:
+                log.append(f"{name}: HATA {e}")
         ofs = [f"{2000+int(x[:2])}-{x[2:]}" for x in seasons()]
-        for fn in (lambda: X.openfootball(ofs, m), lambda: X.api_archive(m)):
-            try: r, l = fn(); rows = X.merge(rows, r); log += l
-            except Exception as e: log.append(f"ek kaynak HATA {e}")
+        def of():
+            r, l = X.openfootball(ofs); log.extend(l); return r
+        add("openfootball UEFA", of)
+        k = os.environ.get("APIFOOTBALL_KEY")
+        if k:
+            X.api_archive(k, log)          # sadece dünün maçları: günde 1 istek
+        else:
+            log.append("API: APIFOOTBALL_KEY secret yok -> API-Football geçmişi ve günlük arşiv atlandı")
+        add("API-Football", lambda: X.api_rows(log))
+        try: X.espn_update(log, max_req=int(os.environ.get("ESPN_MAX_REQ", "2500")))
+        except Exception as e: log.append(f"ESPN güncelleme HATA {e}")
+        add("ESPN", lambda: X.espn_rows(log))
+        add("football-data ek ligler", lambda: X.fd_new(4, log))
     up = []
     if not local:
         try:
@@ -65,11 +97,20 @@ def main():
                     up.append([r["Date"], r.get("Time") or "", r["Div"], r["HomeTeam"].strip(), r["AwayTeam"].strip()])
         except Exception as e:
             log.append(f"fixtures: HATA {e}")
+    # Kapsam özeti (uygulamada ve raporda gösterilir)
+    cov = {}
+    for r in rows:
+        g = FD_NAMES.get(r[2], r[2]); c = cov.setdefault(g, [0, 0]); c[0] += 1; c[1] += r[5] is not None
     out = {"format": "sts-fd-1", "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "cols": ["date","time","div","home","away","htHome","htAway","ftHome","ftAway"],
-           "rows": rows, "fixtures": up}
+           "rows": rows, "fixtures": up, "coverage": {"groups": len(cov), "matches": len(rows),
+           "withHT": sum(c[1] for c in cov.values()), "noHT": sorted(g for g, c in cov.items() if c[1] == 0)}}
     with open("sts-data.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    with open("coverage.txt", "w", encoding="utf-8") as f:
+        f.write(f"Üretildi: {out['generated']}\nToplam {len(rows)} maç, {len(cov)} grup (lig/kupa)\n\n")
+        f.write("\n".join(log) + "\n\nGrup · maç · İY'li maç\n")
+        for g, c in sorted(cov.items(), key=lambda x: -x[1][0]): f.write(f"{g} · {c[0]} · {c[1]}\n")
     # Açılışta hızlı güncelleme için küçük dosya: son 14 gün + fikstür
     def dt(d):
         for f in ("%d/%m/%Y", "%d/%m/%y"):
@@ -79,7 +120,7 @@ def main():
     recent = {**out, "rows": [r for r in rows if (dt(r[0]) or since) >= since]}
     with open("sts-recent.json", "w", encoding="utf-8") as f:
         json.dump(recent, f, ensure_ascii=False, separators=(",", ":"))
-    print("\n".join(log)); print(f"Toplam {len(rows)} maç, {len(up)} fikstür")
+    print("\n".join(log)); print(f"Toplam {len(rows)} maç, {len(cov)} grup, {len(up)} fikstür")
     print(f"Son 14 gün: {len(recent['rows'])} maç")
     if not rows: sys.exit(1)
 
