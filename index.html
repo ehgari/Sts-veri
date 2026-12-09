@@ -99,6 +99,10 @@ a{color:var(--acc2)}
 .hint{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;border-color:var(--acc)}
 .det{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;cursor:default}.det .chips{margin:6px 0}
 .foot{display:flex;justify-content:space-between;align-items:center}.more{font-size:10px;color:var(--acc2)}
+.pk-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 8px;align-items:center;border-radius:9px;padding:6px 8px;margin-top:4px;font-size:12px;background:var(--panel2);border-left:3px solid transparent;opacity:.45}
+.pk-row.on{opacity:1;border-left-color:var(--acc);background:rgba(212,175,55,.12)}
+.pk-row .pt{color:var(--muted);font-size:11px}.pk-row.on .pt{color:var(--acc2)}
+.pk-act{display:block;width:100%;text-align:left;font-size:12px;margin-bottom:8px}
 .mrow{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center;background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:4px;font-size:12px}
 .mrow .rk{color:var(--muted);font-weight:700;grid-row:span 2}.mrow .pb{font-weight:700}.mrow .pp{grid-row:span 2;grid-column:3;grid-row-start:1;text-align:right;color:var(--acc2);font-weight:700}.mrow .pp small{display:block;color:var(--muted);font-weight:500}
 .mrow .hn{grid-column:2/4;font-size:10px;color:var(--muted)}.frow{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.frow .dsel{flex:1 1 30%;min-width:0}.frow .chip{flex:1 1 20%;border:1px solid var(--line)}.dsel{flex:1;margin:0;height:30px;font-size:12px}.eks{color:var(--orange);font-size:10px;font-weight:600}.pe .pp,.tot.pe{color:var(--orange)}.mrow .pb{cursor:pointer}.mrow.sug{border:1px solid var(--acc)}.pc-card.pin{border-color:var(--acc)}
@@ -215,7 +219,7 @@ a{color:var(--acc2)}
 "use strict";
 const $=id=>document.getElementById(id);
 const OLD_DBKEY="STS_DB_V9",PICKKEY="STS_PICKS_V9",SAVEKEY="STS_SAVED_V9",SETTINGSKEY="STS_SETTINGS_V9",BOOSTKEY="STS_BOOSTS_V10",STATSKEY="STS_STATS_V10";
-let matches=[],picks=load(PICKKEY,[]),saved=load(SAVEKEY,[]),settings=load(SETTINGSKEY,{}),boosts=load(BOOSTKEY,{});
+const PSELKEY="STS_PSEL_V1";let matches=[],picks=load(PICKKEY,[]),psel=load(PSELKEY,null),saved=load(SAVEKEY,[]),settings=load(SETTINGSKEY,{}),boosts=load(BOOSTKEY,{});
 let isFetching=false,busy=false;
 const ui={day:"today",status:"up",sort:"success",scope:"all",shown:40,dr:{},fOpen:{},hideEks:true,ofOpen:false};
 /* 14.0: veri ve hazır hesaplar "data" dalında (her gün tek commit; depo şişmez). Eski adres yedek olarak denenir. */
@@ -239,7 +243,7 @@ if(!settings.dataVer)settings.dataVer=1;
 
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function storeSmall(){
- localStorage.setItem(PICKKEY,JSON.stringify(picks));localStorage.setItem(SAVEKEY,JSON.stringify(saved));
+ localStorage.setItem(PICKKEY,JSON.stringify(picks));localStorage.setItem(PSELKEY,JSON.stringify(psel));localStorage.setItem(SAVEKEY,JSON.stringify(saved));
  localStorage.setItem(SETTINGSKEY,JSON.stringify(settings));localStorage.setItem(BOOSTKEY,JSON.stringify(boosts));
 }
 function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600);}
@@ -717,7 +721,7 @@ function covHtml(m){
  let low=c.h<c.n||c.a<c.n;return low?`<span class="cov low">Eksik veri: Ev ${c.h}/${c.n} · Dep ${c.a}/${c.n}</span>`:"<span></span>";
 }
 function matchCard(m,o){o=o||{};
- let id=fixtureId(m),picked=picks.includes(id),fin=isFinished(m),live=isStarted(m);
+ let id=fixtureId(m),picked=psel.some(q=>q.id===id&&q.t===selT(F.type)),fin=isFinished(m),live=isStarted(m);
  let ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
  let mid=ftH!==null?`${ftH} : ${ftA}`:live?'<span style="color:var(--orange)">● '+esc(m.status&&m.status!=="NS"?m.status:"Canlı")+"</span>":'<span class="vsx">–</span>';
  let b=bestFor(m),body="",note="",top="";
@@ -888,10 +892,25 @@ async function fullScan(){
  finally{busy=false;$("btnScan").disabled=false;}
 }
 function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
+/* Seçimlerim kartı: maç başına TEK kart, içinde o maçın bütün seçimleri satır satır (aktif renkli, pasif soluk) */
+function pickTick(q,m){if(!q.b)return "";let pr=predsFor(m).get(q.b);return pr?tickHtml(evalType(pr,m,q.t),m):"";}
+function pickCard(m){
+ let id=fixtureId(m),fin=isFinished(m),live=isStarted(m),rows=psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id);
+ let ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
+ let mid=ftH!==null?`${ftH} : ${ftA}`:live?'<span style="color:var(--orange)">● '+esc(m.status&&m.status!=="NS"?m.status:"Canlı")+"</span>":'<span class="vsx">–</span>';
+ return `<div class="mc ${live?"st-live":""}">
+  <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span></div>
+  <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
+  ${rows.map(([q,k])=>`<div class="pk-row ${q.on?"on":""}" onclick="pickOn(${k})"><span class="pt">${esc(tgtName(q.t))}</span><span><b>${esc(q.txt||"-")}</b>${pickTick(q,m)} <span class="pt">${esc(q.b||"")}${q.pct!=null?" · %"+q.pct:""}</span></span><span class="pt">${q.on?"Aktif":"Pasif"}</span><button class="ib" onclick="event.stopPropagation();pickDel(${k})">✕</button></div>`).join("")}
+ </div>`;
+}
 function renderPicks(){
  let arr=matches.filter(m=>picks.includes(fixtureId(m))).sort((a,b)=>tOf(b)-tOf(a)),shown=arr.filter(cardOk);
- let html=shown.length?shown.map(m=>matchCard(m,{boost:true})).join(""):arr.length?'<div class="empty">Filtreye uygun seçim yok.</div>':'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
- $("pickList").innerHTML=html;$("overviewPicks").innerHTML=html;
+ let html=shown.length?shown.map(pickCard).join(""):arr.length?'<div class="empty">Filtreye uygun seçim yok.</div>':'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
+ let act=psel.map((q,k)=>[q,k]).filter(([q])=>q.on),am=new Map(matches.filter(m=>picks.includes(fixtureId(m))).map(m=>[fixtureId(m),m]));
+ let top=`<button class="chip pk-act ${ui.pkAct?"active":""}" onclick="ui.pkAct=!ui.pkAct;renderPicks()">${ui.pkAct?"▲":"▼"} Aktif seçimlerim (${act.length})</button>`+
+  (ui.pkAct?(act.length?act.map(([q,k])=>{let m=am.get(q.id);return m?`<div class="pk-row on"><span class="pt">${esc(tgtName(q.t))}</span><span><b>${esc(m.home)} - ${esc(m.away)}</b> · ${esc(q.txt||"-")}${pickTick(q,m)}</span><span class="pt">${esc(formatDateTime(m.date).slice(0,5))}</span><button class="ib" onclick="pickOn(${k})">Pasif yap</button></div>`:"";}).join(""):'<div class="empty">Aktif seçim yok. Maç kartındaki satıra basarak aktif yap.</div>'):"");
+ $("pickList").innerHTML=top+html;$("overviewPicks").innerHTML=html;
  let tot={hs:[0,0],fs:[0,0]},open=0,weeks=new Map();
  arr.forEach(m=>{let b=bestFor(m,"skor");if(!b)return;let w=weekStart(tOf(m));if(!weeks.has(w))weeks.set(w,{hs:[0,0],fs:[0,0]});let any=false;
   ["hs","fs"].forEach(t=>{let r=evalType(b,m,t);if(r===null){any=true;return;}tot[t][1]++;weeks.get(w)[t][1]++;if(r){tot[t][0]++;weeks.get(w)[t][0]++;}});if(any)open++;});
@@ -918,7 +937,15 @@ function detailHtml(m){
  </div>`;
 }
 function findMatch(id){return matches.find(m=>fixtureId(m)===id)}
-function togglePick(id){picks=picks.includes(id)?picks.filter(x=>x!==id):[...picks,id];storeSmall();$("statFollowed").textContent=picks.length;renderBulletin();renderMatches();renderPicks();toast(picks.includes(id)?"★ Takibe alındı":"Takipten çıkarıldı");}
+/* Seçimler (14.5): her seçim ayrı kayıt (maç + tür + o anki protokol ve tahmin). Aynı maçta MS 1, Üst, MS skor ayrı ayrı durur. Varsayılan pasif; Seçimlerim'de aktif yapılır */
+function syncPicks(){picks=[...new Set(psel.map(q=>q.id))];storeSmall();if($("statFollowed"))$("statFollowed").textContent=picks.length;}
+function togglePick(id){let t=selT(F.type),i=psel.findIndex(q=>q.id===id&&q.t===t);
+ if(i>=0){psel.splice(i,1);toast("Seçim çıkarıldı");}
+ else{let m=findMatch(id),b=m&&bestFor(m);psel.push({id,t,b:b?b.base:null,txt:b?predTxt(b,b.t):"",pct:b?+b.r.pct.toFixed(1):null,on:false,at:Date.now()});toast("★ Seçildi: "+tgtName(t)+(b?" · "+predTxt(b,b.t):""));}
+ syncPicks();renderBulletin();renderMatches();renderPicks();}
+function pickOn(k){let q=psel[k];if(!q)return;q.on=!q.on;syncPicks();renderPicks();}
+function pickDel(k){psel.splice(k,1);syncPicks();renderBulletin();renderMatches();renderPicks();}
+
 function toggleSaved(b){if(!b)return;saved=saved.includes(b)?saved.filter(x=>x!==b):[...saved,b];storeSmall();renderAll();toast(saved.includes(b)?"★ "+b+" seçildi":b+" çıkarıldı");}
 function boost(b){boosts[b]=(boosts[b]||0)+1;storeSmall();renderAll();toast("⚡ "+b+" +"+boosts[b]);}
 function resetBoost(b){if(b)delete boosts[b];else boosts={};storeSmall();renderAll();toast("Güçlendirme sıfırlandı");}
@@ -945,6 +972,8 @@ if(!settings.rn15){settings.rn15=1;if(normGen(GEN.list)){GEN.ver=(GEN.ver||1)+1;
  saved=saved.map(rn15);for(const k of Object.keys(boosts)){let n=rn15(k);if(n!==k){boosts[n]=boosts[k];delete boosts[k];}}if(settings.psel)settings.psel=settings.psel.map(rn15);storeSmall();}
 /* 14.1: eğitim dönemi sonu kaydı olmayanlara bir kez yaklaşık değer (üretimden 1 yıl önce) */
 if(GEN.list.some(g=>g.cut==null)){GEN.list.forEach(g=>{if(g.cut==null)g.cut=(GEN.at||Date.now())-365*864e5;});try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}}
+/* 14.5: eski seçimler (sadece maç) tür "İY + MS skor" ile ayrı kayda taşınır */
+if(!Array.isArray(psel)){psel=picks.map(id=>({id,t:"hfs",b:null,txt:"",pct:null,on:false,at:Date.now()}));storeSmall();}
 const OUTS=[["hr",1],["hr",0],["hr",2],["fr",1],["fr",0],["fr",2],...RT.map(x=>{let t="r"+x.replace("/","");return [t,RK[t]];}),["h25",1],["o35",1],["u05",1]];
 function outMask(c){
  let mk=0,H=c.ht,Fv=c.ft;
@@ -1374,18 +1403,18 @@ async function fetchRecent(){
 
 /* ---------- Yedek ---------- */
 function exportData(){
- let blob=new Blob([JSON.stringify({matches:matches.map(clean),picks,saved,settings:{...settings,apiKey:undefined},boosts})],{type:"application/json"});
+ let blob=new Blob([JSON.stringify({matches:matches.map(clean),picks,psel,saved,settings:{...settings,apiKey:undefined},boosts})],{type:"application/json"});
  let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sts-yedek-"+ymd(new Date())+".json";a.click();settings.lastBackup=Date.now();storeSmall();renderBackupHint();toast("Yedek indirildi");
 }
 async function restoreBackup(d){
- picks=d.picks||picks;saved=d.saved||saved;boosts=d.boosts||boosts;
+ picks=d.picks||picks;psel=Array.isArray(d.psel)?d.psel:psel;saved=d.saved||saved;boosts=d.boosts||boosts;
  let key=settings.apiKey;settings={...settings,...(d.settings||{})};if(key)settings.apiKey=key;
  await IDB.clear();matches=[];upsert(d.matches.map(m=>({...m,src:m.src||"json"})));await IDB.put(matches.map(clean));
  loadSettings();storeSmall();
 }
 async function clearData(){
  if(!confirm("Tüm maç verileri ve seçimler silinsin mi?"))return;
- await IDB.clear();matches=[];picks=[];saved=[];boosts={};await clearStatCache();settings.dataVer++;storeSmall();await prepare(true);toast("Silindi");
+ await IDB.clear();matches=[];picks=[];psel=[];saved=[];boosts={};await clearStatCache();settings.dataVer++;storeSmall();await prepare(true);toast("Silindi");
 }
 
 function openLink(a){
