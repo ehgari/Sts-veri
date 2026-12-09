@@ -877,7 +877,9 @@ async function autoToday(){
  if(!settings.apiKey||isFetching)return;
  if(settings.todayAt&&Date.now()-settings.todayAt<15*6e4)return;
  try{let l=await apiGet("fixtures?date="+ymd(new Date()));settings.todayAt=Date.now();settings.lastUpdate=new Date().toLocaleString("tr-TR");storeSmall();
-  let y=await quickMerge(l);if(y)toast("Bugünün maçları: +"+y);}catch(e){$("apiStatus").textContent="Otomatik çekim: "+e.message;}
+  /* Dünün biten maçları (UEFA, kupa, lig) geçmişe kalıcı: günde 1 istek */
+  let yd=ymd(new Date(Date.now()-864e5));if(settings.yesterdayDone!==yd){try{l=l.concat(await apiGet("fixtures?date="+yd));settings.yesterdayDone=yd;storeSmall();}catch(e){}}
+  let y=await quickMerge(l);if(y)toast("Yeni maç: +"+y);}catch(e){$("apiStatus").textContent="Otomatik çekim: "+e.message;}
 }
 let liveIds=new Set();
 async function liveTick(){
