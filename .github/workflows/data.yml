@@ -1,23 +1,41 @@
 name: Gecmis veriyi guncelle
 on:
   schedule:
-    - cron: "0 4 * * *"   # her gün 04:00 UTC
+    - cron: "0 4 * * *"     # sabah: API kotasından telefona 40 istek bırakılır
+    - cron: "30 22 * * *"   # gece (API kotası 00:00 UTC'de sıfırlanır): kalan kotanın çoğu geçmiş sezonlara
   workflow_dispatch: {}
 permissions:
   contents: write
+concurrency:
+  group: sts-data
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python scripts/build_data.py
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Önceki arşivi al (data dalı)
+        run: |
+          if git fetch --depth=1 origin data; then git checkout FETCH_HEAD -- archive; else echo "data dalı henüz yok, ilk çalışma"; fi
+      - name: Veriyi topla
+        run: python scripts/build_data.py
         env:
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
-      - run: |
-          git config user.name "sts-bot"
-          git config user.email "sts-bot@users.noreply.github.com"
-          git add sts-data.json sts-recent.json archive
-          git diff --cached --quiet || git commit -m "Veri guncellendi"
-          git push
+          API_RESERVE: ${{ github.event.schedule == '30 22 * * *' && '5' || '40' }}
+      - name: Hazır hesap (telefonda hız için)
+        run: node scripts/precompute.js sts-data.json pre
+      - name: Kapsam özeti
+        run: head -n 60 coverage.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: data dalına yayınla (tek commit; depo şişmez)
+        run: |
+          mkdir -p /tmp/out && cp -r sts-data.json sts-recent.json coverage.txt archive pre /tmp/out/
+          cd /tmp/out
+          git init -q -b data
+          git config user.name "sts-bot" && git config user.email "sts-bot@users.noreply.github.com"
+          git add -A && git commit -qm "Veri $(date -u +%F_%H%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
