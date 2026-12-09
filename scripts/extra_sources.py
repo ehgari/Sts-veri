@@ -71,6 +71,17 @@ class Pool:
             g = self.groups.setdefault(r[2], {})
             for n in (r[3], r[4]):
                 k = key(n); g.setdefault(k, n); self.bykey.setdefault(k, set()).add(n)
+                if not hasattr(self, "_tok"): self._tok = {}
+                for t in k.split(): self._tok.setdefault(t, set()).add(k)
+
+    def _global_fuzzy(self, k):
+        """Tüm havuzda: biri diğerinin kelimelerini tamamen içeriyorsa ve tek aday varsa (ör. Borussia Dortmund = Dortmund)."""
+        toks = set(k.split())
+        if not toks or len(k) < 4: return None
+        cand = {kk for t in toks for kk in self.bykey if t in kk.split()} if not hasattr(self, "_tok") else set().union(*(self._tok.get(t, set()) for t in toks))
+        hit = {kk for kk in cand if len(kk) >= 4 and (set(kk.split()) <= toks or toks <= set(kk.split())) and not YOUTH.search(kk)}
+        names = {n for kk in hit for n in self.bykey[kk]}
+        return next(iter(names)) if len(names) == 1 else None
 
     def _fuzzy(self, k, cand):
         toks = set(k.split())
@@ -103,7 +114,9 @@ class Pool:
                 f = self._fuzzy(k, gm) if gm else None
                 if f and not YOUTH.search(k): mp[n] = f; continue
                 glob = self.bykey.get(k)
-                mp[n] = next(iter(glob)) if glob and len(glob) == 1 else re.sub(r"\s*\([A-Z]{2,3}\)\s*$", "", n).strip()
+                if glob and len(glob) == 1: mp[n] = next(iter(glob)); continue
+                g2 = None if glob or YOUTH.search(k) else self._global_fuzzy(k)
+                mp[n] = g2 or re.sub(r"\s*\([A-Z]{2,3}\)\s*$", "", n).strip()
             grp = target or src
             for r in rs: out.append([r[0], r[1], grp, mp[r[3]], mp[r[4]], *r[5:]])
         return out

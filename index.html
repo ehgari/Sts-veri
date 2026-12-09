@@ -633,7 +633,8 @@ function lineHtml(m,pr,part){
  let t=part==="HT"?"hs":"fs",r=pr.rl?{...pr.rl[part],boost:0,low:false}:rateM(pr,t,statLeague(m));
  return `<div class="pl"><b>${part==="HT"?"İY":"MS"} ${part==="HT"?fl(p.h):rnd(p.h)}:${part==="HT"?fl(p.a):rnd(p.a)}</b><span class="pb">${esc(pr.base)}</span><span class="pp">%${r.pct.toFixed(1)}</span>${tickHtml(evalType(pr,m,t),m)}</div>`;
 }
-function isEks(m){let c=coverage(m);return c.h<c.n||c.a<c.n;}
+/* Eksik veri: pencere kadar maç yok VEYA hiçbir protokol bu ayarlarla tahmin üretemiyor ("Yeterli geçmiş yok") */
+function isEks(m){let c=coverage(m);return c.h<c.n||c.a<c.n||!predsFor(m).size||!bestFor(m,"");}
 function eks(b){return !!b.ek;}
 function covHtml(m){
  let c=coverage(m);if(!c.h&&!c.a)return '<span class="cov bad">Geçmiş veri yok</span>';
