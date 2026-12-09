@@ -227,7 +227,7 @@ const ui={day:"today",status:"up",sort:"success",scope:"all",shown:40,dr:{},fOpe
 /* 14.0: veri ve hazır hesaplar "data" dalında (her gün tek commit; depo şişmez). Eski adres yedek olarak denenir. */
 const DEFAULT_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/data/sts-data.json",OLD_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/main/sts-data.json";
 const PERIODS=[["10w","10 hafta",70],["1y","1 yıl",365],["2y","2 yıl",730],["4y","4 yıl",1461]];
-const FDEF={win:9,period:"2y",leagueOn:false,type:"",protoLeague:"",best:false},FPAGES=["overview","matches","protocols","picks"];let FT=settings.FT||{};FPAGES.forEach(pg=>FT[pg]=Object.assign({},FDEF,FT[pg]||{}));let curPage="overview",F=FT.overview;
+const FDEF={win:9,period:"2y",leagueOn:false,type:"",protoLeague:"",best:false},FPAGES=["overview","matches","protocols","picks"];let FT=settings.FT||{};FPAGES.forEach(pg=>FT[pg]=Object.assign({},FDEF,FT[pg]||{}));let curPage="overview",F=FT.overview;FT.picks=Object.assign({},FDEF); /* Seçimlerim filtresiz: ana kart varsayılan ayarlarla */
 if(!settings.firstRun)settings.firstRun=Date.now();
 /* 13.0: yeni protokol seti (1-9 sabit + üreteçler), pencere 3-9 (varsayılan 9) */
 if(!settings.v13){settings.v13=1;FPAGES.forEach(pg=>{FT[pg].win=9;FT[pg].best=false;});settings.FT=FT;
@@ -740,7 +740,7 @@ function matchCard(m,o){o=o||{};
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>${top}</div>
   <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
   ${body}<div class="foot">${covHtml(m)}${b?`<button class="ib${b.r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(b.base)}')">⚡ Güçlendir${b.r.boost?" +"+b.r.boost:""}</button>`:""}<span class="fr2"><button class="star ${picked?"on":""}" onclick="event.stopPropagation();togglePick('${esc(id)}')">${picked?"★":"☆"}</button><span class="more">${ui.openMatch===id?"▲ Kapat":"▼ En iyi "+LIST_N+" protokol"}</span></span></div>
-  ${note}${o.pks?pselBtn(id):""}${ui.openMatch===id?detailHtml(m):""}
+  ${note}${o.pks?pselRows(m):""}${ui.openMatch===id?detailHtml(m):""}
  </div>`;
 }
 
@@ -787,7 +787,7 @@ function renderLimit(){if(!$("plimitBtn"))return;let v=ui.plimit||9999;$("plimit
 function fsum(){let per=PERIODS.find(p=>p[0]===F.period)[1];return `${F.type?TYPE_NAME[F.type]:"Tümü"} · Son ${F.win} · ${per} · ${curPage==="protocols"?(F.protoLeague||"Tüm ligler"):(F.leagueOn?"Grup":"Genel")}`;}
 function renderTop(){
  let pg=curPage;FPAGES.forEach(p=>{if(p!==pg&&$("fs-"+p))$("fs-"+p).innerHTML="";});
- let el=$("fs-"+pg);if(!el)return;let open=true; /* filtre her sekmede sabit açık */
+ let el=$("fs-"+pg);if(!el)return;if(pg==="picks"){el.innerHTML="";return;}let open=true; /* filtre her sekmede sabit açık */
  el.innerHTML=(open?`<div class="fpanel">${pg!=="overview"?'<div id="predRow"></div>':""}${filterRow(pg==="protocols"?leagueSel():grpChip(),true)}${pg==="protocols"?protoSelHtml()+'<div class="row" style="flex-wrap:nowrap;margin-top:6px"><div class="chips" id="scopeChips" style="flex:1"></div><span id="plimitBtn" style="flex:0 0 86px;min-width:86px;margin-bottom:8px"></span></div>':""}</div>`:"");
  if(pg!=="overview"&&open)renderPred();if(pg==="protocols"&&open){renderScope();renderLimit();}
 }
@@ -900,11 +900,15 @@ function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate(
 /* Seçimlerim kartı: maç başına TEK kart, içinde o maçın bütün seçimleri satır satır (aktif renkli, pasif soluk) */
 function pickTick(q,m){if(!q.b)return "";let pr=predsFor(m).get(q.b);return pr?tickHtml(evalType(pr,m,q.t),m):"";}
 /* Seçimler penceresi (tam ekran): o maçın her seçimi ana kart gibi; aktif yapılan üstteki "Aktif seçimlerim"e satır olur */
-function pkList(id){return psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id&&q.b);}
-function pselBtn(id){let n=pkList(id).length;return n?`<div style="margin-top:6px" onclick="event.stopPropagation()"><button class="chip" onclick="ui.pkOpen='${esc(id)}';renderPkModal()">Seçimler (${n}) ▸</button></div>`:"";}
+function pselList(id){return psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id&&q.b);}
+/* Seçimlerim: ana kartın (filtresiz) hemen altında o maçın bütün seçimleri satır satır; satıra basınca aktif/pasif, ✕ siler */
+function pselRows(m){let id=fixtureId(m),L=pselList(id);if(!L.length)return "";
+ return `<div onclick="event.stopPropagation()" style="margin-top:6px">`+L.map(([q,k])=>{let pr=predsFor(m).get(q.b),r=pr?rateM(pr,q.t,statLeague(m)):null;
+  return `<div class="pk-row ${q.on?"on":""}" onclick="pickOn(${k})"><span class="pt">${esc(tgtName(q.t))}</span><span><b>${esc(pr?predTxt(pr,q.t):q.txt)}</b>${pr?tickHtml(evalType(pr,m,q.t),m):""} <span class="pt">${esc(q.b)} · %${r?r.pct.toFixed(1):q.pct??"-"}</span></span><span class="pt">${q.on?"Aktif":"Pasif"}</span><button class="ib" onclick="event.stopPropagation();pickDel(${k})">✕</button></div>`;}).join("")+`</div>`;}
+function pselBtn(id){let n=pselList(id).length;return n?`<div style="margin-top:6px" onclick="event.stopPropagation()"><button class="chip" onclick="ui.pkOpen='${esc(id)}';renderPkModal()">Seçimler (${n}) ▸</button></div>`:"";}
 function pkPct(q,m){let pr=predsFor(m).get(q.b);if(!pr)return q.pct!=null?" · %"+q.pct:"";let r=rateM(pr,q.t,statLeague(m));return " · %"+r.pct.toFixed(1);}
-function renderPkModal(){let el=$("pkModal");if(!el)return;let id=ui.pkOpen,m=id&&findMatch(id);if(!m||!pkList(id).length){el.style.display="none";el.innerHTML="";return;}
- let rows=pkList(id).map(([q,k])=>{let pr=predsFor(m).get(q.b),r=pr?rateM(pr,q.t,statLeague(m)):null;
+function renderPkModal(){let el=$("pkModal");if(!el)return;let id=ui.pkOpen,m=id&&findMatch(id);if(!m||!pselList(id).length){el.style.display="none";el.innerHTML="";return;}
+ let rows=pselList(id).map(([q,k])=>{let pr=predsFor(m).get(q.b),r=pr?rateM(pr,q.t,statLeague(m)):null;
   return `<div class="mc" style="${q.on?"border-color:var(--acc)":"opacity:.6"}"><div class="meta"><span class="lg">${esc(tgtName(q.t))}</span><span class="dt">${esc(q.b)}</span><span class="tot">%${r?r.pct.toFixed(1):q.pct??"-"}</span></div>
   <div class="pl mk"><b>${esc(pr?predTxt(pr,q.t):q.txt)}</b>${pr?tickHtml(evalType(pr,m,q.t),m):""}</div>
   <div class="pnote">${r?r.hit+"/"+r.tot+" tutarlı · ":""}${esc(describe(q.b)).slice(0,140)}</div>
@@ -921,7 +925,7 @@ function pickCard(m){
  </div>`;
 }
 function renderPicks(){
- let arr=matches.filter(m=>picks.includes(fixtureId(m))).sort((a,b)=>tOf(b)-tOf(a)),shown=arr.filter(cardOk);
+ let arr=matches.filter(m=>picks.includes(fixtureId(m))&&pselList(fixtureId(m)).length).sort((a,b)=>tOf(b)-tOf(a)),shown=arr;
  let html=shown.length?shown.map(m=>matchCard(m,{boost:true,pks:true})).join(""):arr.length?'<div class="empty">Filtreye uygun seçim yok.</div>':'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
  let act=psel.map((q,k)=>[q,k]).filter(([q])=>q.on&&q.b),am=new Map(matches.filter(m=>picks.includes(fixtureId(m))).map(m=>[fixtureId(m),m]));
  let top=`<button class="chip pk-act ${ui.pkAct?"active":""}" onclick="ui.pkAct=!ui.pkAct;renderPicks()">${ui.pkAct?"▲":"▼"} Aktif seçimlerim (${act.length})</button>`+
