@@ -21,11 +21,11 @@ function load(htmlPath) {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(code + `
-;globalThis.__app={get matches(){return matches},set matches(v){matches=v},get S(){return S},get SCAN(){return SCAN},set SCAN(v){SCAN=v},get F(){return F},set F(v){F=v},
+;globalThis.__app={get matches(){return matches},set matches(v){matches=v},get S(){return S},get F(){return F},set F(v){F=v},
  get GEN(){return GEN},set GEN(v){GEN=v},get uniqFinished(){return uniqFinished},settings,PERIODS,WINS,FAMS,ET,
- fdPackToMatches,buildAutoAlias,buildIndex,parseAliases,computeStats,computeScan,statKey,scanVer,runGen,predsFor,bestFor,tab,rd,comb,genPred,rateM,rate,
+ fdPackToMatches,buildAutoAlias,buildIndex,parseAliases,computeStats,statKey,runGen,predsFor,bestFor,tab,rd,comb,genPred,rateM,rate,
  upsert,isFinished,tOf,leagueOf,evalType,signals,pairs,buildPreds,actOf,evalFast,addS,keyOf,CK,predsMode,statsAdd,periodList,PRE_VER,
- computeStats,computeScan,matchCard,renderAll,renderTop,renderStatic,detailHtml,filterRow,pkDef,fullScan,applyF,clearStatCache,ui,get statInfo(){return statInfo}};`, ctx);
+ computeStats,matchCard,renderAll,renderTop,renderStatic,detailHtml,filterRow,pkDef,fullScan,applyF,clearStatCache,ui,get statInfo(){return statInfo}};`, ctx);
   ctx.__app.__ctx = ctx;
   return ctx.__app;
 }
