@@ -1,7 +1,7 @@
 name: Gecmis veriyi guncelle
 on:
   schedule:
-    - cron: "0 4 * * *"     # her gün 04:00 UTC (API-Football: sadece dünün maçları, 1 istek)
+    - cron: "0 4,16 * * *"     # günde iki kez (ESPN son 10 gün + football-data)
   workflow_dispatch: {}
 permissions:
   contents: write

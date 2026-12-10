@@ -28,12 +28,14 @@ for code, e in den.items():
         USED.add(e['da']); d = e['dn']
         P.append(dict(c=code, g='DNDA', k=k, cl=cl, st=st, e=dict(da=e['da'], th=round(e['th'], 6), qdn=e['qdn'], qda=e['qda'],
               dn=dict(cells=d['cells'], w=[round(x, 5) for x in d['w']], mu=[round(x, 5) for x in d['mu']], sd=[round(x, 5) for x in d['sd']], med=[round(x, 5) for x in d['med']], b=round(d['b'], 5)))))
+    elif g == 'ZN' and 'zn' in e: P.append(dict(c=code, g='ZN', k=k, cl=cl, st=st, e=dict(zn=e['zn'], th=int(e['th'] + 1e-6))))
     elif g == 'AĞK': P.append(dict(c=code, g='AĞK', k=k, cl=cl, st=st, e=dict(agk=e['agk'])))
     elif g == 'KŞ':
         r = []
         for t in e['kural']:
             m = re.match(r'(.+) ([≥≤]) ([\d.eE+-]+)$', t); r.append([m.group(1), 1 if m.group(2) == '≥' else 0, float(m.group(3))])
         P.append(dict(c=code, g=g, k=k, cl=cl, st=st, e=dict(r=r)))
+OLDZN = []
 # ZN: eski matris zincirleri (saf zincir; lig/uyum koşullu olanlar hariç), tür×sınıf başına en iyi 3 farklı küme
 CLS = {'MS1X2': ('MS', ['2', 'X', '1']), 'IYS': ('IYS', ['2', 'X', '1']), 'IYMS': ('IYMS', None), 'MS35U': ('MSAU', None), 'IY25U': ('IYAU', None)}
 seen = {}
@@ -59,9 +61,18 @@ for (t, s), L in sorted(seen.items()):
         else: k, cl = 'IYAU', '2.5Ü'
         FD = {'1E':'EK','2D':'DK','3ET':'EKT','4TD':'DKT','5ED':'AK','6ETD':'AKT','71EO2D':'EKDK','83TO4D':'EKTDKT','9EOD':'HEP'}
         ana = 'O' + str(ch[0][1]) + FD[ch[0][0]]   # ana halka yeni kod standardında (hesap+sayı+veri); kalan halkalar açıklamada
-        P.append(dict(c=f'ZN-{ana}-{ {"MS":"MS","IYS":"IY","IYMS":"IYMS","MSAU":"MS","IYAU":"IY"}[k]}{cl}.{n}', g='ZN', k=k, cl=cl,
+        OLDZN.append(dict(c=f'ZN-{ana}-{ {"MS":"MS","IYS":"IY","IYMS":"IYMS","MSAU":"MS","IYAU":"IY"}[k]}{cl}.{n}', g='ZN', k=k, cl=cl,
                       st=[z['y1'], z['y2'], z['n1'], z['n2'], z['egitim'], z['hf'], z['taban']], e=dict(ch=ch)))
         if n >= 3: break
+# Eski zincir ZN ürünleri: yeni keşif ZN'si aynı tür+sınıfı kapsıyorsa onunla değişir (seçimler taşınır), kapsamıyorsa kalır
+NEWZN = {}
+for p in P:
+    if p['g'] == 'ZN': NEWZN.setdefault((p['k'], p['cl']), []).append(p['c'])
+MIG = {}
+for o in OLDZN:
+    nz = NEWZN.get((o['k'], o['cl']))
+    if nz: MIG[o['c']] = nz[0]
+    elif o['c'] not in {x['c'] for x in P}: P.append(o)
 # UY: 288 hücrenin uyum oranı (9 protokol × x3-9,x40 × 4 dönem); zincir.md bölüm A
 UY = [('MS', '1', .95, [64, 64, 65, 0, 64, 12.3, 44]), ('MS', '1', 1.0, [69, 65, 0, 0, 64, 5.3, 44]), ('MS', '2', .95, [59, 69, 0, 0, 58, .9, 30]),
       ('MSAU', '3.5Ü', .9, [41, 49, 0, 0, 43, 3.0, 31]), ('IYS', '1', .8, [42, 51, 0, 0, 47, 4.5, 34])]
@@ -90,6 +101,7 @@ for l in open(f'{D}/sifir4_16.txt', encoding='utf8'):
 js = '/*KPDATA*/const KPDATA=' + json.dumps(P, ensure_ascii=False, separators=(',', ':')) + ';/*KPEND*/'
 s = open(IDX, encoding='utf8').read()
 mj = '/*KPMOD*/const KPMOD=' + json.dumps({k: MOD[k] for k in USED}, ensure_ascii=False, separators=(',', ':')) + ';/*KPMEND*/'
+s = re.sub(r'/\*KPMIG\*/.*?/\*KPMIGEND\*/', lambda m: '/*KPMIG*/const KPMIG=' + json.dumps(MIG, ensure_ascii=False, separators=(',', ':')) + ';/*KPMIGEND*/', s, flags=re.S)
 s = re.sub(r'/\*KPMOD\*/.*?/\*KPMEND\*/', lambda m: mj, s, flags=re.S)
 if '/*KPDATA*/' in s: s = re.sub(r'/\*KPDATA\*/.*?/\*KPEND\*/', lambda m: js, s, flags=re.S)
 else: raise SystemExit('işaret yok')
