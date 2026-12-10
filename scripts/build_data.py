@@ -86,6 +86,8 @@ def main():
         add("API-Football", lambda: X.api_rows(log))
         try: X.espn_update(log, max_req=int(os.environ.get("ESPN_MAX_REQ", "2500")))
         except Exception as e: log.append(f"ESPN güncelleme HATA {e}")
+        try: X.espn_days(log, 10)
+        except Exception as e: log.append(f"ESPN gün HATA {e}")
         add("ESPN", lambda: X.espn_rows(log))
         add("football-data ek ligler", lambda: X.fd_new(4, log))
     up = []

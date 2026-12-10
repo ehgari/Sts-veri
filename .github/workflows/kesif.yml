@@ -52,7 +52,7 @@ jobs:
         with: { name: kesif_sonuc, path: "kx/kesif_*", retention-days: 90 }
       - name: Sonucu kesif dalina yaz
         run: |
-          mkdir /tmp/out && cp kx/kesif_sonuc.md kx/kesif_denklem.json kx/o_*.json /tmp/out/
+          mkdir /tmp/out && cp kx/kesif_sonuc.md kx/kesif_denklem.json kx/kesif_modeller.json kx/o_*.json /tmp/out/
           git config user.name "sts-bot"
           git config user.email "sts-bot@users.noreply.github.com"
           git checkout --orphan kesif
