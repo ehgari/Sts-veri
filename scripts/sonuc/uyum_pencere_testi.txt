@@ -1,0 +1,85 @@
+maç: 50770 kur: 38077 doğrulama: 12693
+
+== 5=8 · Hepsi: 15 aile, doğrulamada toplam 84328 maç, tam skor  10.4%; kur+iki yarıda tabanı geçen: 13
+  9EOD      n[24064/4289/3714] kur  10.9% v1  11.4% v2  10.9% taban kur  10.8% v  10.6%
+  71EO2D    n[23792/4287/3704] kur  10.9% v1  11.2% v2  10.7% taban kur  10.8% v  10.5%
+  83TO4D    n[22101/4232/3335] kur  11.0% v1  11.2% v2  10.4% taban kur  10.9% v  10.5%
+  1E        n[20194/3615/3127] kur  10.4% v1  10.8% v2  10.2% taban kur   9.9% v  10.1%
+  X3ET      n[12049/2300/1763] kur  10.1% v1  10.3% v2  10.6% taban kur   9.4% v   9.0%
+
+== 5=8 · Ulusal lig: 15 aile, doğrulamada toplam 78414 maç, tam skor  10.5%; kur+iki yarıda tabanı geçen: 13
+  9EOD      n[21850/3950/3468] kur  11.0% v1  11.6% v2  11.0% taban kur  10.9% v  10.7%
+  71EO2D    n[21591/3955/3459] kur  11.0% v1  11.4% v2  10.7% taban kur  10.9% v  10.5%
+  83TO4D    n[20646/3923/3161] kur  11.1% v1  11.3% v2  10.5% taban kur  10.9% v  10.6%
+  1E        n[18326/3305/2938] kur  10.4% v1  11.0% v2  10.3% taban kur   9.9% v  10.1%
+  X3ET      n[11233/2139/1665] kur  10.1% v1  10.3% v2  10.6% taban kur   9.5% v   9.1%
+
+== 5=8 · Uluslararası: 15 aile, doğrulamada toplam 5914 maç, tam skor   9.5%; kur+iki yarıda tabanı geçen: 7
+  X3ET      n[816/161/98] kur   9.7% v1   9.9% v2  10.2% taban kur   8.9% v   8.3%
+  X4TD      n[765/177/100] kur  11.4% v1   9.6% v2  11.0% taban kur   8.4% v   8.3%
+  4TD       n[1250/266/155] kur   9.4% v1  10.5% v2  11.0% taban kur   9.4% v  10.8%
+  71EO2D    n[2201/332/245] kur  10.0% v1   9.3% v2  10.2% taban kur  10.5% v   9.4%
+  X1E       n[1193/176/126] kur   9.3% v1  10.2% v2   9.5% taban kur   8.5% v   7.9%
+
+== 4=6 · Hepsi: 17 aile, doğrulamada toplam 83705 maç, tam skor  10.0%; kur+iki yarıda tabanı geçen: 8
+  9EOD      n[24275/4205/3664] kur  10.7% v1  11.1% v2  10.5% taban kur  10.6% v  10.6%
+  83TO4D    n[22698/4185/3425] kur  10.7% v1  11.2% v2  10.2% taban kur  10.5% v  10.5%
+  71EO2D    n[24093/4197/3732] kur  10.7% v1  11.0% v2  10.0% taban kur  10.6% v  10.4%
+  X3ET      n[11866/2199/1759] kur  10.2% v1  10.1% v2   9.8% taban kur   8.8% v   8.7%
+  X4TD      n[11895/2252/1862] kur   9.8% v1   9.5% v2   9.6% taban kur   8.7% v   8.7%
+
+== 4=6 · Ulusal lig: 17 aile, doğrulamada toplam 77651 maç, tam skor  10.1%; kur+iki yarıda tabanı geçen: 8
+  9EOD      n[22005/3856/3424] kur  10.8% v1  11.2% v2  10.6% taban kur  10.6% v  10.6%
+  83TO4D    n[21114/3858/3244] kur  10.7% v1  11.3% v2  10.2% taban kur  10.5% v  10.6%
+  71EO2D    n[21831/3856/3488] kur  10.8% v1  11.1% v2  10.1% taban kur  10.6% v  10.4%
+  X3ET      n[11056/2031/1657] kur  10.2% v1  10.3% v2   9.9% taban kur   8.9% v   8.8%
+  X1E       n[11401/2012/1763] kur  10.2% v1  10.1% v2   9.7% taban kur   8.8% v   8.7%
+
+== 4=6 · Uluslararası: 15 aile, doğrulamada toplam 5992 maç, tam skor   8.8%; kur+iki yarıda tabanı geçen: 3
+  2D        n[1883/308/204] kur   9.8% v1  10.1% v2  10.8% taban kur   9.1% v  10.1%
+  4TD       n[1317/292/163] kur  10.3% v1  10.3% v2   9.8% taban kur   9.6% v  10.5%
+  83TO4D    n[1584/327/181] kur  10.5% v1  10.1% v2   9.4% taban kur  10.5% v   9.1%
+  9EOD      n[2270/349/240] kur  10.0% v1   9.5% v2   9.2% taban kur  10.3% v   9.6%
+  X83TX4D   n[824/170/109] kur  10.3% v1   8.8% v2   9.2% taban kur   9.5% v   8.0%
+
+== 3=6 · Hepsi: 15 aile, doğrulamada toplam 60276 maç, tam skor   9.8%; kur+iki yarıda tabanı geçen: 0
+  9EOD      n[19436/3413/2991] kur  10.7% v1  11.3% v2  10.3% taban kur  10.6% v  10.6%
+  71EO2D    n[19778/3407/3019] kur  10.7% v1  10.9% v2  10.0% taban kur  10.6% v  10.4%
+  83TO4D    n[18584/3410/2791] kur  10.7% v1  11.1% v2   9.8% taban kur  10.5% v  10.5%
+  1E        n[14771/2620/2206] kur  10.2% v1  11.1% v2   9.7% taban kur   9.6% v   9.8%
+  3ET       n[13924/2629/2037] kur  10.2% v1  11.4% v2   9.5% taban kur   9.6% v   9.9%
+
+== 3=6 · Ulusal lig: 15 aile, doğrulamada toplam 55964 maç, tam skor   9.8%; kur+iki yarıda tabanı geçen: 1
+  9EOD      n[17572/3134/2796] kur  10.7% v1  11.6% v2  10.4% taban kur  10.6% v  10.6%
+  71EO2D    n[17900/3132/2828] kur  10.7% v1  11.1% v2  10.1% taban kur  10.6% v  10.4%
+  83TO4D    n[17274/3142/2646] kur  10.7% v1  11.3% v2   9.9% taban kur  10.5% v  10.6%
+  1E        n[13415/2400/2067] kur  10.2% v1  11.3% v2   9.9% taban kur   9.5% v   9.9%
+  3ET       n[12975/2419/1940] kur  10.1% v1  11.6% v2   9.5% taban kur   9.5% v  10.0%
+
+== 3=6 · Uluslararası: 15 aile, doğrulamada toplam 4312 maç, tam skor   9.0%; kur+iki yarıda tabanı geçen: 4
+  2D        n[1366/220/149] kur   9.7% v1  13.2% v2  11.4% taban kur   9.1% v  10.1%
+  4TD       n[965/214/117] kur  10.1% v1  13.1% v2   9.4% taban kur   9.6% v  10.5%
+  3ET       n[949/210/97] kur  11.2% v1   9.0% v2  10.3% taban kur  10.3% v   8.4%
+  9EOD      n[1864/279/195] kur  10.3% v1   9.0% v2   9.2% taban kur  10.3% v   9.6%
+  X9EOD     n[782/139/81] kur   9.3% v1   8.6% v2   9.9% taban kur   8.7% v   8.0%
+
+== 6=9 · Hepsi: 15 aile, doğrulamada toplam 92750 maç, tam skor  10.4%; kur+iki yarıda tabanı geçen: 7
+  9EOD      n[24992/4478/3872] kur  11.0% v1  11.6% v2  11.1% taban kur  10.9% v  10.9%
+  83TO4D    n[22778/4389/3477] kur  11.1% v1  11.6% v2  10.7% taban kur  10.9% v  11.0%
+  71EO2D    n[24781/4464/3893] kur  11.1% v1  11.4% v2  10.7% taban kur  10.9% v  10.8%
+  1E        n[21063/3825/3296] kur  10.5% v1  11.2% v2  10.0% taban kur  10.3% v  10.4%
+  X4TD      n[13516/2616/2109] kur  10.1% v1  10.3% v2   9.9% taban kur   9.4% v   9.3%
+
+== 6=9 · Ulusal lig: 15 aile, doğrulamada toplam 86290 maç, tam skor  10.5%; kur+iki yarıda tabanı geçen: 6
+  9EOD      n[22662/4123/3618] kur  11.1% v1  11.8% v2  11.1% taban kur  10.9% v  11.0%
+  83TO4D    n[21301/4067/3301] kur  11.1% v1  11.8% v2  10.8% taban kur  10.9% v  11.1%
+  71EO2D    n[22446/4110/3634] kur  11.1% v1  11.6% v2  10.7% taban kur  10.9% v  10.9%
+  1E        n[19106/3490/3072] kur  10.5% v1  11.4% v2  10.2% taban kur  10.3% v  10.5%
+  3ET       n[18096/3460/2832] kur  10.6% v1  11.4% v2   9.9% taban kur  10.4% v  10.5%
+
+== 6=9 · Uluslararası: 15 aile, doğrulamada toplam 6460 maç, tam skor   8.8%; kur+iki yarıda tabanı geçen: 0
+  2D        n[1976/308/215] kur  10.4% v1  10.1% v2   9.8% taban kur  10.0% v   9.8%
+  83TO4D    n[1477/322/176] kur  10.5% v1   9.3% v2   9.7% taban kur  10.7% v   9.2%
+  4TD       n[1251/269/153] kur  11.0% v1  10.0% v2   9.2% taban kur  10.4% v   9.8%
+  9EOD      n[2330/355/254] kur  10.1% v1   9.0% v2  11.0% taban kur  10.5% v   9.0%
+  3ET       n[1228/301/154] kur  10.5% v1   9.0% v2   9.1% taban kur  10.5% v   9.6%
