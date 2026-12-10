@@ -1,0 +1,30 @@
+16-1 | depTüm·4y·son40·u15≥0.40 & evTüm·1ay·son5·gol≤1.40 & evTüm·4y·son40·00≥0.15 | egitim 39% (23) | yeni 50% (6; 67/33) | 0.10/hf
+16-2 | depTüm·4y·son40·u15≥0.40 & evTüm·1ay·son5·gol≤1.40 | egitim 22% (46) | yeni 33% (12; 29/40) | 0.21/hf
+16-3 | depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 | egitim 21% (164) | yeni 26% (47; 23/31) | 0.82/hf
+16-4 | depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 | egitim 21% (165) | yeni 25% (48; 23/29) | 0.83/hf
+16-5 | depTüm·4y·son40·u15≥0.40 & evEvde·4y·son5·00≥0.40 | egitim 20% (166) | yeni 25% (48; 23/29) | 0.83/hf
+16-6 | lig·4y·gol≤2.16 & evEvde·6ay·son5·00≥0.40 | egitim 19% (294) | yeni 22% (64; 23/19) | 1.11/hf
+16-7 | lig·4y·gol≤2.16 & evEvde·1y·son5·00≥0.40 | egitim 19% (294) | yeni 22% (64; 23/19) | 1.11/hf
+16-8 | lig·4y·gol≤2.16 & evEvde·4y·son5·00≥0.40 | egitim 19% (294) | yeni 22% (64; 23/19) | 1.11/hf
+16-9 | lig·10hf·gol≤2.09 & evEvde·6ay·son5·00≥0.40 | egitim 19% (306) | yeni 21% (56; 23/15) | 0.97/hf
+16-10 | lig·10hf·gol≤2.09 & evEvde·1y·son5·00≥0.40 | egitim 19% (307) | yeni 21% (56; 23/15) | 0.97/hf
+16-11 | lig·10hf·gol≤2.09 & evEvde·4y·son5·00≥0.40 | egitim 19% (307) | yeni 21% (56; 23/15) | 0.97/hf
+16-12 | lig·6ay·gol≤2.19 & evEvde·6ay·son5·00≥0.40 | egitim 19% (316) | yeni 21% (66; 23/17) | 1.15/hf
+16-13 | lig·6ay·gol≤2.19 & evEvde·1y·son5·00≥0.40 | egitim 18% (319) | yeni 21% (66; 23/17) | 1.15/hf
+16-14 | lig·6ay·gol≤2.19 & evEvde·4y·son5·00≥0.40 | egitim 18% (319) | yeni 21% (66; 23/17) | 1.15/hf
+16-15 | depDepte·4y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 | egitim 20% (127) | yeni 21% (19; 21/20) | 0.33/hf
+16-16 | evTüm·6ay·son20·gol≤2.05 & depDepte·4y·son20·00≥0.20 | egitim 19% (199) | yeni 19% (26; 15/33) | 0.45/hf
+16-17 | lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 | egitim 20% (330) | yeni 19% (21; 20/17) | 0.36/hf
+16-18 | lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 | egitim 20% (327) | yeni 19% (21; 20/17) | 0.36/hf
+16-19 | lig·6ay·gol≤2.19 & evEvde·6ay·son10·u25≥0.80 | egitim 20% (348) | yeni 19% (21; 20/17) | 0.36/hf
+16-20 | lig·4y·00≥0.12 & evEvde·6ay·son10·u25≥0.80 | egitim 19% (324) | yeni 19% (21; 20/17) | 0.36/hf
+16-21 | evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 | egitim 38% (40) | yeni 18% (17; 17/20) | 0.30/hf
+16-22 | evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 | egitim 38% (40) | yeni 18% (17; 17/20) | 0.30/hf
+16-23 | evTüm·6ay·son20·u25≥0.70 & depDepte·4y·son20·00≥0.20 | egitim 19% (179) | yeni 18% (17; 20/14) | 0.30/hf
+16-24 | evEvde·1y·son20·gol≤1.90 & depDepte·4y·son40·u25≥0.62 | egitim 21% (103) | yeni 17% (24; 13/22) | 0.42/hf
+16-25 | lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.70 | egitim 19% (574) | yeni 16% (50; 17/14) | 0.87/hf
+16-26 | lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.70 | egitim 19% (562) | yeni 16% (50; 17/14) | 0.87/hf
+16-27 | lig·4y·gol≤2.16 & evEvde·6ay·son10·gol≤1.70 | egitim 20% (323) | yeni 16% (19; 15/17) | 0.33/hf
+16-28 | lig·1y·gol≤2.16 & evEvde·6ay·son10·gol≤1.70 | egitim 19% (319) | yeni 16% (19; 15/17) | 0.33/hf
+16-29 | lig·6ay·gol≤2.19 & evEvde·6ay·son10·gol≤1.70 | egitim 19% (339) | yeni 16% (19; 15/17) | 0.33/hf
+16-30 | lig·10hf·gol≤2.09 & evEvde·4y·son20·gol≤1.90 | egitim 19% (419) | yeni 14% (126; 14/14) | 2.19/hf

@@ -11,11 +11,12 @@ const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 (async () => {
   const t0 = Date.now();
   A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
-  if (fs.existsSync(out)) { try { const j = JSON.parse(fs.readFileSync(out, "utf8")); if (Array.isArray(j.list)) { A.normGen(j.list); A.GEN = { ver: 1, at: j.at || 0, list: j.list }; } } catch (e) {} }   // eski adlar (11EN6, 12UYM, M...) yeni adlara
+  if (fs.existsSync(out)) { try { const j = JSON.parse(fs.readFileSync(out, "utf8")); if (Array.isArray(j.list)) { A.normGen(j.list); A.GEN = { ver: 1, at: j.at || 0, list: j.list, std: j.std }; } } catch (e) {} }   // eski adlar (11EN6, 12UYM, M...) yeni adlara
+  A.genStd(A.GEN);   // eski standarttaki ürünler taşınmaz, silinir; keşif ürünleri eklenir
   const before = A.GEN.list.length;
   await A.runGen(true);
   const G = A.GEN;
-  fs.writeFileSync(out, JSON.stringify({ at: G.at, last: G.last, list: G.list }));
+  fs.writeFileSync(out, JSON.stringify({ at: G.at, last: G.last, std: G.std, list: G.list }));
   // 14.5: üretilmişlerin başarı sayımları da hazır (telefon sadece sonradan biten maçları ekler): pre/G-<dönem>.json
   const now = Date.now(), cuts = A.PERIODS.map(p => now - p[2] * 864e5);
   const list = A.uniqFinished.filter(m => A.tOf(m) >= cuts[3]).sort((a, b) => A.tOf(a) - A.tOf(b)), cut = list.length ? A.tOf(list[list.length - 1]) : 0;
