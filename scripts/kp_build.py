@@ -57,7 +57,8 @@ for (t, s), L in sorted(seen.items()):
         elif t == 'IYMS': k, cl = 'IYMS', '/'.join(['2', 'X', '1'][i] for i in divmod(s, 3))
         elif t == 'MS35U': k, cl = 'MSAU', '3.5Ü'
         else: k, cl = 'IYAU', '2.5Ü'
-        ana = ch[0][0]
+        FD = {'1E':'EK','2D':'DK','3ET':'EKT','4TD':'DKT','5ED':'AK','6ETD':'AKT','71EO2D':'EKDK','83TO4D':'EKTDKT','9EOD':'HEP'}
+        ana = 'O' + str(ch[0][1]) + FD[ch[0][0]]   # ana halka yeni kod standardında (hesap+sayı+veri); kalan halkalar açıklamada
         P.append(dict(c=f'ZN-{ana}-{ {"MS":"MS","IYS":"IY","IYMS":"IYMS","MSAU":"MS","IYAU":"IY"}[k]}{cl}.{n}', g='ZN', k=k, cl=cl,
                       st=[z['y1'], z['y2'], z['n1'], z['n2'], z['egitim'], z['hf'], z['taban']], e=dict(ch=ch)))
         if n >= 3: break
