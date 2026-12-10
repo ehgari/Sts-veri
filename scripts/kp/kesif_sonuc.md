@@ -151,3 +151,8 @@ MS X, İYS X, İY/MS 1/X, İY/MS 1/2, İY/MS X/X, İY/MS 2/1, İY A/Ü 0.5A, İY
 | MS skor 0-3 | KŞ-L20EGDGT-MS0-3.1 | %10 / %10 (51/30) | %14 | 1.4 | %2 | %3 / %6 | L20EGDGT·1y ≥ 0.072 & Ş7EGDGT·6ay ≥ 0.066 & O10EKDKT·1y ≥ 0.0448 & L20EZDZT·4y ≥ 0.068 |
 | MS skor 0-3 | KŞ-O20EGDGT-MS0-3.2 | %10 / %11 (52/28) | %14 | 1.4 | %2 | %3 / %6 | O20EGDGT·1y ≥ 0.054 & Ş7EGDGT·6ay ≥ 0.066 & O10EKDKT·1y ≥ 0.0448 & L20EZDZT·4y ≥ 0.068 |
 | MS skor 2-3 | AĞ-L10EGDG-MS2-3.1 | %6 / %5 (104/155) | %3 | 4.6 | %2 | %2 / %2 | ilk %1; merkez düğümler: L10EGDG·10hf, L10EGDGT·10hf, O7EGDK·1y; en güçlü bağ: L40EKDKT·4y ~ O7EGDK·1y |
+| İY/MS 1/1 | ZN-O40EGDGT-IYMS1/1.1 | %53 / %49 (269/247) | %49 | 9.1 | %27 | %49 / %47 | ilk %5; ana halkalar: O40EGDGT·4y, O10EGDG·4y, O20EGDGT·4y |
+| İY A/Ü 2.5Ü | ZN-L40EGDG-IY2.5Ü.1 | %33 / %31 (54/55) | %19 | 1.9 | %13 | %20 / %13 | ilk %0.5; ana halkalar: Lig·1y, L40EGDG·4y, İÖ90EG·4y |
+| İY A/Ü 2.5Ü | ZN-L40EGDG-IY2.5Ü.2 | %26 / %27 (104/103) | %21 | 3.7 | %13 | %17 / %16 | ilk %1; ana halkalar: Lig·1y, L40EGDG·4y, İÖ90EG·4y |
+| MS A/Ü 3.5Ü | ZN-L40EGDGT-MS3.5Ü.1 | %54 / %54 (120/257) | %49 | 6.6 | %31 | %45 / %50 | ilk %1; ana halkalar: Lig·1y, L40EGDGT·4y, O10EKDG·4y |
+| MS A/Ü 3.5Ü | ZN-L40EGDGT-MS3.5Ü.2 | %47 / %53 (230/355) | %45 | 10.3 | %31 | %42 / %49 | ilk %2; ana halkalar: Lig·1y, L40EGDGT·4y, O10EKDG·4y |
