@@ -2,32 +2,39 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script type="text/javascript">try{var __t=JSON.parse(localStorage.getItem("STS_SETTINGS_V9")||"{}").theme;if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="theme-color" content="#2c2f36">
-<link rel="icon" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" id="icoLink" href="icon-192.png">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest">
+<link rel="apple-touch-icon" id="touchLink" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>STS - Skor Tahmin Sistemi</title>
 <style>
-:root{--bg:#2c2f36;--panel:#383c45;--panel2:#444953;--line:#555b67;--text:#f0f1f5;--muted:#a3a9ba;--acc:#d4af37;--acc2:#f3d77a;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#7aa2ff;--navh:56px}
+:root{--bg:#2c2f36;--panel:#383c45;--panel2:#444953;--line:#555b67;--text:#f0f1f5;--muted:#a3a9ba;--acc:#d4af37;--acc2:#f3d77a;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#7aa2ff;--navh:56px;--pred:#ffe27a;--onacc:#1a1405;--hdr:rgba(44,47,54,.94);--nav:rgba(44,47,54,.96);--tint:var(--tint);--tint2:var(--tint2);--wait:#2a2f3d;--waitc:#9aa3b8;--redt:#fca5a5;--redb:#4a1d1d;--shade:rgba(0,0,0,.55);--zm:1}
+:root[data-theme=gece]{--bg:#0f172a;--panel:#1b2740;--panel2:#26344f;--line:#38486a;--text:#eef2fb;--muted:#9fb0cf;--acc:#38bdf8;--acc2:#8ddcff;--green:#34d399;--red:#f87171;--orange:#fbbf24;--blue:#93c5fd;--pred:#b6ecff;--onacc:#04202e;--hdr:rgba(15,23,42,.95);--nav:rgba(15,23,42,.97);--tint:rgba(56,189,248,.16);--tint2:rgba(56,189,248,.13);--wait:#26344f;--waitc:#9fb0cf;--redt:#fca5a5;--redb:#5b2020}
+:root[data-theme=gun]{--bg:#eef1f6;--panel:#ffffff;--panel2:#e8edf5;--line:#c6cfdf;--text:#18202e;--muted:#566176;--acc:#2f5bd8;--acc2:#1d3fa8;--green:#15803d;--red:#b91c1c;--orange:#b45309;--blue:#1d4ed8;--pred:#0a3fbf;--onacc:#ffffff;--hdr:rgba(238,241,246,.95);--nav:rgba(255,255,255,.97);--tint:rgba(47,91,216,.12);--tint2:rgba(47,91,216,.10);--wait:#dfe5f0;--waitc:#566176;--redt:#b91c1c;--redb:#e9b4b4;--shade:rgba(20,30,50,.35)}
+:root[data-theme=krem]{--bg:#f4eee1;--panel:#fffcf5;--panel2:#ece3cf;--line:#d3c6a8;--text:#2a2214;--muted:#6a5d44;--acc:#a8620a;--acc2:#7c4604;--green:#2f7d32;--red:#b3261e;--orange:#b45309;--blue:#8a5a00;--pred:#7a3e00;--onacc:#ffffff;--hdr:rgba(244,238,225,.95);--nav:rgba(255,252,245,.97);--tint:rgba(168,98,10,.13);--tint2:rgba(168,98,10,.11);--wait:#e4d9c0;--waitc:#6a5d44;--redt:#b3261e;--redb:#e3b5a8;--shade:rgba(40,30,10,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{max-width:100vw;overflow-wrap:anywhere}
+main,header,.card,.mc,.pc-card,.fpanel,.stat,.gbox,.thin{min-width:0;max-width:100%}
 body{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 8px)}
-header{position:sticky;top:0;z-index:20;background:rgba(44,47,54,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px 0}
+header{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px 0}
 .brand{font-size:17px;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
 .brand span{font-size:10px;letter-spacing:2px;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-left:6px;font-weight:600}
 .sub{font-size:11px;color:var(--muted);margin-top:1px;min-height:15px}
 .topbar{height:2px;margin-top:8px;overflow:hidden}.topbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-main{padding:12px;max-width:760px;margin:auto}
+main{padding:12px;max-width:760px;margin:auto;zoom:var(--zm)}
 .page{display:none}.page.active{display:block}
 h2{font-size:18px;margin:2px 0 10px;font-weight:700}
 h3{font-size:13px;margin:0 0 8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.stat{background:var(--panel);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.stat{background:var(--panel);border-radius:12px;padding:10px 10px;min-width:0;overflow:hidden;border:1px solid var(--line)}
 .stat .lbl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat .val{display:block;font-size:20px;font-weight:800;margin-top:1px;color:var(--acc2)}
+.stat .val{display:block;font-size:19px;font-weight:800;margin-top:1px;color:var(--acc2)}
 .muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.45}
 input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);height:36px;padding:0 10px;border-radius:10px;margin:4px 0 8px;font-size:14px}
 input:focus,select:focus{outline:none;border-color:var(--acc)}
@@ -35,17 +42,17 @@ label{font-size:11px;color:var(--muted);display:block;font-weight:600}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:110px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);height:36px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;width:100%}
 .btn:active{opacity:.8}.btn:disabled{opacity:.4}
-.btn-acc{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a1405;border-color:transparent;font-weight:700}
-.btn-red{color:#fca5a5;border-color:#4a1d1d;background:transparent}
+.btn-acc{background:linear-gradient(180deg,var(--acc2),var(--acc));color:var(--onacc);border-color:transparent;font-weight:700}
+.btn-red{color:var(--redt);border-color:var(--redb);background:transparent}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;padding-top:8px;border-top:2px solid var(--acc);font-size:13px}.pc-mini{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:4px;background:var(--panel);font-size:12px}
 .chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .chips::-webkit-scrollbar{display:none}
 .chip{min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);height:28px;padding:0 2px;border-radius:7px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.dim{opacity:.4;font-weight:500}.chip.dim.active{opacity:1}
-.chip.active{background:rgba(212,175,55,.14);border-color:var(--acc);color:var(--acc2)}
+.chip.active{background:var(--tint);border-color:var(--acc);color:var(--acc2)}
 .empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px}
 .tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;font-weight:700;letter-spacing:.5px}
-.tag.blue{background:rgba(122,162,255,.14);color:var(--blue)}.tag.green{background:rgba(212,175,55,.14);color:var(--acc2)}
+.tag.blue{background:rgba(122,162,255,.14);color:var(--blue)}.tag.green{background:var(--tint);color:var(--acc2)}
 .mc{background:var(--panel);border-radius:14px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);position:relative}
 .mc.st-live{border-color:rgba(245,158,11,.45)}
 .mc .meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;align-items:center}
@@ -60,10 +67,10 @@ label{font-size:11px;color:var(--muted);display:block;font-weight:600}
 .pred .pc{font-size:12px;font-weight:700;color:var(--acc2)}
 .pred .code{grid-column:1/-1;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tick{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex:0 0 auto}
-.tick.ok{background:var(--green)}.tick.no{background:var(--red)}.tick.go{background:var(--orange)}.tick.wait{background:#2a2f3d;color:#9aa3b8;font-size:10px}
+.tick.ok{background:var(--green)}.tick.no{background:var(--red)}.tick.go{background:var(--orange)}.tick.wait{background:var(--wait);color:var(--waitc);font-size:10px}
 .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 .ib{height:28px;min-width:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
-.ib.on{color:var(--acc2);border-color:var(--acc);background:rgba(212,175,55,.12)}
+.ib.on{color:var(--acc2);border-color:var(--acc);background:var(--tint2)}
 .pc-card{background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--line)}
 .pc-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pcode{font-weight:700;font-size:14px;color:var(--text);word-break:break-all}
@@ -73,8 +80,8 @@ label{font-size:11px;color:var(--muted);display:block;font-weight:600}
 .score-row{display:flex;gap:6px;margin-bottom:8px}
 .score-row div{flex:1;background:var(--panel2);border-radius:10px;padding:6px;text-align:center}
 .score-row b{display:block;font-size:15px}.score-row .ok{color:var(--green)}.score-row .no{color:var(--red)}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(44,47,54,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{height:var(--navh);border:0;background:transparent;color:var(--muted);font-weight:600;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--nav);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-width:0;height:var(--navh);border:0;background:transparent;color:var(--muted);font-weight:600;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.active{color:var(--acc2)}
 .toast{position:fixed;bottom:calc(var(--navh) + 14px);left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);color:var(--acc2);padding:8px 16px;border-radius:20px;font-weight:600;z-index:99;display:none;font-size:13px;max-width:90vw;text-align:center}
@@ -86,14 +93,14 @@ a{color:var(--acc2)}
 .vs .tn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vs .tn.a{text-align:right}
 .vs .mid{text-align:center;font-size:17px;font-weight:800;color:var(--acc2);min-width:58px}.vs .mid small{display:block;font-size:10px;color:var(--muted);font-weight:600}
 .pl{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:9px;padding:5px 8px;margin-top:4px;font-size:13px}
-.pl b{min-width:58px}.pl .pb{color:var(--muted);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .pp{color:var(--acc2);font-weight:700;font-size:12px;white-space:nowrap}.pl.mk b{flex:1}
+.pl b{min-width:58px}.pl.mk b{color:var(--pred);font-size:15px;font-weight:800}.pl .pb{color:var(--muted);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .pp{color:var(--acc2);font-weight:700;font-size:12px;white-space:nowrap}.pl.mk b{flex:1}
 .pr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pr2 .pl{margin-top:4px;justify-content:space-between;gap:4px}.pr2 .pl .pb{display:none}.pr2 .pl b{min-width:0}
 .vsx{color:var(--muted);font-weight:600}
 .pbase{font-size:10px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;align-items:center}.pbase .tot{font-size:15px;font-weight:800;color:var(--acc2)}.pr2 .pl .pp{font-size:11px;color:var(--muted)}
 .lowtag{font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-weight:600}
 .bo{color:var(--orange);font-weight:700;font-size:11px}
 .star{background:none;border:0;color:var(--muted);font-size:19px;line-height:1;padding:0 2px;cursor:pointer}.star.on{color:var(--acc2)}
-.mc{cursor:pointer}.foot{margin-top:6px}
+.mc{cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 170px}.pc-card{content-visibility:auto;contain-intrinsic-size:auto 80px}
 .cov{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}.cov.low{color:var(--orange);border-color:rgba(245,158,11,.5)}.cov.bad{color:var(--red);border-color:rgba(239,68,68,.4)}
 .fsum{width:100%;height:30px;margin-bottom:6px;border:1px solid var(--line);background:var(--panel);color:var(--acc2);border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;text-align:left;padding:0 10px}.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:8px}#filters .flbl{font-size:10px;color:var(--muted);margin:0 0 3px 2px;text-transform:uppercase;letter-spacing:1px}#filters select{margin-top:0}
 .desc{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}.desc p{margin:0 0 6px}
@@ -102,7 +109,7 @@ a{color:var(--acc2)}
 .det{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;cursor:default}.det .chips{margin:6px 0}
 .foot{display:flex;justify-content:space-between;align-items:center}.more{font-size:10px;color:var(--acc2)}
 .pk-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 8px;align-items:center;border-radius:9px;padding:6px 8px;margin-top:4px;font-size:12px;background:var(--panel2);border-left:3px solid transparent;opacity:.45}
-.pk-row.on{opacity:1;border-left-color:var(--acc);background:rgba(212,175,55,.12)}
+.pk-row.on{opacity:1;border-left-color:var(--acc);background:var(--tint2)}
 .pk-row .pt{color:var(--muted);font-size:11px}.pk-row.on .pt{color:var(--acc2)}
 .pkm{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:12px 12px 90px}.pkm .pkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pk-act{display:block;width:100%;text-align:left;font-size:12px;margin-bottom:8px}
@@ -116,19 +123,29 @@ a{color:var(--acc2)}
 .fpanel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;margin-bottom:8px}.fpanel .chips{margin-bottom:6px}.fpanel .row select,.fpanel .row input{height:30px;margin:0 0 6px;font-size:12px}
 .flbl{font-size:10px;color:var(--muted);margin:4px 0 3px 2px;text-transform:uppercase;letter-spacing:1px}
 .psel{display:flex;flex-wrap:wrap;gap:4px}.psel .chip{flex:0 0 auto;padding:0 8px;border:1px solid var(--line);height:26px}
-.chip.apply{border-color:var(--acc);color:var(--acc2)}.chip.apply.on{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a1405}
+.chip.apply{border-color:var(--acc);color:var(--acc2)}.chip.apply.on{background:linear-gradient(180deg,var(--acc2),var(--acc));color:var(--onacc)}
 .gbox{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}
 .thin{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;margin-bottom:8px}.thin b{color:var(--text)}.thin .okc{color:var(--green)}.thin .noc{color:var(--red)}.thin .ib{margin-left:auto;height:24px}
-#pk{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.55)}.pkbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:10px;max-height:80vh;overflow:auto}.pkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pkbox input{height:32px;margin:0 0 6px}.pkg{display:grid;gap:4px;margin-bottom:8px}.pkg .chip{border:1px solid var(--line);height:30px;font-size:12px;padding:0 4px}
+#pk{position:fixed;inset:0;z-index:40;display:none;background:var(--shade)}.pkbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:10px;max-height:80vh;overflow:auto}.pkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pkbox input{height:32px;margin:0 0 6px}.pkg{display:grid;gap:4px;margin-bottom:8px}.pkg .chip{border:1px solid var(--line);height:30px;font-size:12px;padding:0 4px}
 .pkb{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;width:100%}.lrow>span{flex:1;min-width:110px}.lrow .pkb{height:36px;margin:4px 0 8px;font-size:13px}.lrow input{margin:4px 0 8px}
-.fr2{flex-direction:column;gap:0}.foot .ib{height:24px;padding:0 8px}
+.foot{margin-top:6px}.foot2{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:8px}.foot2 .ib{flex:0 0 auto;height:28px;padding:0 9px;font-size:11px;white-space:nowrap}.foot2 .more{flex:1 1 0;min-width:0;text-align:center;font-size:11px;color:var(--acc2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 0}.foot2 .star{flex:0 0 auto;width:34px;height:28px;font-size:20px;padding:0}.foot2 .cov{flex:0 0 auto}
+.opts{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.olbl{font-size:10px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:3px}.opt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--panel2);border-radius:8px;padding:5px 8px;margin-top:3px;font-size:12px}.opt b{color:var(--pred);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt span{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt i{font-style:normal;font-weight:800;color:var(--green);white-space:nowrap}
+.xtag{display:inline-block;font-size:10px;font-weight:700;color:var(--orange);border:1px solid var(--orange);border-radius:5px;padding:0 5px;margin-bottom:3px}
 .pct.g{color:var(--green)}.mrow .pp{color:var(--green)}.mrow .pp.y{color:var(--acc2)}.mrow .pp small{color:var(--acc2)}
+.sec-h{cursor:pointer;user-select:none}.sec-h .car{color:var(--acc2);margin-right:6px}.ssort{display:flex;gap:4px;margin:0 0 6px}.ssort .chip{flex:1;border:1px solid var(--line);height:24px;font-size:11px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.srow:last-child{border-bottom:0}.srow>span{min-width:0}.srow small{display:block;color:var(--muted);font-size:11px}
+.sw{flex:0 0 auto;width:46px;height:26px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);position:relative;cursor:pointer;padding:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:left .15s}.sw.on{background:var(--acc);border-color:var(--acc)}.sw.on::after{left:22px;background:var(--onacc)}
+.seg{display:flex;gap:4px;flex:0 0 auto}.seg .chip{border:1px solid var(--line);flex:0 0 auto;padding:0 9px;height:28px}.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 4px}.th{border:2px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:11px;font-weight:700;cursor:pointer;background:var(--panel2);color:var(--text)}.th.on{border-color:var(--acc)}.th i{display:block;height:18px;border-radius:5px;margin-bottom:4px;border:1px solid rgba(128,128,128,.4)}
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .35s}#splash b{font-size:44px;letter-spacing:6px;color:var(--acc2)}#splash span{font-size:12px;letter-spacing:3px;color:var(--muted)}#splash.off{opacity:0;pointer-events:none}
+#stopBtn{display:none;margin-left:8px;height:20px;font-size:11px;padding:0 8px;vertical-align:middle;color:var(--redt);border-color:var(--redb)}
+.pl-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:4px;font-size:12px}.pl-row small{color:var(--muted);display:block}
 </style>
 </head>
 <body>
+<div id="splash"><b>STS</b><span>SKOR TAHMİN SİSTEMİ</span></div>
 <header>
  <div class="brand">STS<span>SKOR TAHMİN SİSTEMİ</span></div>
- <div class="sub" id="busyText">Yükleniyor...</div>
+ <div class="sub"><span id="busyText">Yükleniyor...</span><button class="ib" id="stopBtn" onclick="stopJob()">■ Durdur</button></div>
  <div class="topbar"><i id="busyBar"></i></div>
 </header>
 
@@ -142,9 +159,10 @@ a{color:var(--acc2)}
   <div class="stat"><div class="lbl">Yaklaşan</div><span class="val" id="statUpcoming">0</span></div>
   <div class="stat"><div class="lbl">Seçtiğim</div><span class="val" id="statFollowed">0</span></div>
  </div>
+ <div class="small" id="statNote" style="margin:0 2px 8px"></div>
  <div id="pickSummary"></div>
  <div id="fs-overview"></div>
- <div class="card"><h3>En iyi 5 yaklaşan maç</h3><div id="bulletin"></div></div>
+ <div class="card"><h3 id="bestTitle">En iyi 5 yaklaşan maç</h3><div id="bulletin"></div></div>
  <div class="card"><h3>Seçtiğim maçlar</h3><div id="overviewPicks"></div></div>
 </section>
 
@@ -155,6 +173,7 @@ a{color:var(--acc2)}
  <div class="chips" id="statusChips"></div>
  <div class="row lrow"><span id="leagueBtn"></span><input id="teamSearch" type="search" placeholder="Takım ara"></div>
  <div class="chips" id="sortChips"></div>
+ <div class="chips" id="selChips"></div>
  <div class="chips" id="dayChips"></div>
  <label>Şu tarihten itibaren</label><input id="sinceDate" type="date">
  </div>
@@ -176,15 +195,14 @@ a{color:var(--acc2)}
 </section>
 
 <section id="settings" class="page">
- <h2>Veri <span class="small">· sürüm 14.6</span></h2>
+ <h2>Veri <span class="small">· sürüm 16.0</span></h2>
  <div class="card">
   <h3>API-Football</h3>
   <input id="apiKey" type="password" placeholder="API anahtarı">
   <label>Elle çekim aralığı</label>
   <select id="apiRange"><option value="1">Dün · Bugün · Yarın (API)</option><option value="3">±3 gün (dış kaynak)</option><option value="7">±7 gün (dış kaynak)</option></select>
-  <label>Canlı skor yenileme</label>
-  <select id="liveRefresh"><option value="0">Kapalı</option><option value="2">2 dakikada bir</option><option value="5">5 dakikada bir</option><option value="10">10 dakikada bir</option><option value="15">15 dakikada bir</option></select>
-  <div class="row"><button class="btn" onclick="saveSettings()">Kaydet</button><button class="btn" onclick="testApi()">Test</button><button class="btn btn-acc" id="btnFetch" onclick="fetchRecent()">Getir</button></div>
+  <div class="row"><button class="btn" onclick="saveSettings()">Kaydet</button><button class="btn" onclick="testApi()">Test</button><button class="btn btn-acc" id="btnFetch" onclick="fetchRecent()">Getir</button><button class="btn btn-acc" id="btnLive" onclick="liveNow()">Canlı getir</button></div>
+  <div class="small" style="margin-top:6px">Getir: dün/bugün/yarın (API) veya dış kaynak. Canlı getir: sadece şu an oynanan maçlar (tek istek). Geçmiş sezon çekilmez. Canlı yenileme süresi: Ayarlar.</div>
   <div id="apiStatus" class="small" style="margin-top:8px"></div>
  </div>
  <div class="card">
@@ -198,7 +216,7 @@ a{color:var(--acc2)}
  <div class="card">
   <h3>Tarama</h3>
   <div class="steps">Tüm başarı hesapları ve üreteçler bu telefonda baştan yapılır (internet gerekmez). Veri çoksa uzun sürebilir.</div>
-  <button class="btn btn-acc" id="btnScan" onclick="scanNow()">Tara</button>
+  <div class="row"><button class="btn btn-acc" id="btnScan" onclick="askScan(0)">Tara</button><button class="btn btn-red" id="btnStop2" onclick="stopJob()" style="display:none">■ Durdur</button></div>
   <div id="scanStatus" class="small" style="margin-top:8px"></div>
   <div id="genBox" style="margin-top:8px"></div>
  </div>
@@ -208,6 +226,10 @@ a{color:var(--acc2)}
   <input id="importFile" type="file" accept=".json" hidden onchange="importFiles(event)">
  </div>
 </section>
+<section id="prefs" class="page">
+ <h2>Ayarlar</h2>
+ <div id="prefsBody"></div>
+</section>
 </main>
 
 <nav>
@@ -216,8 +238,10 @@ a{color:var(--acc2)}
  <button data-page="protocols"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Protokol</button>
  <button data-page="picks"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Seçimler</button>
  <button data-page="settings"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Veri</button>
+ <button data-page="prefs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ayarlar</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div id="plModal" class="pkm" style="display:none"></div>
 <div id="pkModal" class="pkm" style="display:none" onclick="if(event.target===this){ui.pkOpen=null;renderPicks()}"></div>
 <div id="pk" onclick="pkClose()"></div>
 
@@ -227,7 +251,8 @@ const $=id=>document.getElementById(id);
 const OLD_DBKEY="STS_DB_V9",PICKKEY="STS_PICKS_V9",SAVEKEY="STS_SAVED_V9",SETTINGSKEY="STS_SETTINGS_V9",BOOSTKEY="STS_BOOSTS_V10",STATSKEY="STS_STATS_V10";
 const PSELKEY="STS_PSEL_V1";let matches=[],picks=load(PICKKEY,[]),psel=load(PSELKEY,null),saved=load(SAVEKEY,[]),settings=load(SETTINGSKEY,{}),boosts=load(BOOSTKEY,{});
 let isFetching=false,busy=false;
-const ui={since:"",day:"today",status:"up",sort:"success",scope:"all",shown:40,dr:{},fOpen:{},hideEks:true,ofOpen:false};
+const ui={since:"",day:"today",status:"up",sort:"success",scope:"all",shown:40,dr:{},fOpen:{},hideEks:true,ofOpen:false,plimit:50};
+{let d=settings.fdef||{};if("hideEks" in d)ui.hideEks=!!d.hideEks;ui.exact=!!d.exact;ui.bst=!!d.bst;ui.ofOpen=!!d.ofOpen;}
 /* 14.0: veri ve hazır hesaplar "data" dalında (her gün tek commit; depo şişmez). Eski adres yedek olarak denenir. */
 const DEFAULT_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/data/sts-data.json",OLD_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/main/sts-data.json";
 const PERIODS=[["10w","10 hafta",70],["1y","1 yıl",365],["2y","2 yıl",730],["4y","4 yıl",1461]];
@@ -255,7 +280,11 @@ function storeSmall(){
 }
 function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600);}
 function setBusy(txt,p){$("busyText").textContent=txt;$("busyBar").style.width=(p==null?0:Math.round(p*100))+"%";}
-const tick=()=>new Promise(r=>setTimeout(r,0));
+let stopReq=false;
+const tick=()=>new Promise((r,j)=>setTimeout(()=>stopReq?j(new Error("DURDURULDU")):r(),0));
+function jobUI(){let on=!!(genBusy||busy);if($("stopBtn"))$("stopBtn").style.display=on?"inline-flex":"none";if($("btnStop2"))$("btnStop2").style.display=on?"inline-flex":"none";}
+function stopJob(){if(!(genBusy||busy))return;stopReq=true;toast("Durduruluyor...");}
+const isStop=e=>e&&e.message==="DURDURULDU";
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 /* ---------- IndexedDB ---------- */
@@ -416,16 +445,16 @@ function before(list,m,n,leagueOnly){
 }
 
 /* ---------- Protokoller: 1-9 sabit, pencere 3-9 (en az 3 maç) ---------- */
-const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD","LEKDK","LEKTDKT","LAK","LAKT","LHEP","ŞEKDK","ŞEKTDKT","ŞHEP"],NF0=19,WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N=9;
-const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
-const GENS=["10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY"];
+const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD","LEKDK","LEKTDKT","LAK","LAKT","LHEP","ŞEKDK","ŞEKTDKT","ŞHEP"],NF0=19,WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N0=9;
+let LIST_N=settings.listN||LIST_N0;const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
+const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY"];
 const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY"]);
 const calcOf=p=>p<9?"O":p<19?"X":p<24?"L":"Ş";
 const isGen=b=>/-\d+$/.test(b)||/^(DNDA|DN|DA|AĞK|AĞ|KŞ|ZN|UY)-/.test(b);
 /* 15.0 yeni kod standardı (GÖRÜNEN ad; içeride eski kodlar kalır, kayıtlı ★/⚡/seçimler bozulmaz).
    Ana protokol = hesap harfi + sayı + veri alanı: O7EK, X7EKDK. Üreteç ürünü = ÜRETEÇ-anaprotokol-TÜR.no (çok halkada sadece ana halka) */
 const FDO={"1E":"EK","2D":"DK","3ET":"EKT","4TD":"DKT","5ED":"AK","6ETD":"AKT","71EO2D":"EKDK","83TO4D":"EKTDKT","9EOD":"HEP","X1E":"EK","X2D":"DK","X3ET":"EKT","X4TD":"DKT","X5ED":"AK","X6ETD":"AKT","X71EX2D":"EKDK","X83TX4D":"EKTDKT","X9EOD":"HEPO","X9EXD":"HEP","LEKDK":"EKDK","LEKTDKT":"EKTDKT","LAK":"AK","LAKT":"AKT","LHEP":"HEP","ŞEKDK":"EKDK","ŞEKTDKT":"EKTDKT","ŞHEP":"HEP"};
-const GN={"10FLT":"OFLT","XFLT":"XFLT","LFLT":"LFLT","ŞFLT":"ŞFLT","11ENO6":"OEN","11ENX6":"XEN","11ENL6":"LEN","11ENŞ6":"ŞEN","12UYO":"UYO","12UYX":"UYX","13KRM":"KRM"};
+const GN={"TİT":"TİT","TİTD":"TİTD","10FLT":"OFLT","XFLT":"XFLT","LFLT":"LFLT","ŞFLT":"ŞFLT","11ENO6":"OEN","11ENX6":"XEN","11ENL6":"LEN","11ENŞ6":"ŞEN","12UYO":"UYO","12UYX":"UYX","13KRM":"KRM"};
 const TKOD={hr:"İYS",fr:"MS",hfr:"İYMS",h25:"İY2.5Ü",o35:"MS3.5Ü",u05:"MS0.5A",hs:"İYskor",fs:"MSskor",hfs:"İMSskor",skor:"SKOR",i05a:"İY0.5A",i05u:"İY0.5Ü",i15a:"İY1.5A",i15u:"İY1.5Ü",i25a:"İY2.5A",m05u:"MS0.5Ü",m15a:"MS1.5A",m15u:"MS1.5Ü",m25a:"MS2.5A",m25u:"MS2.5Ü",m35a:"MS3.5A",m45a:"MS4.5A",m45u:"MS4.5Ü"};
 const gnTxt=t=>String(t||"").replace(/10FLT|11ENO6|11ENX6|11ENL6|11ENŞ6|12UYO|12UYX|13KRM/g,x=>GN[x]);
 const tkod=t=>TKOD[t]||(t&&t[0]==="r"?"İYMS"+t.slice(1,2)+"/"+t.slice(2):t||"");
@@ -433,7 +462,7 @@ function famName(f,n){let x="XLŞ".includes(f[0])?f[0]:"O";return x+n+(FDO[f]||f
 function pn(b){b=String(b||"");
  if(/^(DNDA|DN|DA|AĞK|AĞ|KŞ|ZN|UY)-/.test(b))return b;
  if(isGen(b)){let i=b.lastIndexOf("-"),g=b.slice(0,i),no=b.slice(i+1),gn=GN[g]||g,o=GEN.list.find(x=>x.code===b),main="";
-  if(o){if(o.mem&&o.mem.length)main=famName(FAMS[o.mem[0][0]],o.mem[0][1]);else if(o.a)main=famName(FAMS[o.p],o.x1);}
+  if(o){if(o.mem&&o.mem.length)main=famName(FAMS[o.mem[0][0]],o.mem[0][1]);else if(o.a)main=famName(FAMS[o.p],o.x1);else if(o.pf!=null)main=famName(FAMS[o.pf],9)+"-"+TSC_S[o.sc]+"-"+TWN_S[o.w]+"-"+o.k;}
   return gn+"-"+(main?main+"-":"")+(o&&o.t?tkod(o.t)+".":"")+no;}
  let f=b.slice(0,-1),n=b.slice(-1);return FDO[f]?famName(f,n):b;}
 function famOf(b){return isGen(b)?b:String(b).slice(0,-1);}
@@ -674,7 +703,7 @@ async function getStats(per,win,force,local,quiet){
  let cached=null;if(!force){try{cached=await IDB.kget("S|"+key);}catch(e){}}
  if(cached){let r={S:cached.S,statInfo:cached.info};memPut(key,r);return r;}
  let list=periodList(per),R,pre=local?null:await preGet("S-"+per+"-"+win);
- if(pre){R=clone(pre.S);let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor");
+ if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor");
   if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
  else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined);if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
  let r={S:R,statInfo:{count:list.length,pre:!!pre}};memPut(key,r);
@@ -686,22 +715,28 @@ const genSC=new Map();
 /* 14.5: GitHub üretilmişlerin başarısını da hazır hesaplar (pre/G-<dönem>.json, aynı gen.json için); telefon sadece sonra biten maçları ekler */
 async function genStats(per,list,quiet,local){let k=per+"|"+settings.dataVer+"|"+GEN.ver;if(genSC.has(k))return genSC.get(k);
  let pre=local||!GEN.at?null:await preGet("G-"+per),G;
- if(pre&&pre.gat===GEN.at&&pre.S){G=clone(pre.S);await statsAdd(G,list.filter(m=>tOf(m)>pre.cut),WMAX,"gen",true,quiet?null:"Üretilmiş protokoller (yeni maçlar)");}
+ if(pre&&pre.gat===GEN.at&&pre.S){G=pre.S;await statsAdd(G,list.filter(m=>tOf(m)>pre.cut),WMAX,"gen",true,quiet?null:"Üretilmiş protokoller (yeni maçlar)");}
  else G=await statsAdd({},list,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller hesaplanıyor");
  genSC.clear();genSC.set(k,G);return G;}
 function mergeS(R,G){for(const lk in G){let x=R[lk]||(R[lk]={});for(const b in G[lk])x[b]=G[lk][b];}}
+let statSig="",swKey="";
+const sigNow=()=>statKeyOf(F.period,F.win);
 async function computeStats(force,local){
- let r=await getStats(F.period,F.win,force,local);S=r.S;statInfo=r.statInfo;
- let tok=++swTok;SW.clear();SW.set(F.win,S);finishStats();
- if(!local)await loadWins(tok,force);
+ let sig=sigNow();
+ if(!force&&!local&&sig===statSig&&SW.has(F.win)){finishStats();return;} /* aynı ayar: yeniden hesap yok (sekme değişince tarama olmaz) */
+ let r=await getStats(F.period,F.win,force,local);S=r.S;statInfo=r.statInfo;statSig=sig;
+ let tok=++swTok,k=settings.dataVer+"|"+GEN.ver+"|"+F.period;if(force||local||swKey!==k){SW.clear();swKey=k;}SW.set(F.win,S);bestCache.clear();finishStats();
+ /* ekran bu pencereyle hemen çizilir; diğer pencereler (eksik veride 1E5 gibi) arka planda gelir, gelince ekran tazelenir */
+ if(!local)loadWins(tok,force).then(()=>{if(tok===swTok)renderCur();}).catch(e=>{if(!isStop(e))console.warn(e);});
 }
 /* Diğer pencereler (eksik veride 1E5 gibi küçük pencere başarısı için) hesaplanmadan ekran çizilmez: yarım tabloyla yanlış yüzde gösterilmez */
 async function loadWins(tok,force){
- for(const x of WINS){if(tok!==swTok)return;if(SW.has(x))continue;setBusy("Son "+x+" başarıları hazırlanıyor...",(x-2)/8);await tick();let r=await getStats(F.period,x,force,false,true);if(tok!==swTok)return;SW.set(x,r.S);}
+ let order=[...WINS].sort((a,b)=>Math.abs(a-F.win)-Math.abs(b-F.win)),done=0;
+ for(const x of order){if(tok!==swTok)return;if(SW.has(x)){done++;continue;}setBusy("Diğer pencereler hazırlanıyor ("+(done+1)+"/"+WINS.length+")...",done/WINS.length);await tick();let r=await getStats(F.period,x,force,false,true);if(tok!==swTok)return;SW.set(x,r.S);done++;}
  bestCache.clear();finishStats();
 }
 function memPut(key,r){memStats.delete(key);memStats.set(key,r);while(memStats.size>16)memStats.delete(memStats.keys().next().value);}
-async function clearStatCache(){memStats.clear();genSC.clear();SCAN=null;bestCache.clear();settings.scIdx=[];try{await IDB.kclear();}catch(e){}}
+async function clearStatCache(){memStats.clear();genSC.clear();SCAN=null;bestCache.clear();SW.clear();statSig="";swKey="";settings.scIdx=[];try{await IDB.kclear();}catch(e){}}
 function finishStats(){
  $("statAnalyzed").textContent=(statInfo.count||0).toLocaleString("tr-TR");
  let per=PERIODS.find(p=>p[0]===F.period);
@@ -732,7 +767,7 @@ let SCAN=null;const bestCache=new Map();
 function rateX(Sx,b,t,lk){let c;if(!t||t==="skor"){let a=cntOf(Sx,lk,b,"hs"),d=cntOf(Sx,lk,b,"fs");c=[a[0]+d[0],a[1]+d[1]];}else c=cntOf(Sx,lk,b,t);return {pct:c[1]?c[0]/c[1]*100:0,hit:c[0],tot:c[1]};}
 function outTxt(b,t){let P=pairs(b,t)||[null,null],H=P[0],Fv=P[1];if(t&&t[0]==="r")return "· "+s0(H)+"/"+s0(Fv);if(t==="hr")return "· "+s0(H);if(t==="fr")return "· "+s0(Fv);if(t==="o35"||t==="h25")return "· Üst";if(t==="u05")return "· 0-0";if(LN[t])return "· "+(LN[t][2]?"Üst":"Alt");if(b.zOnly){if(t==="hs"&&H)return "· "+H.join("-");if(t==="fs"&&Fv)return "· "+Fv.join("-");}return "";}
 function renderPred(){
- if(!$("predRow"))return;$("predRow").innerHTML=`<div class="chips"><button class="chip ${ui.exact?"active":""}" onclick="ui.exact=!ui.exact;ui.shown=40;renderPred();rdet();renderProtocols()">Tam isabet</button><button class="chip ${ui.bst?"active":""}" onclick="ui.bst=!ui.bst;ui.shown=40;renderPred();rdet();renderProtocols()">⚡ Güçl.</button><button class="chip ${ui.hideEks?"active":""}" onclick="ui.hideEks=!ui.hideEks;ui.shown=40;renderPred();rdet();renderProtocols()">Eksik gizle</button></div>`;}
+ if(!$("predRow"))return;$("predRow").innerHTML=`<div class="chips">${fh("exact")?"":`<button class="chip ${ui.exact?"active":""}" onclick="ui.exact=!ui.exact;ui.shown=40;renderPred();rdet()">Tam isabet</button>`}${fh("bst")?"":`<button class="chip ${ui.bst?"active":""}" onclick="ui.bst=!ui.bst;ui.shown=40;renderPred();rdet()">⚡ Seçilen</button>`}${fh("eks")?"":`<button class="chip ${ui.hideEks?"active":""}" onclick="ui.hideEks=!ui.hideEks;ui.shown=40;renderPred();rdet()">Eksik gizle</button>`}</div>`;}
 /* İYS+MS (hfr) ve İY+MS skor (hfs): İY ve MS başarısı AYRI yazılır, toplam yazılmaz. Sıralama yine ikisinin birlikte tutmasına göre. Tek başına sonuç veren türlerde (MS, İYS, 3.5Ü...) toplam yoktur zaten */
 const PAIRT={hfr:["hr","fr"],hfs:["hs","fs"]};
 function sepTxt(fnR,t){let q=PAIRT[t];if(!q)return null;let a=fnR(q[0]),c=fnR(q[1]);return `İY %${a.pct.toFixed(1)} · MS %${c.pct.toFixed(1)}`;}
@@ -742,14 +777,21 @@ function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">⚡ G
 const selT=t=>t&&t!=="skor"?t:"hfs";
 /* Tümü (tür seçilmemiş): her maçta/protokolde BÜTÜN türler içinden başarısı en yüksek tahmin alınır, sıralama ona göre; kartta türü yazar */
 const isAllT=t=>!t||t==="skor";
-function bestFor(m,t){
+function bestFor(m,t,noSel){
  t=t??F.type;let TS=isAllT(t)?ET_OWN:[selT(t)];
  let L=statLeague(m),best=null;
- for(const p of predsFor(m).values())for(const u of TS){if(!signals(p,u))continue;let r=rateM(p,u,L);if(r.low)continue;
+ for(const p of predsFor(m).values())for(const u of TS){if(!signals(p,u))continue;if(!noSel&&!allowed(p.base,u))continue;let r=rateM(p,u,L);if(r.low)continue;
   if(!best||r.score>best.r.score||(r.score===best.r.score&&r.tot>best.r.tot))best={...p,r,t:u};}
  return best;
 }
-function bestPct(m){let b=bestFor(m);return b?b.r.score:0;}
+const exCache=new Map();
+/* Tam isabet: biten maçta o maçı TAM tutan herhangi bir protokol (en üstteki olmak zorunda değil); bekleyen/canlı maçta en yüksek başarılı protokolün tam skoru (ihtimal) */
+function exactFor(m){let k=String(m.id);if(exCache.has(k))return exCache.get(k);let TS=F.type==="hs"?["hs"]:F.type==="fs"?["fs"]:["fs","hs"],L=statLeague(m),fin=isFinished(m),best=null;
+ for(const p of predsFor(m).values())for(const u of TS){let P=pairs(p,u);if(!P||!(u==="hs"?P[0]:P[1]))continue;if(!allowed(p.base,u))continue;let r=rateM(p,u,L);if(r.low)continue;if(fin&&evalType(p,m,u)!==true)continue;
+  if(!best||r.score>best.r.score||(r.score===best.r.score&&r.tot>best.r.tot))best={...p,r,t:u,xh:fin};}
+ exCache.set(k,best);return best;}
+function cardB(m){return curPage==="matches"&&ui.uyumSel?uyumFor(m):ui.exact?exactFor(m):bestFor(m);}
+function bestPct(m){let b=cardB(m);return b?b.r.score:0;}
 
 /* ---------- Protokol açıklamaları ---------- */
 const DESC={"1E":"Ev sahibinin evindeki son {n} maçının skor ortalaması.","2D":"Deplasman takımının deplasmandaki son {n} maçının skor ortalaması.","3ET":"Ev sahibinin evindeki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","4TD":"Deplasman takımının deplasmandaki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","5ED":"İki takımın aynı ev/deplasman düzenindeki son {n} karşılaşmasının ortalaması.","6ETD":"5ED'nin aynısı; karşılaşmalar bu maçla aynı turnuva/ligde olmalı (son {n}).","71EO2D":"1E ve 2D'nin ortalaması (son {n}).","83TO4D":"3ET ve 4TD'nin ortalaması (son {n}).","9EOD":"Aynı pencerede 1E, 2D, 3ET, 4TD, 5ED ve 6ETD'nin ortalaması (son {n})."};
@@ -759,11 +801,12 @@ function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
 function genDesc(g){
  if(g.kp)return kpDesc(g);
+ if(g.g==="TİT"||g.g==="TİTD")return titDesc(g);
  if(g.g==="11ENO6")return `Üretilmiş protokol (11ENO6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinin düz ortalaması (mevcut olanların; en fazla 10).`;
  if(g.g==="11ENX6")return `Üretilmiş protokol (11ENX6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinden ev takımının atak/savunması ve dep takımının atak/savunması ayrı ayrı ortalanır; skor çarpımla (Maher, ev evde, dep depte, mevcut olanların; en fazla 10).`;
  if(g.g==="12UYO"||g.g==="12UYX")return `Üretilmiş protokol (${g.g}): ${g.set==="ours"?"bizim set":g.set==="M"?"X seti":"iki set (19 protokol)"}, 3-9 pencerelerin hepsinde uyum aranır (en az ${g.k||2} protokol aynı). Sıra: tam skor, İY/MS sonucu, MS sonucu, İYS, üst/alt. Skor, en kalabalık uyuşan grubun ${g.g==="12UYX"?"çapraz skorudur (her protokolün aynı kapsamdaki X bileşenlerinden ev atak/savunma ve dep atak/savunma ortalanır, çarpım)":"skor ortalamasıdır"}.`;
  if(g.g==="10FLT"||g.g==="XFLT")return `Üretilmiş protokol (${g.g}, hedef: ${tgtName(g.t)}): maçın durumu (form farkı × gol seviyesi × İY hakimiyeti, 27 hücre) belirlenir; o hücrede geçmişte en başarılı ${g.g==="XFLT"?"X (çarpımsal)":"O (ortalama)"} protokol kullanılır.`;
- if(g.a)return `Üretilmiş protokol (13KRM, pencere uyumu): ${pn(FAMS[g.p]+g.x1)} ve ${pn(FAMS[g.p]+g.x2)} aynı MS skorunu verirse o skor (ikisinin ortalaması)${g.hi?"; sadece MS toplam 5 ve üstü (3-2, 3-3, 4-2...)":""}. Uyum yoksa tahmin vermez.`;
+ if(g.a)return `Üretilmiş protokol (13KRM, ${g.p2!=null?"kart uyumu O/X":"pencere uyumu"}): ${pn(FAMS[g.p]+g.x1)} ve ${pn(FAMS[g.p2??g.p]+g.x2)} aynı MS skorunu verirse o skor (ikisinin ortalaması)${g.hi?"; sadece MS toplam 5 ve üstü (3-2, 3-3, 4-2...)":""}. Uyum yoksa tahmin vermez.`;
  return `Üretilmiş protokol (13KRM, hedef: ${tgtName(g.t)}): ${g.fv===2?18:9} protokolün son 3/6/9 değerleri, durum bilgileri ve lig ortalamalarıyla Poisson modeli; en olası İY/MS skoru ve sonucu. İY/MS dönüşleri ve üst/alt sadece olasılık eşiği aşılınca.`;
 }
 const SLN2={all:"son 1 yıl",w10:"son 10 hafta"};
@@ -789,29 +832,35 @@ function lineHtml(m,pr,part){
  return `<div class="pl"><b>${part==="HT"?"İY":"MS"} ${part==="HT"?fl(p.h):rnd(p.h)}:${part==="HT"?fl(p.a):rnd(p.a)}</b><span class="pb">${esc(pn(pr.base))}</span><span class="pp">%${r.pct.toFixed(1)}</span>${tickHtml(evalType(pr,m,t),m)}</div>`;
 }
 /* Eksik veri: pencere kadar maç yok VEYA hiçbir protokol bu ayarlarla tahmin üretemiyor ("Yeterli geçmiş yok") */
-function isEks(m){let c=coverage(m);return c.h<c.n||c.a<c.n||!predsFor(m).size||!bestFor(m,"");}
+function isEks(m){let c=coverage(m);return c.h<c.n||c.a<c.n||!predsFor(m).size||!bestFor(m,"",true);}
 function eks(b){return !!b.ek;}
 function covHtml(m){
  let c=coverage(m);if(!c.h&&!c.a)return '<span class="cov bad">Geçmiş veri yok</span>';
  let low=c.h<c.n||c.a<c.n;return low?`<span class="cov low">Eksik veri: Ev ${c.h}/${c.n} · Dep ${c.a}/${c.n}</span>`:"<span></span>";
 }
+function cardShow(){return Object.assign({opt:1,note:1,cov:1,boost:1,ht:1},settings.cardShow||{});}
 function matchCard(m,o){o=o||{};
- let id=fixtureId(m),fin=isFinished(m),live=isStarted(m);
+ let id=fixtureId(m),fin=isFinished(m),live=isStarted(m),CS=cardShow();
  let ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
  let mid=ftH!==null?`${ftH} : ${ftA}`:live?'<span style="color:var(--orange)">● '+esc(m.status&&m.status!=="NS"?m.status:"Canlı")+"</span>":'<span class="vsx">–</span>';
- let b=bestFor(m),body="",note="",top="",pt=isAllT(F.type)?(b?b.t:"hfs"):selT(F.type),picked=psel.some(q=>q.id===id&&q.t===pt);
+ let b=cardB(m),body="",note="",opts="",top="",pt=isAllT(F.type)?(b?b.t:"hfs"):selT(F.type),picked=psel.some(q=>q.id===id&&q.t===pt),on=false;
  if(b){
+  on=plHas(b.base,b.t);
   let r=b.r,inf=b.info||{n:b.w||F.win,pi:PERIODS.findIndex(p=>p[0]===F.period),lg:F.leagueOn?"g":"*"};
   let sp=sepTxt(q=>rateM(b,q,statLeague(m)),b.t);top=sp?`<span class="tot${eks(b)?" pe":""}" style="font-size:12px">${sp}</span>`:`<span class="tot${eks(b)?" pe":""}">%${r.pct.toFixed(1)}</span>`;
-  body+=`<div class="pl mk"><b>${esc(predTxt(b,b.t))}</b>${tickHtml(evalType(b,m,b.t),m)}</div>`;
-  let alt=curRows(m,F.type).filter(x=>x.p.base!==b.base&&predTxt(x.p,x.t)!==predTxt(b,b.t)).slice(0,2);
-  note=`<div class="pnote">${esc(pn(b.base))}${saved.includes(b.base)?" ★":""}${r.boost?` <span class="bo">⚡ Güçlendirildi</span>`:""} ${inf.n==="-"||isGen(b.base)?"":" · son "+inf.n} · ${PERIODS[inf.pi][1]} · ${inf.lg==="*"?"Genel":"Grup"}${sp?"":" · "+r.hit+"/"+r.tot+" tutarlı"}${eks(b)?' · <span class="eks">Eksik veri</span>':""}</div>`+(alt.length?`<div class="pnote" style="white-space:normal">Olası: ${alt.map(x=>`<b>${esc(predTxt(x.p,x.t))}</b> ${esc(pn(x.p.base))} %${x.r.pct.toFixed(0)}`).join(" · ")}</div>`:"");
- }else if(predsFor(m).size)body=`<div class="small">${SIGNAL_TYPES.has(F.type)?esc(TYPE_NAME[F.type])+" sinyali yok":"Yeterli geçmiş yok"+(F.leagueOn?" (Genel seçilebilir)":"")}</div>`;
+  let xt=b.uy?`<div class="xtag">Uyum: ${esc(b.uy.name)}</div>`:ui.exact&&curPage!=="picks"?(b.xh?`<div class="xtag" style="color:var(--green);border-color:var(--green)">Tam isabet: tuttu</div>`:fin?"":`<div class="xtag">Tam isabet ihtimali</div>`):"";
+  body+=xt+`<div class="pl mk"><b>${esc(predTxt(b,b.t))}</b>${tickHtml(evalType(b,m,b.t),m)}</div>`;
+  if(CS.note)note=`<div class="pnote">${esc(pn(b.base))}${saved.includes(b.base)?" ★":""}${r.boost?` <span class="bo">⚡</span>`:""} ${inf.n==="-"||isGen(b.base)?"":" · son "+inf.n} · ${PERIODS[inf.pi][1]} · ${inf.lg==="*"?"Genel":"Grup"}${sp?"":" · "+r.hit+"/"+r.tot+" tutarlı"}${eks(b)?' · <span class="eks">Eksik veri</span>':""}</div>`;
+  if(CS.opt){let seen=new Set([predTxt(b,b.t)]),alt=[];for(const x of curRows(m,b.uy||ui.exact?b.t:F.type)){if(x.p.base===b.base)continue;let k=predTxt(x.p,x.t);if(seen.has(k))continue;seen.add(k);alt.push(x);if(alt.length>=(settings.optN||3))break;}
+   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${esc(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.r.pct.toFixed(0)}</i></div>`).join("")}</div>`;}
+ }else if(predsFor(m).size)body=`<div class="small">${ui.selOnly||ui.favOnly?"Seçilen/favori protokollerden tahmin yok":SIGNAL_TYPES.has(F.type)?esc(TYPE_NAME[F.type])+" sinyali yok":"Yeterli geçmiş yok"+(F.leagueOn?" (Genel seçilebilir)":"")}</div>`;
  return `<div class="mc ${live?"st-live":""}" onclick="openMatch('${esc(id)}')">
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>${top}</div>
-  <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
-  ${body}<div class="foot">${covHtml(m)}${b?`<button class="ib${b.r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(b.base)}')">⚡ Güçlendir${b.r.boost?" +"+b.r.boost:""}</button>`:""}<span class="fr2"><button class="star ${picked?"on":""}" onclick="event.stopPropagation();togglePick('${esc(id)}')">${picked?"★":"☆"}</button><span class="more">${ui.openMatch===id?"▲ Kapat":"▼ En iyi "+LIST_N+" protokol"}</span></span></div>
-  ${note}${o.pks?pselBtn(fixtureId(m)):""}${ui.openMatch===id?detailHtml(m):""}
+  <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null&&CS.ht?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
+  ${body}${note}${opts}
+  ${CS.cov&&covHtml(m).length>20?`<div style="margin-top:6px">${covHtml(m)}</div>`:""}
+  <div class="foot2">${b&&CS.boost?`<button class="ib${on?" on":""}" onclick="event.stopPropagation();boost('${esc(b.base)}','${b.t}')">⚡ ${on?"Güçlendirildi":"Güçlendir"}</button>`:""}<span class="more">${ui.openMatch===id?"▲ Kapat":"▼ En iyi "+LIST_N+" protokol"}</span><button class="star ${picked?"on":""}" onclick="event.stopPropagation();togglePick('${esc(id)}')">${picked?"★":"☆"}</button></div>
+  ${o.pks?pselBtn(fixtureId(m)):""}${ui.openMatch===id?detailHtml(m):""}
  </div>`;
 }
 
@@ -826,10 +875,11 @@ async function applyF(){
  if(d){if(d.type!==F.type)FPAGES.forEach(p=>FT[p].type=d.type);Object.assign(F,d);saveF();}
  bestCache.clear();await refresh();
 }
-function clearF(){let d=dr();d.type="";if(curPage==="protocols"){d.protoLeague="";settings.psel=[];}applyF();}
+function clearF(){let d=dr(),df=settings.defs||{};d.type=df.type||"";if(df.win)d.win=df.win;if(df.period)d.period=df.period;if(curPage==="protocols"){d.protoLeague="";settings.psel=[];}applyF();}
 function pkBtn(kind,label){return `<button class="dsel pkb" onclick="event.stopPropagation();pkOpen('${kind}')">${esc(label)} ▾</button>`;}
 function typeSelHtml(){const d=dr();return pkBtn("type",d.type?TYPE_NAME[d.type]:"Tür: Tümü");}
-function filterRow(extra,top){const d=dr();return `<div class="frow" onclick="event.stopPropagation()">${typeSelHtml()}${pkBtn("win","Son "+d.win)}${pkBtn("period",PERIODS.find(p=>p[0]===d.period)[1])}${extra||""}<button class="chip apply${ui.dr[curPage]&&JSON.stringify(ui.dr[curPage])!==JSON.stringify(F)?" on":""}" onclick="applyF()">Uygula</button>${top?`<button class="chip" onclick="clearF()">Temizle</button>`:""}</div>`;}
+const fh=k=>!!(settings.fhide&&settings.fhide[k]);
+function filterRow(extra,top){const d=dr();return `<div class="frow" onclick="event.stopPropagation()">${fh("type")?"":typeSelHtml()}${fh("win")?"":pkBtn("win","Son "+d.win)}${fh("period")?"":pkBtn("period",PERIODS.find(p=>p[0]===d.period)[1])}${fh("grp")?"":extra||""}<button class="chip apply${ui.dr[curPage]&&JSON.stringify(ui.dr[curPage])!==JSON.stringify(F)?" on":""}" onclick="applyF()">Uygula</button>${top?`<button class="chip" onclick="clearF()">Temizle</button>`:""}</div>`;}
 function grpChip(){let d=dr();return `<button class="chip ${d.leagueOn?"active":""}" onclick="dtog('leagueOn',this,'Grup','Genel')">${d.leagueOn?"Grup":"Genel"}</button>`;}
 function leagueSel(){let d=dr();return pkBtn("pleague",d.protoLeague||"Tüm ligler");}
 /* ---------- Kompakt seçim paneli (telefonun uzun açılır listesi yerine; tek ekranda düğmeler) ---------- */
@@ -837,11 +887,12 @@ let PK=null;
 function afterDraft(){renderTop();if(ui.openMatch)rdet();}
 function pkDef(kind){
  const d=dr(),D=(k,v)=>{dset(k,v);afterDraft();};
- if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["","Tümü"]]],["",TYPES.slice(0,3)],["",TYPES.slice(3,6)],["",TYPES.slice(6,15)],["",TYPES.slice(15,18)],["Diğer türler (silik)",TYPES.slice(18),1]],set:v=>D("type",v)};
+ if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["","Tümü"]]],["Sonuç",TYPES.slice(0,3)],["Skor",TYPES.slice(15,18)],["Üst / Alt",TYPES.slice(3,6)],["İY/MS dönüşleri",TYPES.slice(6,15)],["Diğer · İY alt/üst (silik)",TYPES.slice(18,23),1],["Diğer · MS alt/üst (silik)",TYPES.slice(23),1]],set:v=>D("type",v)};
  if(kind==="win")return {title:"Son kaç maç",cur:d.win,cols:4,groups:[["",WINS.map(n=>[n,"Son "+n])]],set:v=>D("win",v)};
  if(kind==="period")return {title:"Dönem",cur:d.period,cols:4,groups:[["",PERIODS.map(p=>[p[0],p[1]])]],set:v=>D("period",v)};
  if(kind==="pleague")return {title:"Lig / grup",cur:d.protoLeague,cols:1,search:true,groups:[["",[["","Tüm ligler"],...Object.keys(S).filter(k=>k!=="*").sort().map(l=>[l,l])]]],set:v=>D("protoLeague",v)};
  if(kind==="league")return {title:"Lig / grup",cur:ui.league||"",cols:1,search:true,groups:[["",[["","Tüm ligler"],...(ui.leagues||[]).map(l=>[l,l])]]],set:v=>{ui.league=v;ui.shown=40;renderLeagues();renderMatches();}};
+ if(kind==="dtype")return {title:"Varsayılan tür",cur:(settings.defs||{}).type||"",cols:3,groups:[["",[["","Tümü"]]],["Sonuç",TYPES.slice(0,3)],["Skor",TYPES.slice(15,18)],["Üst / Alt",TYPES.slice(3,6)],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>setDefs("type",v)};
  if(kind==="plimit")return {title:"Kaç protokol",cur:ui.plimit,cols:5,groups:[["",[[10,"İlk 10"],[20,"İlk 20"],[50,"İlk 50"],[200,"İlk 200"],[9999,"Hepsi"]]]],set:v=>{ui.plimit=v;renderLimit();renderProtocols();}};
  return null;
 }
@@ -884,21 +935,33 @@ function renderStatic(){renderPred();renderLimit();renderOF();
  renderScope();
 }
 function renderScope(){if(!$("scopeChips"))return;renderChips("scopeChips",[["saved","★ Seçili"],["boost","⚡ Güçlendirilen"]],ui.scope,v=>{ui.scope=v===ui.scope?"all":v;renderScope();renderProtocols();});}
+const dirty=new Set();let viewPage="overview";
+function renderPage(pg){
+ if(!dirty.has(pg))return;dirty.delete(pg);exCache.clear();
+ if(pg==="overview"){renderBulletin();renderPicks();}
+ else if(pg==="matches"){renderLeagues();renderMatches();}
+ else if(pg==="protocols")renderProtocols();
+ else if(pg==="picks")renderPicks();
+}
+function renderCur(){FPAGES.forEach(p=>dirty.add(p));renderPage(viewPage);}
+function renderStatNote(){let el=$("statNote");if(!el)return;let per=(PERIODS.find(p=>p[0]===F.period)||PERIODS[0])[1],dup=matches.filter(m=>m._dup).length,pend=matches.filter(m=>!m._dup&&!isFinished(m)).length;
+ el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = yalnız son ${per} içinde biten ${(statInfo.count||0).toLocaleString("tr-TR")} maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).`;}
 function renderAll(){
  renderGenBox();
  $("statTotal").textContent=matches.length.toLocaleString("tr-TR");
  $("statUpcoming").textContent=matches.filter(m=>!m._dup&&isUpcoming(m)).length.toLocaleString("tr-TR");
  $("statFollowed").textContent=picks.length;
- renderLeagues();renderBackupHint();renderBulletin();renderMatches();renderProtocols();renderPicks();
+ renderBackupHint();renderStatNote();applyPrefs();renderCur();
 }
 function renderBackupHint(){
  let last=settings.lastBackup||settings.firstRun||Date.now(),days=Math.floor((Date.now()-last)/864e5);
  $("backupHint").innerHTML=matches.length&&days>=7?`<div class="card hint"><span>Son yedekten bu yana ${days} gün geçti.</span><button class="btn btn-acc" style="width:auto" onclick="exportData()">Yedek al</button></div>`:"";
 }
 /* Kart süzgeci (Tam isabet / Güçl. / Eksik gizle): her ekranda aynı */
-function cardOk(m){if(ui.hideEks&&isEks(m))return false;if(ui.exact||ui.bst){let b=bestFor(m);if(!b)return false;if(ui.bst&&!(boosts[b.base]>0))return false;if(ui.exact&&evalType(b,m,b.t)!==true)return false;}return true;}
+function cardOk(m){if(curPage==="matches"&&ui.uyumSel)return !!uyumFor(m);if(curPage==="matches"&&(ui.selOnly||ui.favOnly)&&!bestFor(m))return false;if(ui.hideEks&&isEks(m))return false;if(ui.exact||ui.bst){let b=cardB(m);if(!b)return false;if(ui.bst&&!plHas(b.base,b.t))return false;}return true;}
 function renderBulletin(){
- let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)&&!isEks(m)).map(m=>{let b=bestFor(m);return [m,b&&!eks(b)&&b.r.tot>=MIN_N?b.r.score:0];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+ let N=settings.bestN||5;if($("bestTitle"))$("bestTitle").textContent="En iyi "+N+" yaklaşan maç";
+ let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)&&!isEks(m)).map(m=>{let b=cardB(m);return [m,b&&!eks(b)&&b.r.tot>=MIN_N?b.r.score:0];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]);
  $("bulletin").innerHTML=arr.length?arr.map(matchCard).join(""):'<div class="empty">Tahmin yapılabilen yaklaşan maç yok.</div>';
 }
 function renderLeagues(){
@@ -931,36 +994,41 @@ const validCode=b=>isGen(b)?GEN.list.some(g=>g.code===b):FAMS.includes(famOf(b))
 function protoRows(){
  let lg=F.protoLeague||null,all=isAllT(F.type),t=selT(F.type),cur=[...FAMS.map(f=>f+F.win),...GEN.list.map(g=>g.code)],list=[...cur],ps=settings.psel||[];
  saved.forEach(b=>{if(!list.includes(b)&&validCode(b))list.push(b);});Object.keys(boosts).forEach(b=>{if(!list.includes(b)&&validCode(b))list.push(b);});
- let curS=new Set(cur);
+ let curS=new Set(cur),ord=new Map(list.map((b,i)=>[b,i]));
  return list.filter(b=>ui.scope==="saved"?saved.includes(b):ui.scope==="boost"?boosts[b]>0:curS.has(b)).filter(b=>!ps.length||ps.includes(famOf(b))||isGen(b)&&ps.includes(b.split("-")[0])).filter(b=>!ui.bst||boosts[b]>0)
-  .map(b=>{if(ui.exact)return {b,r:rate(b,"skor",lg),t:"skor"};if(!all)return {b,r:rate(b,t,lg),t};let bo=null;for(const u of ET){let r=rate(b,u,lg);if(!r.tot)continue;if(!bo||r.score>bo.r.score||(r.score===bo.r.score&&r.tot>bo.r.tot))bo={b,r,t:u};}return bo||{b,r:rate(b,t,lg),t};}).filter(x=>!ui.exact||x.r.hit>0).sort((x,y)=>ui.exact?y.r.hit-x.r.hit||y.r.pct-x.r.pct:y.r.score-x.r.score||y.r.tot-x.r.tot);
+  .map(b=>{if(ui.exact)return {b,r:rate(b,"skor",lg),t:"skor"};if(!all)return {b,r:rate(b,t,lg),t};let bo=null;for(const u of ET){let r=rate(b,u,lg);if(!r.tot)continue;if(!bo||r.score>bo.r.score||(r.score===bo.r.score&&r.tot>bo.r.tot))bo={b,r,t:u};}return bo||{b,r:rate(b,t,lg),t};}).filter(x=>!ui.exact||x.r.hit>0).map(x=>(x.i=ord.get(x.b),x)).sort((x,y)=>ui.exact?y.r.hit-x.r.hit||y.r.pct-x.r.pct:y.r.score-x.r.score||y.r.tot-x.r.tot);
 }
 function renderProtocols(){
- let rows=protoRows().slice(0,Number(ui.plimit||9999)),green=true;
+ let rows=protoRows(),LIM=Number(ui.plimit||50),green=true;ui.sec=ui.sec||{gen:1,pro:1,alt:1,fam:1,ver:0};ui.ss=ui.ss||{};
  const card=({b,r,t})=>{let on=saved.includes(b),open=ui.openProto===b;
   return `<div class="pc-card" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
   <div class="top"><div class="pcode">${esc(pn(b))}</div><div class="pct${green?" g":""}"${PAIRT[t]||ui.exact?' style="font-size:12px"':""}>${PAIRT[t]||ui.exact?sepTxt(q=>rate(b,q,F.protoLeague||null),ui.exact?"hfs":t)+(r.boost?` <span class="bo">⚡+${r.boost}</span>`:""):pctTxt(r)}</div></div>
   <div class="bar"><i style="width:${Math.min(100,Math.max(0,r.pct+r.boost))}%"></i></div>
   <div class="bot"><span class="small">${ui.exact?"Tam isabet · skor "+r.hit+"/"+r.tot:esc(tgtName(t))+" · "+(PAIRT[t]?"":r.hit+"/"+r.tot)}</span><span class="acts" style="margin:0" onclick="event.stopPropagation()">
-   ${r.boost?`<button class="ib" onclick="resetBoost('${b}')">↺</button>`:""}<button class="ib" onclick="boost('${b}')">⚡${r.boost||""}</button><button class="ib ${on?"on":""}" onclick="toggleSaved('${b}')">${on?"★":"☆"}</button></span></div>
+   ${r.boost?`<button class="ib" onclick="resetBoost('${b}')">↺</button>`:""}<button class="ib ${plHas(b,t)?"on":""}" onclick="boost('${b}','${t}')">⚡${plHas(b,t)?"✓":""}</button><button class="ib ${on?"on":""}" onclick="toggleSaved('${b}')">${on?"★":"☆"}</button></span></div>
   ${open?`<div class="desc"><p>${esc(describe(b))}</p><table>${[["skor",rate(b,"skor",F.protoLeague||null)],...STAT_TYPES.map(x=>[x,rate(b,x,F.protoLeague||null)])].filter(([,x])=>x.tot).sort((x,y)=>y[1].pct-x[1].pct).map(([x,q])=>`<tr${x===t?' style="color:var(--acc2)"':""}><td>${esc(tgtName(x))}</td><td>${q.hit}/${q.tot}</td><td>%${q.pct.toFixed(1)}</td></tr>`).join("")}</table></div>`:""}
  </div>`;};
- const sec=(h,n,body)=>`<div class="sec-h"><b>${h}</b><span class="muted">${n}</span></div>${body}`;
+ const SS=[["b","Başarı"],["d","Varsayılan"],["m","Maç"]];
+ const sec=(h,n,body,key)=>{let o=ui.sec[key],cur=ui.ss[key]||"b";return `<div class="sec-h" onclick="ui.sec['${key}']=ui.sec['${key}']?0:1;renderProtocols()"><b><span class="car">${o?"▼":"▶"}</span>${h}</b><span class="muted">${n}</span></div>`+(o?`<div class="ssort">${SS.map(([v,l])=>`<button class="chip ${v===cur?"active":""}" onclick="ui.ss['${key}']='${v}';renderProtocols()">${l}</button>`).join("")}</div>${body}`:"");};
+ const srt=(a,key)=>{let m=ui.ss[key]||"b";return [...a].sort(m==="b"?(x,y)=>y.r.score-x.r.score||y.r.tot-x.r.tot:m==="d"?(x,y)=>x.i-y.i:(x,y)=>y.r.tot-x.r.tot);};
+ const lim=(a,key)=>{let v=srt(a,key),n=v.length;return v.slice(0,LIM).map(card).join("")+(n>LIM?`<div class="small" style="text-align:center;padding:6px">+${n-LIM} protokol daha (yukarıdan "İlk N" seç)</div>`:"")||'<div class="small">Henüz yok.</div>';};
  let gens=rows.filter(x=>isGen(x.b)),fams=rows.filter(x=>!isGen(x.b));
  const best=a=>a.reduce((m,x)=>Math.max(m,x.r.pct||0),0);
  let byG=new Map(),byP=new Map();
  gens.forEach(x=>{let p=pn(x.b).split("-"),g=p[0],pr=p.length>2?p[0]+"-"+p[1]:p[0];(byG.get(g)||byG.set(g,[]).get(g)).push(x);(byP.get(pr)||byP.set(pr,[]).get(pr)).push(x);});
- const mini=m=>[...m].map(([k,a])=>`<div class="pc-mini"><span>${esc(k)}</span><span class="muted">${a.length} alt · en iyi %${best(a).toFixed(1)}</span></div>`).join("")||'<div class="small">Henüz yok.</div>';
+ const mini=(m,key)=>{let v=[...m],md=ui.ss[key]||"b";v.sort(md==="b"?(x,y)=>best(y[1])-best(x[1]):md==="m"?(x,y)=>y[1].reduce((q,z)=>q+z.r.tot,0)-x[1].reduce((q,z)=>q+z.r.tot,0):()=>0);return v.map(([k,a])=>`<div class="pc-mini"><span>${esc(k)}</span><span class="muted">${a.length} alt · en iyi %${best(a).toFixed(1)}</span></div>`).join("")||'<div class="small">Henüz yok.</div>';};
  const VER={EK:"Ev takımı, kendi konumu (evde)",DK:"Deplasman takımı, kendi konumu (deplasmanda)",EKT:"EK, sadece aynı turnuva",DKT:"DK, sadece aynı turnuva",AK:"Aralarındaki maçlar, aynı düzen",AKT:"AK, sadece aynı turnuva",EKDK:"EK ve DK birlikte",EKTDKT:"EKT ve DKT birlikte",HEP:"Hepsi: ev, deplasman ve aralarındaki",HEPO:"Hepsi, O hesabıyla"};
  let body=(ui.scope==="boost"&&rows.length?`<button class="btn btn-red" style="margin-bottom:8px" onclick="resetBoost()">Tüm güçlendirmeleri sıfırla</button>`:"")+
-  (rows.length?sec("Üreteçler",byG.size,mini(byG))+sec("Protokoller",byP.size,mini(byP))+sec("Alt protokoller",gens.length,gens.map(card).join("")||'<div class="small">Henüz yok.</div>')
-   +sec("Hesaplama kartları (ana protokoller)",fams.length,fams.map(card).join(""))
-   +sec("Veriler",Object.keys(VER).length,Object.entries(VER).map(([k,v])=>`<div class="pc-mini"><span>${k}</span><span class="muted">${v}</span></div>`).join("")):'<div class="empty">'+(ui.scope==="saved"?"Henüz seçili protokol yok. ☆ ile seç.":ui.scope==="boost"?"Güçlendirilen protokol yok.":"Protokol yok. Önce geçmiş veri yükleyin.")+'</div>');
- $("protocolList").innerHTML=body;
+  (rows.length?sec("Üreteçler",byG.size,mini(byG,"gen"),"gen")+sec("Protokoller",byP.size,mini(byP,"pro"),"pro")+sec("Alt protokoller",gens.length,lim(gens,"alt"),"alt")
+   +sec("Hesaplama kartları (ana protokoller)",fams.length,lim(fams,"fam"),"fam")
+   +sec("Veriler",Object.keys(VER).length,Object.entries(VER).map(([k,v])=>`<div class="pc-mini"><span>${k}</span><span class="muted">${v}</span></div>`).join(""),"ver"):'<div class="empty">'+(ui.scope==="saved"?"Henüz seçili protokol yok. ☆ ile seç.":ui.scope==="boost"?"Güçlendirilen protokol yok.":"Protokol yok. Önce geçmiş veri yükleyin.")+'</div>');
+ let uyH=`<div class="card"><div class="sec-h" style="margin-top:0;border-top:0;padding-top:0" onclick="ui.uyOpen=!ui.uyOpen;renderProtocols()"><b><span class="car">${ui.uyOpen?"▼":"▶"}</span>İki pencere uyumu (kendi kuralın)</b><span class="muted">${uyumRules().length}</span></div>`+
+  (ui.uyOpen?`<div class="small">Aynı protokolün iki penceresi aynı MS skorunu veriyorsa yakalar (ör. EKDK son 5 = son 8; uluslararası ligde 4 ve 6). Kaydedince Maç Havuzu'nda filtre olur.</div><div class="row"><select id="uyP">${FAMS.map((f,p)=>`<option value="${p}">${esc(pn(f+"9").replace(/9$/,""))}</option>`).join("")}</select><select id="uyA">${WINS.map(w=>`<option ${w===5?"selected":""}>${w}</option>`).join("")}</select><select id="uyB">${WINS.map(w=>`<option ${w===8?"selected":""}>${w}</option>`).join("")}</select></div><div class="row" style="flex-wrap:nowrap"><input id="uyN" placeholder="Ad (isteğe bağlı)"><button class="btn btn-acc" style="flex:0 0 90px" onclick="uyumAdd()">Kaydet</button></div>`+uyumRules().map(r=>`<div class="pl-row"><span><b>${esc(r.name)}</b><small>${esc(pn(FAMS[r.p]+"9").replace(/9$/,""))} · son ${r.a} = son ${r.b}</small></span><button class="ib" onclick="uyumDel('${r.id}')">✕</button></div>`).join(""):"")+`</div>`;
+ $("protocolList").innerHTML=`<button class="btn" style="margin-bottom:8px" onclick="plOpen()">⚡ Seçilen protokoller (${plist.length}) · ★ Favori (${saved.length})</button>`+uyH+body;
 }
 function renderGenBox(){if(!$("genBox"))return;
  let cnt=GENS.map(g=>[GN[g]||g,GEN.list.filter(x=>x.g===g).length]);
- $("genBox").innerHTML=`<div class="gbox"><span><b>Üreteçler</b> · ${cnt.map(([g,n])=>`${g} ${n}`).join(" · ")}<br><span class="muted">${genBusy?"Çalışıyor...":GEN.at?"Son üretim: "+formatDateTime(new Date(GEN.at).toISOString())+(GEN.last?" · "+esc(gnTxt(GEN.last)):""):"Henüz üretilmedi"}</span></span><button class="ib" ${genBusy?"disabled":""} onclick="scanNow()">Üret</button></div>`;
+ $("genBox").innerHTML=`<div class="gbox"><span><b>Üreteçler</b> · ${cnt.map(([g,n])=>`${g} ${n}`).join(" · ")}<br><span class="muted">${genBusy?"Çalışıyor...":GEN.at?"Son üretim: "+formatDateTime(new Date(GEN.at).toISOString())+(GEN.last?" · "+esc(gnTxt(GEN.last)):""):"Henüz üretilmedi"}</span></span>${genBusy||busy?`<button class="ib" onclick="stopJob()">■ Durdur</button>`:`<button class="ib" onclick="askScan()">Üret</button>`}</div>`;
 }
 /* GitHub'ın her gün ürettiği protokoller (gen.json): telefondakinden yeniyse alınır, çevrimdışı saklanır */
 /* Sonuç: "new" (yeni liste alındı), "same" (telefondaki zaten GitHub'ın son listesi), "fail" (ulaşılamadı). GitHub listesi her zaman önceliklidir */
@@ -970,19 +1038,20 @@ async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||naviga
  normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh",std:j.std};genStd(GEN);
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
 /* Tara: internet varsa GitHub'ın günlük taramasını (ürünler + hazır başarılar) indirir, saniyeler sürer. İnternet yoksa her şey telefonda baştan taranır */
+function askScan(){if(genBusy||busy)return toast("Zaten çalışıyor");if(!confirm("Tarama / üretim başlasın mı? Uzun sürebilir; istersen ■ Durdur ile bırakabilirsin."))return;scanNow();}
 async function scanNow(){
- if(genBusy||busy)return toast("Zaten çalışıyor");
+ if(genBusy||busy)return toast("Zaten çalışıyor");stopReq=false;
  let g=await genFromGitHub(true);
- if(g!=="fail"){busy=true;let t0=Date.now();try{await clearStatCache();await computeStats(true);renderAll();if($("scanStatus"))$("scanStatus").textContent="GitHub'dan alındı ("+Math.round((Date.now()-t0)/1000)+" sn) · üretilmiş "+GEN.list.length+" · "+(GEN.last||"");toast("Güncel: üretilmiş "+GEN.list.length);}finally{busy=false;renderGenBox();}return;}
+ if(g!=="fail"){busy=true;jobUI();let t0=Date.now();try{await clearStatCache();await computeStats(true);renderAll();if($("scanStatus"))$("scanStatus").textContent="GitHub'dan alındı ("+Math.round((Date.now()-t0)/1000)+" sn) · üretilmiş "+GEN.list.length+" · "+(GEN.last||"");toast("Güncel: üretilmiş "+GEN.list.length);}catch(e){if(isStop(e)){if($("scanStatus"))$("scanStatus").textContent="Durduruldu.";toast("Durduruldu");}else throw e;}finally{busy=false;stopReq=false;jobUI();renderGenBox();}return;}
  await fullScan();
 }
 /* Veri ekranı "Tara": her şey bu telefonda baştan (hazır hesap kullanılmadan, internetsiz) */
 async function fullScan(){
- if(genBusy||busy)return toast("Zaten çalışıyor");busy=true;$("btnScan").disabled=true;$("scanStatus").textContent="Taranıyor...";let t0=Date.now();
+ if(genBusy||busy)return toast("Zaten çalışıyor");stopReq=false;busy=true;jobUI();$("btnScan").disabled=true;$("scanStatus").textContent="Taranıyor...";let t0=Date.now();
  try{await clearStatCache();await computeStats(true,true);await runGen(true);await computeStats(true,true);renderAll();
   $("scanStatus").textContent="Bitti ("+Math.round((Date.now()-t0)/1000)+" sn) · "+(statInfo.count||0).toLocaleString("tr-TR")+" maç ölçüldü · "+(GEN.last||"");}
- catch(e){$("scanStatus").textContent="Hata: "+e.message;}
- finally{busy=false;$("btnScan").disabled=false;}
+ catch(e){$("scanStatus").textContent=isStop(e)?"Durduruldu.":"Hata: "+e.message;if(isStop(e))toast("Durduruldu");}
+ finally{busy=false;stopReq=false;jobUI();$("btnScan").disabled=false;try{renderAll();}catch(e){}}
 }
 function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
 /* Seçimlerim kartı: maç başına TEK kart, içinde o maçın bütün seçimleri satır satır (aktif renkli, pasif soluk) */
@@ -1029,19 +1098,19 @@ function renderPicks(){
 }
 
 /* ---------- Maç detayı: en iyi 9 protokol ---------- */
-function openMatch(id){ui.openMatch=ui.openMatch===id?null:id;renderBulletin();renderMatches();renderPicks();}
-function rdet(){renderBulletin();renderMatches();renderPicks();}
+function openMatch(id){ui.openMatch=ui.openMatch===id?null:id;renderCur();}
+function rdet(){renderCur();}
 function predCell(p,m,t){let q=zq(p,t)||{};if(p.z&&t in p.z||p.zOnly)return `<b>${outTxt(p,t).replace("· ","")}</b>`;let s=!t||["hs","fs","hfs"].includes(t)?"":`<b>${outTxt(p,t).replace("· ","")}</b> `;return s+(q.ht&&t!=="fs"?`İY <b>${p.mr?rnd(q.ht.h):fl(q.ht.h)}:${p.mr?rnd(q.ht.a):fl(q.ht.a)}</b>${tickHtml(evalType(p,m,"hs"),m)}`:"")+(q.ft&&t!=="hs"?` MS <b>${rnd(q.ft.h)}:${rnd(q.ft.a)}</b>${tickHtml(evalType(p,m,"fs"),m)}`:"");}
 function pbHtml(b,pre){return `<span class="pb" onclick="ui.desc=ui.desc==='${b}'?null:'${b}';rdet()">${pre||""}${esc(pn(b))} ⓘ</span>`;}
 function descRow(b){return ui.desc===b?`<span class="hn">${esc(describe(b))}</span>`:"";}
-function curRows(m,t){let L=statLeague(m),TS=isAllT(t)?ET:[selT(t)],out=[];for(const p of predsFor(m).values()){let bo=null;for(const u of TS){if(!signals(p,u))continue;let r=rateM(p,u,L);if(!bo||r.score>bo.r.score||(r.score===bo.r.score&&r.tot>bo.r.tot))bo={p,r,t:u};}if(bo)out.push(bo);}return out.sort((a,b)=>b.r.score-a.r.score||b.r.tot-a.r.tot);}
+function curRows(m,t){let L=statLeague(m),TS=isAllT(t)?ET:[selT(t)],out=[];for(const p of predsFor(m).values()){let bo=null;for(const u of TS){if(!signals(p,u))continue;if(!allowed(p.base,u))continue;let r=rateM(p,u,L);if(!bo||r.score>bo.r.score||(r.score===bo.r.score&&r.tot>bo.r.tot))bo={p,r,t:u};}if(bo)out.push(bo);}return out.sort((a,b)=>b.r.score-a.r.score||b.r.tot-a.r.tot);}
 function detailHtml(m){
  let t=F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1];
  let head=`<div class="det" onclick="event.stopPropagation()">`; /* filtre sadece üstteki açılır panelde */
  let list=curRows(m,t).slice(0,LIST_N),all=isAllT(t);
  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
   ${list.length?list.map(({p,r,t},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span><b>${esc(predTxt(p,t))}</b>${tickHtml(evalType(p,m,t),m)}</span>
-   <span class="pp">${sepTxt(q=>rateM(p,q,L),t)||"%"+r.pct.toFixed(1)}${r.low?' <span class="lowtag">az veri</span>':""}</span><button class="ib${r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(p.base)}')">⚡${r.boost||""}</button>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
+   <span class="pp">${sepTxt(q=>rateM(p,q,L),t)||"%"+r.pct.toFixed(1)}${r.low?' <span class="lowtag">az veri</span>':""}</span><button class="ib${r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(p.base)}','${t}')">⚡${plHas(p.base,t)?"✓":""}</button>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
  </div>`;
 }
 function findMatch(id){return matches.find(m=>fixtureId(m)===id)}
@@ -1050,13 +1119,50 @@ function syncPicks(){picks=[...new Set(psel.map(q=>q.id))];storeSmall();if($("st
 function togglePick(id){let m0=findMatch(id),b0=isAllT(F.type)&&m0?bestFor(m0):null,t=isAllT(F.type)?(b0?b0.t:"hfs"):selT(F.type),i=psel.findIndex(q=>q.id===id&&q.t===t);
  if(i>=0){psel.splice(i,1);toast("Seçim çıkarıldı");}
  else{let m=m0,b=m&&bestFor(m,t);psel.push({id,t,b:b?b.base:null,txt:b?predTxt(b,b.t):"",pct:b?+b.r.pct.toFixed(1):null,on:false,at:Date.now()});toast("★ Seçildi: "+tgtName(t)+(b?" · "+predTxt(b,b.t):""));}
- syncPicks();renderBulletin();renderMatches();renderPicks();}
+ syncPicks();renderCur();}
 function pickOn(k){let q=psel[k];if(!q)return;q.on=!q.on;syncPicks();renderPicks();}
-function pickDel(k){psel.splice(k,1);syncPicks();renderBulletin();renderMatches();renderPicks();}
+function pickDel(k){psel.splice(k,1);syncPicks();renderCur();}
 
 function toggleSaved(b){if(!b)return;saved=saved.includes(b)?saved.filter(x=>x!==b):[...saved,b];storeSmall();renderAll();toast(saved.includes(b)?"★ "+b+" seçildi":b+" çıkarıldı");}
-function boost(b){boosts[b]=(boosts[b]||0)+1;storeSmall();renderAll();toast("⚡ "+b+" +"+boosts[b]);}
-function resetBoost(b){if(b)delete boosts[b];else boosts={};storeSmall();renderAll();toast("Güçlendirme sıfırlandı");}
+/* ⚡ Güçlendir = "Seçilen protokoller" listesine ekle/çıkar (tür bazlı). Başarıya +1 puan olarak da yansır. */
+const PLKEY="STS_PLIST_V1";let plist=load(PLKEY,null);
+if(!Array.isArray(plist)){plist=Object.keys(boosts).filter(k=>boosts[k]>0).map(k=>[k,""]);}
+function plSave(){try{localStorage.setItem(PLKEY,JSON.stringify(plist));}catch(e){}for(const k of Object.keys(boosts))if(!plist.some(e=>e[0]===k))delete boosts[k];plist.forEach(e=>{boosts[e[0]]=1;});storeSmall();}
+const plHas=(b,t)=>plist.some(e=>e[0]===b&&(e[1]===t||e[1]===""));
+function boost(b,t){t=t||"";let i=plist.findIndex(e=>e[0]===b&&e[1]===t);if(i>=0)plist.splice(i,1);else plist.push([b,t]);plSave();bestCache.clear();renderAll();renderPl();toast(i>=0?"⚡ Listeden çıkarıldı: "+pn(b):"⚡ Seçilen listeye eklendi: "+pn(b)+(t?" · "+tgtName(t):""));}
+function allowed(b,t){if(curPage!=="matches"||!(ui.selOnly||ui.favOnly))return true;return (ui.selOnly&&plHas(b,t))||(ui.favOnly&&saved.includes(b));}
+/* Kayıtlı liste: kendi adıyla saklanır, sonra yüklenir */
+function plNamed(){return settings.plists||(settings.plists={});}
+function plSaveAs(){let el=$("plName"),n=(el&&el.value||"").trim();if(!n)return toast("Bir ad yaz");if(!plist.length)return toast("Liste boş");plNamed()[n]=plist.map(e=>[...e]);storeSmall();renderPl();toast("Kaydedildi: "+n);}
+function plLoad(n){let l=plNamed()[n];if(!l)return;plist=l.map(e=>[...e]);plSave();bestCache.clear();renderAll();renderPl();toast("Yüklendi: "+n);}
+function plDelNamed(n){delete plNamed()[n];storeSmall();renderPl();}
+function plRemove(i){plist.splice(i,1);plSave();bestCache.clear();renderAll();renderPl();}
+function plOpen(){ui.plOpen=true;renderPl();}
+function plClose(){ui.plOpen=false;renderPl();}
+function renderPl(){let el=$("plModal");if(!el)return;if(!ui.plOpen){el.style.display="none";el.innerHTML="";return;}
+ let nm=plNamed(),rows=plist.map((e,i)=>{let r=rate(e[0],e[1]||"skor",null);return `<div class="pl-row"><span><b>${esc(pn(e[0]))}</b><small>${e[1]?esc(tgtName(e[1])):"Her tür"} · %${r.pct.toFixed(1)} · ${r.hit}/${r.tot}</small></span><button class="ib" onclick="plRemove(${i})">✕</button></div>`;}).join("");
+ let favs=saved.map(b=>`<span class="chip active" style="flex:0 0 auto;padding:0 8px">★ ${esc(pn(b))}</span>`).join(" ");
+ el.innerHTML=`<div class="pkh"><b>⚡ Seçilen protokoller (${plist.length})</b><button class="chip" onclick="plClose()">✕ Kapat</button></div>
+  <div class="small" style="margin-bottom:8px">Kartlardaki ⚡ ile eklenir/çıkar. Maç Havuzu'nda "Sadece seçilen" ile yalnız bunlarla taranır.</div>${rows||'<div class="empty">Liste boş. Kartta ⚡ Güçlendir ile ekle.</div>'}
+  <div class="flbl">Bu listeyi kaydet</div><div class="row" style="flex-wrap:nowrap"><input id="plName" placeholder="Liste adı"><button class="btn btn-acc" style="flex:0 0 90px" onclick="plSaveAs()">Kaydet</button></div>
+  <div class="flbl">Kayıtlı listeler</div>${Object.keys(nm).map(n=>`<div class="pl-row"><span><b>${esc(n)}</b><small>${nm[n].length} protokol</small></span><button class="ib" onclick="plLoad(decodeURIComponent('${encodeURIComponent(n)}'))">Yükle</button><button class="ib" onclick="plDelNamed(decodeURIComponent('${encodeURIComponent(n)}'))">✕</button></div>`).join("")||'<div class="small">Henüz yok.</div>'}
+  <div class="flbl">Favoriler (★, protokol ekranından) (${saved.length})</div><div class="psel">${favs||'<span class="small">Yok. Protokol ekranında ★ ile favori yap.</span>'}</div>`;
+ el.style.display="block";}
+/* İki pencere uyumu (kendi kuralın): aynı protokolün iki penceresi aynı MS skorunu veriyorsa yakalar (ör. EKDK son 5 = son 8) */
+function uyumRules(){return settings.uyum||(settings.uyum=[]);}
+function uyumFor(m,rule){rule=rule||uyumRules().find(r=>r.id===ui.uyumSel);if(!rule)return null;let T=tab(m);if(T[168]<3||T[169]<3)return null;
+ if(Math.max(rule.a,rule.b)>capP(T,rule.p))return null;let c1=comb(T,rule.p,rule.a),c2=comb(T,rule.p,rule.b);if(!c1||!c2)return null;
+ let p1=mkPred(FAMS[rule.p]+rule.a,c1,rule.a),p2=mkPred(FAMS[rule.p]+rule.b,c2,rule.b);if(!p1||!p2)return null;let a=pairs(p1,"fs"),b=pairs(p2,"fs");if(!a||!b||!a[1]||!b[1]||a[1][0]!==b[1][0]||a[1][1]!==b[1][1])return null;
+ let r=rateM(p1,"fs",statLeague(m));return {...p1,r,t:"fs",uy:rule};}
+function uyumAdd(){let p=+$("uyP").value,a=+$("uyA").value,b=+$("uyB").value,n=($("uyN").value||"").trim();if(a===b)return toast("İki pencere farklı olsun");if(a>b)[a,b]=[b,a];
+ let id="u"+Date.now().toString(36);uyumRules().push({id,name:n||(pn(FAMS[p]+"5").replace(/5$/,"")+" "+a+"="+b),p,a,b});storeSmall();ui.uyumSel=id;toast("Kural kaydedildi");renderProtocols();renderSel();}
+function uyumDel(id){settings.uyum=uyumRules().filter(r=>r.id!==id);if(ui.uyumSel===id)ui.uyumSel=null;storeSmall();renderProtocols();renderSel();}
+function uyumSet(id){ui.uyumSel=ui.uyumSel===id?null:id;ui.shown=40;renderSel();renderCur();}
+function renderSel(){let el=$("selChips");if(!el)return;
+ let H=`<button class="chip ${ui.selOnly?"active":""}" onclick="ui.selOnly=!ui.selOnly;ui.shown=40;bestCache.clear();renderSel();renderCur()">⚡ Sadece seçilen (${plist.length})</button><button class="chip ${ui.favOnly?"active":""}" onclick="ui.favOnly=!ui.favOnly;ui.shown=40;bestCache.clear();renderSel();renderCur()">★ Sadece favori (${saved.length})</button><button class="chip" onclick="plOpen()">Listeyi düzenle</button>`;
+ el.innerHTML=H;let u=$("uyChips");if(!u){u=document.createElement("div");u.id="uyChips";u.className="psel";u.style.cssText="margin:0 0 8px";el.after(u);}
+ u.innerHTML=uyumRules().map(r=>`<button class="chip ${ui.uyumSel===r.id?"active":""}" style="flex:0 0 auto;padding:0 8px;border:1px solid var(--line)" onclick="uyumSet('${r.id}')">Uyum: ${esc(r.name)}</button>`).join("");}
+function resetBoost(b){if(b){delete boosts[b];plist=plist.filter(e=>e[0]!==b);}else{boosts={};plist=[];}plSave();renderAll();toast("Güçlendirme sıfırlandı");}
 
 /* ======================================================================
    ÜRETEÇLER: 10FLT, 11ENO6, 11ENX6, 12UYO, 12UYX, 13KRM
@@ -1065,7 +1171,7 @@ function resetBoost(b){if(b)delete boosts[b];else boosts={};storeSmall();renderA
    protokollerden yüksekse kalıcı yeni protokol olarak eklenir (11ENO6-1, 13KRM-2...).
    Tamamen telefonda çalışır.
    ====================================================================== */
-const GENKEY="STS_GEN_V1";let GEN=load(GENKEY,{ver:1,at:0,list:[]}),genBusy=false;
+const TSC_S=["EV","DEP","LİG"],TWN_S=["3","4","5","6","7","8","9","H","A","1Y","2Y","3Y","4Y","T"];const GENKEY="STS_GEN_V1";let GEN=load(GENKEY,{ver:1,at:0,list:[]}),genBusy=false;
 /* 14.0: üreteç adları değişti (10EN6→11EN6, 11UYM→12UYM, 12FLT→10FLT); kayıtlı seçim ve güçlendirmeler de taşınır */
 {const RN={"10EN6":"11EN6","11UYM":"12UYM","12FLT":"10FLT"},rn=c=>String(c).replace(/^(10EN6|11UYM|12FLT)/,x=>RN[x]);
  if(GEN.list.some(g=>RN[g.g])){GEN.list.forEach(g=>{if(RN[g.g]){g.g=RN[g.g];g.code=rn(g.code);}});GEN.ver=(GEN.ver||1)+1;try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}
@@ -1170,13 +1276,33 @@ function uymPred(g,cx){
  let c=g.g==="12UYX"?crossM(cx.T,grp.flatMap(q=>xParts(q[2],q[3])),0):avgParts(grp.map(q=>q[0]));if(!c)return null;let pr=mkPred(g.code,c,0);pr.ek=false;return pr;
 }
 /* 13KRM pencere uyumu: aynı protokolün iki penceresi aynı MS skorunu veriyorsa o skor (ikisinin ortalaması); hi=1 ise sadece MS toplam ≥5 */
-function agrPred(g,cx){let a=cc(cx,g.p,g.x1),b=cc(cx,g.p,g.x2);if(!a||!b||!a.ft||!b.ft)return null;let pa=mkPred("",a,g.x1),pb=mkPred("",b,g.x2),A=pairs(pa,"fs"),B=pairs(pb,"fs");
+function agrPred(g,cx){let a=cc(cx,g.p,g.x1),b=cc(cx,g.p2??g.p,g.x2);if(!a||!b||!a.ft||!b.ft)return null;let pa=mkPred("",a,g.x1),pb=mkPred("",b,g.x2),A=pairs(pa,"fs"),B=pairs(pb,"fs");
  if(!A||!B||!A[1]||!B[1]||A[1][0]!==B[1][0]||A[1][1]!==B[1][1])return null;if(g.hi&&A[1][0]+A[1][1]<5)return null;let c=avgParts([a,b]);if(!c)return null;if(a.mr)c.mr=1;let pr=mkPred(g.code,c,0);pr.ek=false;return pr;}
+/* ---------- TİT: Tam isabet takibi (16.0) ----------
+   Bir protokolün (O ailesi, pencere 9) son pencerelerde, ev takımı / dep takımı / lig kapsamındaki maçlarda MS (veya İY) skoru TAM tutma sayısı izlenir.
+   Pencere: son 3-9 maç, son hafta / ay / 1 / 2 / 3 / 4 yıl, tüm geçmiş (en fazla 60 maç). Eşik: pencerede en az 1 veya 2 tam isabet.
+   Sızıntı yok: sadece maçtan ÖNCEKİ maçlar. Kural tetiklenince protokolün kendi skoru önerilir.
+   TİT = eski %75'te seçilip yeni %25'in iki yarısında da (şansa karşı) protokol tabanını geçen kurallar. TİTD = sadece son 10 haftada tutan "dönemsel" kurallar; ana protokol yüzdesine karışmaz, kendi dönem başarısı gösterilir. */
+const TW=[["n",3],["n",4],["n",5],["n",6],["n",7],["n",8],["n",9],["d",7],["d",30],["d",365],["d",730],["d",1095],["d",1461],["d",0]],TWN=["son 3 maç","son 4 maç","son 5 maç","son 6 maç","son 7 maç","son 8 maç","son 9 maç","son hafta","son ay","son 1 yıl","son 2 yıl","son 3 yıl","son 4 yıl","tüm geçmiş"],TSC=["ev takımı","dep takımı","lig"];
+const titO=new Int8Array(64);let titMemo=new Map(),titLG=new Map(),titSrc=null;
+function exHit(mm,p,x,t){let k=mm.id+"|"+p+"|"+t,c=titMemo.get(k);if(c!==undefined)return c;if(titMemo.size>700000)titMemo.clear();
+ let T=tab(mm),r=-1;if(T[168]>=WMIN&&T[169]>=WMIN){let xx=Math.min(x,capP(T,p));if(xx>=WMIN){let cm=comb(T,p,xx),pr=cm&&mkPred("",cm,xx);if(pr){evalFast(pr,actOf(mm),titO,mm);let v=titO[t==="hs"?0:1];r=v<0?-1:v;}}}
+ titMemo.set(k,r);return r;}
+function titList(m,sc){if(titSrc!==uniqFinished){titSrc=uniqFinished;titLG=new Map();titMemo=new Map();}if(sc===0)return teamIdx.get(m._hk);if(sc===1)return teamIdx.get(m._ak);let lg=leagueOf(m),L=titLG.get(lg);if(!L){L=uniqFinished.filter(x=>leagueOf(x)===lg);titLG.set(lg,L);}return L;}
+function titPred(m,g,cx){
+ let L=titList(m,g.sc);if(!L)return null;let past=before(L,m,60),fl=[],ts=[];
+ for(const mm of past){let f=exHit(mm,g.pf,9,g.t);if(f>=0){fl.push(f);ts.push(tOf(mm));}}
+ let [kind,v]=TW[g.w],c;if(kind==="n"){if(fl.length<v)return null;c=v;}else{let t0=tOf(m)-v*864e5;c=0;while(c<fl.length&&(v===0||ts[c]>=t0))c++;if(c<3)return null;}
+ let h=0;for(let i=0;i<c;i++)h+=fl[i];if(h<g.k)return null;
+ let xx=Math.min(9,capP(cx.T,g.pf));if(xx<WMIN)return null;let cm=cc(cx,g.pf,xx);if(!cm)return null;let pr=mkPred(g.code,cm,xx);if(pr)pr.ek=false;return pr;}
+function titDesc(g){let st=g.st||[],pc=x=>x==null?"-":"%"+(x*100).toFixed(1);
+ return `Tam isabet takibi (${g.g==="TİTD"?"dönemsel":"ana"}, hedef: ${tgtName(g.t)}): ${pn(FAMS[g.pf]+"9")} protokolünün ${TSC[g.sc]} kapsamındaki ${TWN[g.w]} içinde en az ${g.k} tam isabeti varsa, protokolün skoru önerilir (sadece maçtan önceki maçlar). Bulunduğu testte: ${g.g==="TİTD"?`son 10 hafta ${pc(st[6])} (n ${st[7]}), protokol tabanı ${pc(st[8])}. Dönemsel: ana protokol yüzdesine karışmaz, kuralın şansla çıkmış olması mümkündür; uygulama bundan sonraki maçlarda kendi sayımıyla ölçer.`:`eski %75'te ${pc(st[0])} (n ${st[1]}), yeni %25 iki yarıda ${pc(st[2])} / ${pc(st[4])} (n ${st[3]}/${st[5]}); protokol tabanı ${pc(st[8])}.`}`;}
 function genPred(m,g,cx){
  /* 11ENO6: en fazla 6 protokolün düz ortalaması; 11ENX6: aynı üyelerin çapraz birleşimi. Alt sınır yok (5 varsa 5'in). Veri azsa her biri mevcut en büyük penceresiyle */
  if(/^11EN[OXLŞ]6$/.test(g.g)){let mem=g.mem.slice(0,10).map(([p,x])=>[p,Math.min(x,capP(cx.T,p))]).filter(v=>v[1]>=WMIN);if(!mem.length)return null;
   let c=g.g==="11ENX6"?crossM(cx.T,mem.flatMap(([p,x])=>xParts(p,x)),0):avgParts(mem.map(([p,x])=>cc(cx,p,x)).filter(Boolean));if(!c)return null;let pr=mkPred(g.code,c,0);pr.ek=false;return pr;}
  if(g.kp)return kpPred(g,cx);
+ if(g.g==="TİT"||g.g==="TİTD")return titPred(m,g,cx);
  if(g.g==="12UYO"||g.g==="12UYX")return uymPred(g,cx);
  if(/^(10|X|L|Ş)FLT$/.test(g.g)){let [p,x]=g.map[cellOf(durum(m),g.cuts)];x=Math.min(x,capP(cx.T,p));return x<WMIN?null:mkPred(g.code,cc(cx,p,x),x);}
  if(g.g==="13KRM")return g.a?agrPred(g,cx):krmPred(m,g,cx);
@@ -1375,8 +1501,43 @@ const GEN_STD=15; /* 15: yeni kod standardı. Eski standarttaki üretilmiş ür�
 function genStd(G){let ch=false;if(G.std!==GEN_STD){G.list=(G.list||[]).filter(g=>g.kp);G.std=GEN_STD;G.last="";ch=true;}if(kpEnsure(G.list))ch=true;if(ch)G.ver=(G.ver||1)+1;return ch;}
 if(genStd(GEN)){try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}}
 if(false){GEN.ver=(GEN.ver||1)+1;try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}}
+async function titDiscover(rows,nF,h2,tw,cutT,keys,added){
+ setBusy("TİT: tam isabet takibi taranıyor...",.97);await tick();
+ const TP=[0,1,2,3,4,5,6,7,8],TT=["hs","fs"],NP=18,NWn=TW.length,NK=2,NC=3*NWn*NK*NP,FIRE=new Float64Array(NC*4),HIT=new Float64Array(NC*4),BN=new Float64Array(NP*4),BH=new Float64Array(NP*4);
+ const rowSeg=new Map();rows.forEach((m,ri)=>rowSeg.set(String(m.id),ri<nF?0:ri<nF+h2?1:2));
+ const ALL=uniqFinished.filter(m=>tOf(m)>=Date.now()-6*365*864e5).sort((a,b)=>tOf(a)-tOf(b));
+ const Q=new Map(),pushQ=(k,e)=>{let a=Q.get(k);if(!a)Q.set(k,a=[]);a.push(e);if(a.length>120)a.splice(0,60);};
+ const cum=new Int16Array(70),vt=new Float64Array(70);
+ for(let i=0;i<ALL.length;i++){
+  let m=ALL[i],f=new Int8Array(NP);for(let p=0;p<9;p++)for(let ti=0;ti<2;ti++)f[p*2+ti]=exHit(m,p,9,TT[ti]);
+  let seg=rowSeg.get(String(m.id)),t=tOf(m),rec=t>=tw;
+  if(seg!==undefined){
+   for(let pt=0;pt<NP;pt++)if(f[pt]>=0){BN[pt*4+seg]++;BH[pt*4+seg]+=f[pt];if(rec){BN[pt*4+3]++;BH[pt*4+3]+=f[pt];}}
+   const qs=[Q.get("t"+m._hk),Q.get("t"+m._ak),Q.get("l"+leagueOf(m))];
+   for(let s=0;s<3;s++){let q=qs[s];if(!q||q.length<3)continue;
+    for(let pt=0;pt<NP;pt++){let fr=f[pt];if(fr<0)continue;let nv=0;cum[0]=0;
+     for(let k=q.length-1;k>=0&&nv<60;k--){let e=q[k],x=e.f[pt];if(x<0)continue;cum[nv+1]=cum[nv]+x;vt[nv]=e.t;nv++;}
+     if(nv<3)continue;
+     for(let wi=0;wi<NWn;wi++){let [kind,v]=TW[wi],c;if(kind==="n"){if(nv<v)continue;c=v;}else{let t0=t-v*864e5;c=0;while(c<nv&&(v===0||vt[c]>=t0))c++;if(c<3)continue;}
+      let h=cum[c];for(let kk=0;kk<NK;kk++){if(h<kk+1)break;let ci=(((s*NWn+wi)*NK+kk)*NP+pt)*4;FIRE[ci+seg]++;HIT[ci+seg]+=fr;if(rec){FIRE[ci+3]++;HIT[ci+3]+=fr;}}}}}
+  }
+  let e={t,f};pushQ("t"+m._hk,e);pushQ("t"+m._ak,e);pushQ("l"+leagueOf(m),e);
+  if(i%2000===0){setBusy("TİT taranıyor "+i+"/"+ALL.length,i/ALL.length);await tick();}
+ }
+ let mainC=[],perC=[];
+ for(let ci=0;ci<NC;ci++){let o=ci*4,n0=FIRE[o],n1=FIRE[o+1],n2=FIRE[o+2],n3=FIRE[o+3],pt=ci%NP,r=Math.floor(ci/NP),kk=r%NK;r=Math.floor(r/NK);let wi=r%NWn,s=Math.floor(r/NWn);
+  const b=q=>BN[pt*4+q]?BH[pt*4+q]/BN[pt*4+q]:0,b0=b(0),b1=b(1),b2=b(2),b3=b(3),p0=n0?HIT[o]/n0:0,p1=n1?HIT[o+1]/n1:0,p2=n2?HIT[o+2]/n2:0,p3=n3?HIT[o+3]/n3:0;
+  let ent=(g,from)=>({g,t:TT[pt&1],pf:pt>>1,sc:s,w:wi,k:kk+1,key:g+"|"+(pt>>1)+"|"+(pt&1)+"|"+s+"|"+wi+"|"+(kk+1),st:[p0,n0,p1,n1,p2,n2,p3,n3,(b1*BN[pt*4+1]+b2*BN[pt*4+2])/Math.max(1,BN[pt*4+1]+BN[pt*4+2])]});
+  if(n0>=150&&wil(HIT[o],n0)>b0&&n1>=50&&n2>=50&&p1>b1&&p2>b2)mainC.push([(p1+p2)/2-(b1+b2)/2,ent("TİT")]);
+  else if(n3>=40&&wil(HIT[o+3],n3)>b3+.02){let e2=ent("TİTD");e2.st[8]=b3;perC.push([p3-b3,e2]);}}
+ mainC.sort((a,b)=>b[0]-a[0]);perC.sort((a,b)=>b[0]-a[0]);
+ let nm=mainC.length,np=perC.length,n1=0,n2=0;
+ for(const [,g] of mainC.slice(0,40)){if(keys.has(g.key))continue;keys.add(g.key);g.code="TİT-"+(GEN.list.filter(x=>x.g==="TİT").length+1);g.cut=cutT;GEN.list.push(g);added.push(g.code);n1++;}
+ for(const [,g] of perC.slice(0,40)){if(keys.has(g.key))continue;keys.add(g.key);g.code="TİTD-"+(GEN.list.filter(x=>x.g==="TİTD").length+1);g.cut=Date.now();GEN.list.push(g);added.push(g.code);n2++;}
+ GEN.tit={at:Date.now(),combos:NC,mainPass:nm,perPass:np,added:[n1,n2]};
+}
 async function runGen(manual){
- if(genBusy)return;genBusy=true;renderGenBox();let added=[];if(kpEnsure(GEN.list))GEN.ver=(GEN.ver||1)+1;
+ if(genBusy)return;genBusy=true;jobUI();renderGenBox();let added=[];if(kpEnsure(GEN.list))GEN.ver=(GEN.ver||1)+1;
  try{
   setBusy("Üreteçler: veri hazırlanıyor...",.02);await tick();
   let cut=Date.now()-1461*864e5,rows=[];
@@ -1442,22 +1603,30 @@ async function runGen(manual){
   setBusy("OFLT / XFLT aranıyor...",.5);await pick("10FLT",c12.filter(c=>c.g==="10FLT"));await pick("XFLT",c12.filter(c=>c.g==="XFLT"));await pick("LFLT",c12.filter(c=>c.g==="LFLT"));await pick("ŞFLT",c12.filter(c=>c.g==="ŞFLT"));
   /* 13KRM: Poisson modeli */
   /* 13KRM aday uzayı: (1) Poisson modeli (18 protokol girdisi), (2) pencere uyumu: aynı protokolün iki penceresi aynı MS skorunu verirse (ör. M9EOD5 = M9EOD8), (3) aynısı yüksek skor süzgeciyle (MS toplam ≥5: 3-2, 3-3, 4-2...). Hepsi ev evde / dep depte kapsamında. */
-  let cK=[];for(let p=0;p<NF0;p++)for(let a=0;a<WINS.length;a++)for(let b=a+1;b<WINS.length;b++)for(const hi of [0,1])cK.push({g:"13KRM",a:1,p,x1:WINS[a],x2:WINS[b],hi,key:"13KRM|a|"+p+"|"+WINS[a]+"|"+WINS[b]+"|"+hi});
+  /* 16.0 UY kapsamı: (1) aynı protokolün iki penceresi, TÜM aileler (O, X, L, Ş), TÜM pencere çiftleri (3-9; 5=8, 4=6 dahil); (2) farklı hesap kartları aynı skoru verirse: O ile X aynı veri alanı, pencere çiftleri (x1,x2) iki yönlü */
+  let cK=[];for(let p=0;p<FAMS.length;p++)for(let a=0;a<WINS.length;a++)for(let b=a+1;b<WINS.length;b++)for(const hi of [0,1])cK.push({g:"13KRM",a:1,p,x1:WINS[a],x2:WINS[b],hi,key:"13KRM|a|"+p+"|"+WINS[a]+"|"+WINS[b]+"|"+hi});
+  for(let p=0;p<9;p++)for(const x1 of WINS)for(const x2 of WINS)for(const hi of [0,1])cK.push({g:"13KRM",a:1,p,p2:p+9,x1,x2,hi,key:"13KRM|ax|"+p+"|"+x1+"|"+x2+"|"+hi});
   await pick("13KRM",cK);
   if(!keys.has("13KRM|m|"+cutT)){let g13=await trainKRM(fit,Af,cxF,2);setBusy("13KRM doğrulanıyor...",.95);await pick("13KRM",[{g:"13KRM",...g13,key:"13KRM|m|"+cutT}]);}
+  /* TİT / TİTD keşfi: tek geçişte tüm kombinasyonlar (kapsam × pencere × eşik × protokol × tür). Ağır; GitHub'da (Action) çalışır, telefonda atlanır */
+  if(globalThis.HEADLESS)await titDiscover(rows,nF,h2,tw,cutT,keys,added);
   GEN.at=Date.now();GEN.last=added.length?"yeni "+added.length+": "+GENS.filter(n=>!KGEN.has(n)).map(n=>(GN[n]||n)+" "+added.filter(c=>c.startsWith(n+"-")).length).join(" · ")+" · keşif ürünü "+GEN.list.filter(g=>g.kp).length:"yeni protokol yok (mevcutlardan iyisi bulunamadı)";
   if(added.length){GEN.ver=(GEN.ver||1)+1;GEN.src="local";}
   try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){GEN.list=GEN.list.filter(g=>!added.includes(g.code));GEN.last="kaydedilemedi (yer yok)";}
   predCache.clear();bestCache.clear();
   if(manual||added.length)toast(added.length?"Yeni protokol: "+added.length:"Yeni protokol yok");
- }catch(e){toast("Üreteç hatası: "+e.message);GEN.at=Date.now();GEN.last="hata: "+e.message;try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(_){}}
- finally{genBusy=false;durCache=new Map();if(globalThis.HEADLESS)return;if(added.length)await refresh();else{renderGenBox();finishStats();}}
+ }catch(e){if(isStop(e)){GEN.last="durduruldu (eklenenler korundu: "+added.length+")";toast("Üretim durduruldu");}else{toast("Üreteç hatası: "+e.message);GEN.at=Date.now();GEN.last="hata: "+e.message;}if(added.length){GEN.ver=(GEN.ver||1)+1;GEN.src="local";}try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(_){}}
+ finally{genBusy=false;stopReq=false;jobUI();durCache=new Map();if(globalThis.HEADLESS)return;if(added.length)await refresh();else{renderGenBox();finishStats();}}
 }
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");$(b.dataset.page).classList.add("active");let pg=b.dataset.page;let sw=FT[pg]&&pg!==curPage;if(sw){curPage=pg;F=FT[pg];}window.scrollTo(0,0);
- if(sw)refresh();else renderTop();
+ b.classList.add("active");$(b.dataset.page).classList.add("active");let pg=b.dataset.page;viewPage=pg;window.scrollTo(0,0);
+ if(!FT[pg]){if(pg==="prefs")renderPrefs();return;}
+ let sw=pg!==curPage;if(sw){curPage=pg;F=FT[pg];}
+ renderTop();
+ if(sw&&statSig!==sigNow()){refresh();return;} /* sadece pencere/dönem farklıysa yeniden hesap; yoksa kayıtlı sonuç kullanılır */
+ renderPage(pg);
 });
 $("moreBtn").onclick=()=>{ui.shown+=40;renderMatches();};
 $("sinceDate").onchange=()=>{ui.since=$("sinceDate").value;if(ui.since)ui.day="all";ui.shown=40;renderStatic();renderMatches();};
@@ -1481,7 +1650,7 @@ async function prepare(force){
  setBusy("İndeks hazırlanıyor...",0.1);await tick();
  parseAliases();let r=buildAutoAlias();buildIndex();
  
- await computeStats(force);renderAll();
+ await computeStats(force);renderAll();splashOff();
 }
 
 /* ---------- ZIP / CSV / JSON içe aktarma ---------- */
@@ -1626,9 +1795,8 @@ async function autoGap(){
 }
 /* ---------- API-Football ---------- */
 function apiToMatch(x){return {id:x.fixture.id,date:x.fixture.date,league:(x.league?.country?x.league.country+" · ":"")+(x.league?.name||""),home:x.teams?.home?.name||"",away:x.teams?.away?.name||"",htHome:x.score?.halftime?.home??null,htAway:x.score?.halftime?.away??null,ftHome:x.goals?.home??null,ftAway:x.goals?.away??null,status:x.fixture?.status?.short||"",src:"api"};}
-function saveSettings(){settings.apiKey=$("apiKey").value.trim();settings.apiRange=$("apiRange").value;settings.liveRefresh=$("liveRefresh").value;storeSmall();$("apiStatus").textContent="Kaydedildi.";toast("Ayarlar kaydedildi");}
-function loadSettings(){$("apiKey").value=settings.apiKey||"";$("apiRange").value=settings.apiRange||"1";$("liveRefresh").value=settings.liveRefresh??"5";}
-$("liveRefresh").onchange=()=>{settings.liveRefresh=$("liveRefresh").value;storeSmall();toast("Canlı yenileme: "+$("liveRefresh").selectedOptions[0].text);};
+function saveSettings(){settings.apiKey=$("apiKey").value.trim();settings.apiRange=$("apiRange").value;storeSmall();$("apiStatus").textContent="Kaydedildi.";toast("Ayarlar kaydedildi");}
+function loadSettings(){$("apiKey").value=settings.apiKey||"";$("apiRange").value=settings.apiRange||"1";}
 /* ---------- Otomatik: açılışta bugünün maçları, canlıyken seçilen aralıkla yenileme ---------- */
 async function apiGet(path){
  let r=await(await fetch("https://v3.football.api-sports.io/"+path,{headers:{"x-apisports-key":settings.apiKey}})).json();
@@ -1662,6 +1830,13 @@ async function liveTick(){
   if(ended){let ids=[...endedIds].slice(0,20); /* sadece biten maçlar: tek istek, hepsi yeniden çekilmez */
    try{if(ids.length)await quickMerge(await apiGet("fixtures?ids="+ids.join("-")));}catch(e){}}
  }catch(e){$("apiStatus").textContent="Canlı yenileme: "+e.message;}
+}
+async function liveNow(){
+ if(!settings.apiKey)return toast("Önce API anahtarı gir (Veri > Kaydet)");if(isFetching)return;isFetching=true;$("btnLive").disabled=true;
+ try{$("apiStatus").textContent="Canlı maçlar alınıyor...";let l=await apiGet("fixtures?live=all"),ids=new Set(l.map(m=>String(m.id)));liveIds=ids;let y=await quickMerge(l);settings.liveAt=Date.now();settings.lastUpdate=new Date().toLocaleString("tr-TR");storeSmall();
+  $("apiStatus").textContent="Canlı: "+l.length+" maç güncellendi"+(y?" (yeni "+y+")":"")+" · "+new Date().toLocaleTimeString("tr-TR").slice(0,5);toast("Canlı: "+l.length+" maç");}
+ catch(e){$("apiStatus").textContent="Canlı alınamadı: "+e.message;}
+ finally{isFetching=false;$("btnLive").disabled=false;}
 }
 async function testApi(){
  try{$("apiStatus").textContent="Test ediliyor...";let key=$("apiKey").value.trim()||settings.apiKey;if(!key)throw Error("Anahtar yok.");
@@ -1717,9 +1892,53 @@ function openLink(a){
  if(!w){try{navigator.clipboard.writeText(a.href);}catch(e){}toast("Link kopyalandı. Tarayıcıya yapıştırıp indir.");}
  return false;
 }
+/* ---------- Ayarlar: tema, görünüm, filtreler, kart alanları, yedek ---------- */
+const THEMES=[["antrasit","Antrasit","#2c2f36","#d4af37"],["gece","Gece","#0f172a","#38bdf8"],["gun","Gün","#eef1f6","#2f5bd8"],["krem","Krem","#f4eee1","#a8620a"]];
+function setIcons(bg,ac){try{const mk=n=>{let c=document.createElement("canvas");c.width=c.height=n;let g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,n,n);g.fillStyle=ac;g.font="800 "+Math.round(n*.38)+"px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("STS",n/2,n/2);g.fillRect(n*.22,n*.72,n*.56,n*.035);return c.toDataURL("image/png");};
+ let i192=mk(192),i512=mk(512);$("icoLink").href=i192;$("touchLink").href=i192;
+ let base=location.href.replace(/[#?].*$/,"").replace(/[^/]*$/,""),mf={name:"STS Skor Tahmin Sistemi",short_name:"STS",start_url:base,scope:base,display:"standalone",background_color:bg,theme_color:bg,icons:[{src:i192,sizes:"192x192",type:"image/png"},{src:i512,sizes:"512x512",type:"image/png"}]};
+ $("mfLink").href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}));}catch(e){}}
+function applyTheme(k){let t=THEMES.find(x=>x[0]===k)||THEMES[0];document.documentElement.setAttribute("data-theme",t[0]);let cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue("--bg").trim()||t[2];
+ let mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute("content",bg);setIcons(t[2],t[3]);}
+function applyPrefs(){
+ document.documentElement.style.setProperty("--zm",String((settings.fz||100)/100));
+ let h=settings.fhide||{};const sh=(id,k)=>{let e=$(id);if(e)e.style.display=h[k]?"none":"";};
+ sh("statusChips","status");sh("sortChips","sort");sh("dayChips","day");sh("sinceDate","since");let lb=$("sinceDate");if(lb&&lb.previousElementSibling)lb.previousElementSibling.style.display=h.since?"none":"";
+ let lr=document.querySelector("#ofPanel .lrow");if(lr)lr.style.display=h.league?"none":"";
+ renderSel();
+}
+function splashOff(){let e=$("splash");if(e&&!e.classList.contains("off")){e.classList.add("off");setTimeout(()=>e.remove(),500);}}
+function setPref(k,v){settings[k]=v;storeSmall();if(k==="theme")applyTheme(v);if(k==="listN"){LIST_N=v;}if(k==="fz"||k==="theme"||k==="cardShow"||k==="bestN"||k==="optN"||k==="listN"){applyPrefs();renderCur();}renderPrefs();}
+function togPref(grp,k,def){let g=settings[grp]||(settings[grp]={});g[k]=!(k in g?g[k]:def);storeSmall();applyPrefs();renderTop();renderCur();renderPrefs();}
+function setDefs(k,v){if(k==="win")v=+v;let d=settings.defs||(settings.defs={});d[k]=v;storeSmall();FPAGES.forEach(p=>{FT[p][k]=v;});FDEF[k]=v;settings.FT=FT;storeSmall();ui.dr={};bestCache.clear();renderTop();if(sigNow()!==statSig)refresh();else renderCur();renderPrefs();}
+function shareApp(){let url=location.href.replace(/[#?].*$/,"");if(navigator.share)navigator.share({title:"STS",text:"STS Skor Tahmin Sistemi",url}).catch(()=>{});else{try{navigator.clipboard.writeText(url);}catch(e){}toast("Link kopyalandı: "+url);}}
+function exportSel(){let blob=new Blob([JSON.stringify({kind:"sts-secim",picks,psel,saved,boosts,plist,plists:settings.plists||{},uyum:settings.uyum||[],prefs:{theme:settings.theme,fz:settings.fz,fhide:settings.fhide,fdef:settings.fdef,cardShow:settings.cardShow,bestN:settings.bestN,optN:settings.optN,listN:settings.listN,defs:settings.defs,liveRefresh:settings.liveRefresh}})],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sts-secimler-"+ymd(new Date())+".json";a.click();toast("Seçimler indirildi");}
+async function importSel(ev){let f=ev.target.files[0];ev.target.value="";if(!f)return;try{let d=JSON.parse(await f.text());if(d.kind!=="sts-secim")throw Error("Bu bir seçim yedeği değil");
+ if(Array.isArray(d.psel))psel=d.psel;if(Array.isArray(d.saved))saved=d.saved;if(d.boosts)boosts=d.boosts;if(Array.isArray(d.plist))plist=d.plist;if(d.plists)settings.plists=d.plists;if(Array.isArray(d.uyum))settings.uyum=d.uyum;
+ if(d.prefs)for(const k in d.prefs)if(d.prefs[k]!==undefined)settings[k]=d.prefs[k];syncPicks();plSave();storeSmall();applyTheme(settings.theme);LIST_N=settings.listN||LIST_N0;applyPrefs();bestCache.clear();renderAll();renderPrefs();toast("Seçimler yüklendi");}catch(e){toast("Yüklenemedi: "+e.message);}}
+function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide||{},fd=settings.fdef||{},cs=cardShow(),df=settings.defs||{},th=settings.theme||"antrasit";
+ const sw=(on,fn)=>`<button class="sw ${on?"on":""}" onclick="${fn}"></button>`,row=(t,sub,ctl)=>`<div class="srow"><span>${t}${sub?`<small>${sub}</small>`:""}</span>${ctl}</div>`;
+ const seg=(k,vals,cur,lab)=>`<div class="seg">${vals.map(v=>`<button class="chip ${v===cur?"active":""}" onclick="setPref('${k}',${v})">${lab?lab(v):v}</button>`).join("")}</div>`;
+ const FL=[["type","Tür"],["win","Son N"],["period","Dönem"],["grp","Genel/Grup (Lig)"],["exact","Tam isabet"],["bst","Seçilen (⚡)"],["eks","Eksik gizle"],["status","Maçlar: Durum"],["league","Maçlar: Lig + Takım ara"],["sort","Maçlar: Sıralama"],["day","Maçlar: Gün"],["since","Maçlar: Tarihten itibaren"]];
+ const CF=[["opt","Olası seçenekler"],["note","Protokol satırı (ad, son N, dönem)"],["cov","Eksik veri uyarısı"],["ht","İY skoru"],["boost","⚡ Güçlendir düğmesi"]];
+ const sel=(k,vals,cur,lab)=>`<div class="seg">${vals.map(v=>`<button class="chip ${v===cur?"active":""}" onclick="setDefs('${k}','${v}')">${lab(v)}</button>`).join("")}</div>`;
+ el.innerHTML=`<div class="card"><h3>Tema</h3><div class="themes">${THEMES.map(t=>`<button class="th ${t[0]===th?"on":""}" onclick="setPref('theme','${t[0]}')"><i style="background:linear-gradient(90deg,${t[2]} 60%,${t[3]} 60%)"></i>${t[1]}</button>`).join("")}</div>
+  <div class="small">Açılış ekranı, üst/alt çubuk ve ikon rengi temaya uyar. Ana ekrandaki ikon ve açılış ekranı, uygulamayı ana ekrana yeniden ekleyince yenilenir (telefon izin verdiği ölçüde).</div>
+  ${row("Yazı boyutu","",seg("fz",[90,100,115,130],settings.fz||100,v=>v===100?"Normal":v<100?"Küçük":v===115?"Büyük":"Çok büyük"))}</div>
+ <div class="card"><h3>Paylaş</h3><button class="btn btn-acc" onclick="shareApp()">Uygulama linkini paylaş</button></div>
+ <div class="card"><h3>Filtreler (aç/gizle)</h3>${FL.map(([k,l])=>row(l,"",sw(!h[k],`togPref('fhide','${k}',false)`))).join("")}<div class="flbl">Başlangıçta açık olsun</div>
+  ${row("Tam isabet","",sw(!!fd.exact,"togPref('fdef','exact',false)"))}${row("⚡ Seçilen","",sw(!!fd.bst,"togPref('fdef','bst',false)"))}${row("Eksik gizle","",sw(fd.hideEks!==false,"togPref('fdef','hideEks',true)"))}${row("Maç Havuzu filtre paneli","",sw(!!fd.ofOpen,"togPref('fdef','ofOpen',false)"))}</div>
+ <div class="card"><h3>Kartta gösterilecekler</h3>${CF.map(([k,l])=>row(l,"",sw(cs[k]!==0&&cs[k]!==false,`togPref('cardShow','${k}',true)`))).join("")}
+  ${row("Olası seçenek sayısı","",seg("optN",[1,2,3,4],settings.optN||3))}${row("Kart başına protokol (En iyi N)","",seg("listN",[5,9,12,20],LIST_N))}${row("Genel: En iyi yaklaşan maç sayısı","Genel, kendi filtresine (Tür / Son N / Dönem) göre sıralar",seg("bestN",[3,5,8,10],settings.bestN||5))}</div>
+ <div class="card"><h3>Varsayılan filtre</h3><div class="small">Seçince tüm ekranlara uygulanır; Temizle bu değerlere döner.</div>
+  ${row("Tür","",`<button class="dsel pkb" style="width:auto" onclick="pkOpen('dtype')">${esc(TYPE_NAME[df.type||""])} ▾</button>`)}${row("Son N","",sel("win",WINS,String(df.win||F.win),v=>v))}${row("Dönem","",sel("period",PERIODS.map(p=>p[0]),df.period||F.period,v=>PERIODS.find(p=>p[0]===v)[1]))}</div>
+ <div class="card"><h3>Canlı yenileme</h3>${row("Canlı skor yenileme süresi","Sadece canlı maç varken; API anahtarı gerekir",`<select style="width:auto;margin:0" onchange="setPref('liveRefresh',this.value)">${[["0","Kapalı"],["2","2 dk"],["5","5 dk"],["10","10 dk"],["15","15 dk"]].map(([v,l])=>`<option value="${v}" ${String(settings.liveRefresh??"5")===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>
+ <div class="card"><h3>Seçimleri yedekle / geri yükle</h3><div class="small">Seçimlerim, ★ favoriler, ⚡ seçilen listeler, uyum kuralları ve bu ayarlar (maç verisi hariç).</div><div class="row" style="margin-top:6px"><button class="btn" onclick="exportSel()">Yedekle</button><button class="btn" onclick="$('selFile').click()">Geri yükle</button></div><input id="selFile" type="file" accept=".json" hidden onchange="importSel(event)"></div>`;}
 /* ---------- Açılış ---------- */
 (async function init(){
- loadSettings();renderStatic();renderTop();
+ let genP=genFromGitHub(true).catch(()=>"fail"); /* ağ beklemesi yerel yüklemeyle aynı anda */
+ loadSettings();applyTheme(settings.theme||"antrasit");applyPrefs();renderStatic();renderTop();renderPrefs();setTimeout(splashOff,9000);
  try{await IDB.open();matches=await IDB.all();}catch(e){setBusy("IndexedDB açılamadı: "+e.message);matches=[];}
  /* Eski sürümden (localStorage) taşıma */
  let old=load(OLD_DBKEY,null);
@@ -1730,7 +1949,7 @@ function openLink(a){
  let changed=await autoUpdate(false);
  if(changed){settings.dataVer++;storeSmall();}
  migrateCodes();
- await genFromGitHub(true); /* üretilmiş protokoller GitHub'dan, hesaptan ÖNCE (çift hesap yok) */
+ await genP; /* üretilmiş protokoller GitHub'dan, hesaptan ÖNCE (çift hesap yok) */
  await prepare(false);showAutoInfo();
  /* Üreteçler: haftada bir kendiliğinden tarar (Veri ekranındaki "Tara" ile elle de) */
  /* Telefonda kendiliğinden ağır tarama yapılmaz (bitmiyordu): ürünler her gün GitHub'dan gelir; internetsizken Veri > Tara */

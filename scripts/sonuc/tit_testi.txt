@@ -1,0 +1,17 @@
+satır 31258 kur 23443 doğrulama 7815 süre 16 sn
+{"at":1796933275654,"combos":1512,"mainPass":47,"perPass":3,"added":[40,3]}
+TİT-1 hs p 0 kapsam 0 pencere 0 k 2 | kur 29.5% n 4476 v1 31.7% n 742 v2 28.6% n 679 | son10hf 23.5% n 294 taban 27.0%
+TİT-2 hs p 2 kapsam 0 pencere 2 k 2 | kur 29.7% n 9485 v1 30.2% n 1684 v2 28.1% n 1414 | son10hf 23.9% n 623 taban 26.8%
+TİT-3 hs p 2 kapsam 0 pencere 1 k 2 | kur 29.4% n 6959 v1 31.2% n 1211 v2 27.1% n 1015 | son10hf 22.3% n 448 taban 26.8%
+TİT-4 hs p 0 kapsam 0 pencere 2 k 2 | kur 29.6% n 9901 v1 30.2% n 1678 v2 28.3% n 1529 | son10hf 24.1% n 672 taban 27.0%
+TİT-5 hs p 0 kapsam 0 pencere 1 k 2 | kur 29.6% n 7307 v1 30.7% n 1206 v2 27.6% n 1115 | son10hf 23.6% n 488 taban 27.0%
+TİT-6 hs p 0 kapsam 0 pencere 3 k 2 | kur 29.5% n 12196 v1 29.9% n 2092 v2 28.0% n 1886 | son10hf 23.6% n 842 taban 27.0%
+TİT-7 hs p 2 kapsam 0 pencere 3 k 2 | kur 29.7% n 11651 v1 29.8% n 2074 v2 27.4% n 1743 | son10hf 22.9% n 795 taban 26.8%
+TİT-8 hs p 2 kapsam 2 pencere 1 k 2 | kur 29.9% n 6950 v1 29.4% n 1258 v2 27.4% n 968 | son10hf 25.9% n 424 taban 26.8%
+TİT-9 hs p 0 kapsam 2 pencere 1 k 2 | kur 29.7% n 7240 v1 29.8% n 1254 v2 27.3% n 1040 | son10hf 27.0% n 452 taban 27.0%
+TİT-10 hs p 0 kapsam 0 pencere 8 k 2 | kur 29.4% n 6132 v1 30.4% n 1188 v2 26.7% n 752 | son10hf 22.4% n 308 taban 27.0%
+TİT-11 hs p 0 kapsam 0 pencere 4 k 2 | kur 29.2% n 14153 v1 29.5% n 2445 v2 27.6% n 2198 | son10hf 23.6% n 990 taban 27.0%
+TİT-12 hs p 2 kapsam 2 pencere 0 k 2 | kur 30.0% n 4288 v1 28.8% n 758 v2 27.9% n 588 | son10hf 26.8% n 250 taban 26.8%
+uygulama kodu ile yeniden ölçüm (doğrulama dönemi): TİT-1 n 1431 tam isabet 30.0%
+eklenen (tür bazında): {"TİT/hs":39,"TİT/fs":1,"TİTD/hs":3}
+MS skor örnek TİT-24 kur 11.8 n 2944 v 12.2 10.8 taban 10.7
