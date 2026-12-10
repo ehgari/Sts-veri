@@ -5,6 +5,8 @@ D = os.path.join(os.path.dirname(__file__), 'kp'); IDX = os.path.join(os.path.di
 P = []
 LBL = [('MS skor ', 'MSskor'), ('İY skor ', 'IYskor'), ('İY/MS ', 'IYMS'), ('İY A/Ü ', 'IYAU'), ('MS A/Ü ', 'MSAU'), ('İYS ', 'IYS'), ('MS ', 'MS')]
 den = json.load(open(f'{D}/kesif_denklem.json'))
+MOD = json.load(open(f'{D}/kesif_modeller.json')) if os.path.exists(f'{D}/kesif_modeller.json') else {}
+USED = set()
 rows = {}
 for l in open(f'{D}/kesif_sonuc.md', encoding='utf8'):
     c = [x.strip() for x in l.strip().strip('|').split('|')]
@@ -20,11 +22,18 @@ for code, e in den.items():
     if 'cells' in e:
         P.append(dict(c=code, g='DN', k=k, cl=cl, st=st, e=dict(cells=e['cells'], w=[round(x, 5) for x in e['w']], mu=[round(x, 5) for x in e['mu']],
                       sd=[round(x, 5) for x in e['sd']], med=[round(x, 5) for x in e['med']], b=round(e['b'], 5), th=round(e['eşik'], 5))))
+    elif g == 'AĞ': P.append(dict(c=code, g='AĞ', k=k, cl=cl, st=st, e=dict(ag=e['ag'], th=round(e['th'], 6))))
+    elif g == 'DA': USED.add(e['da']); P.append(dict(c=code, g='DA', k=k, cl=cl, st=st, e=dict(da=e['da'], th=round(e['th'], 6))))
+    elif g == 'DNDA':
+        USED.add(e['da']); d = e['dn']
+        P.append(dict(c=code, g='DNDA', k=k, cl=cl, st=st, e=dict(da=e['da'], th=round(e['th'], 6), qdn=e['qdn'], qda=e['qda'],
+              dn=dict(cells=d['cells'], w=[round(x, 5) for x in d['w']], mu=[round(x, 5) for x in d['mu']], sd=[round(x, 5) for x in d['sd']], med=[round(x, 5) for x in d['med']], b=round(d['b'], 5)))))
+    elif g == 'AĞK': P.append(dict(c=code, g='AĞK', k=k, cl=cl, st=st, e=dict(agk=e['agk'])))
     elif g == 'KŞ':
         r = []
         for t in e['kural']:
             m = re.match(r'(.+) ([≥≤]) ([\d.eE+-]+)$', t); r.append([m.group(1), 1 if m.group(2) == '≥' else 0, float(m.group(3))])
-        P.append(dict(c=code, g='KŞ', k=k, cl=cl, st=st, e=dict(r=r)))
+        P.append(dict(c=code, g=g, k=k, cl=cl, st=st, e=dict(r=r)))
 # ZN: eski matris zincirleri (saf zincir; lig/uyum koşullu olanlar hariç), tür×sınıf başına en iyi 3 farklı küme
 CLS = {'MS1X2': ('MS', ['2', 'X', '1']), 'IYS': ('IYS', ['2', 'X', '1']), 'IYMS': ('IYMS', None), 'MS35U': ('MSAU', None), 'IY25U': ('IYAU', None)}
 seen = {}
@@ -79,6 +88,8 @@ for l in open(f'{D}/sifir4_16.txt', encoding='utf8'):
     P.append(dict(c=f'KŞ-{ana}-MS0-0.{cnt[ana]}', g='KŞ', k='MSskor', cl='0-0', st=[a[2], a[3], int(a[1]), 0, tr, num(c[4])[0], 6.5], e=dict(z=conds)))
 js = '/*KPDATA*/const KPDATA=' + json.dumps(P, ensure_ascii=False, separators=(',', ':')) + ';/*KPEND*/'
 s = open(IDX, encoding='utf8').read()
+mj = '/*KPMOD*/const KPMOD=' + json.dumps({k: MOD[k] for k in USED}, ensure_ascii=False, separators=(',', ':')) + ';/*KPMEND*/'
+s = re.sub(r'/\*KPMOD\*/.*?/\*KPMEND\*/', lambda m: mj, s, flags=re.S)
 if '/*KPDATA*/' in s: s = re.sub(r'/\*KPDATA\*/.*?/\*KPEND\*/', lambda m: js, s, flags=re.S)
 else: raise SystemExit('işaret yok')
 open(IDX, 'w', encoding='utf8').write(s)

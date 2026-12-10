@@ -310,6 +310,7 @@ def run(TYPE, out):
                 res_cl['ag'] = {'nodes': [[names[nd[a_]], int(sgn[nd[a_]]), round(float(mu[nd[a_]]), 5), round(float(sd[nd[a_]]), 5), round(float(med[nd[a_]]), 5),
                                            round(float(np.quantile(Z[tr, nd[a_]] * sgn[nd[a_]], 0.8)), 5)] for a_ in un],
                                 'edges': [[round(float(w_), 5), un.index(a_), un.index(b_)] for w_, a_, b_ in topE]}
+                res_cl['agn'] = {names[j_]: [int(sgn[j_]), round(float(mu[j_]), 5), round(float(sd[j_]), 5), round(float(med[j_]), 5), round(float(np.quantile(Z[tr, j_] * sgn[j_], 0.8)), 5)] for j_ in nd}
                 res_cl['aghub'] = [names[nd[a_]] for a_, _ in hub.most_common(4)]
                 res_cl['agedges'] = [(round(w_, 3), names[nd[a_]], names[nd[b_]]) for w_, a_, b_ in topE[:3]]
                 cr = []
@@ -378,7 +379,8 @@ def rapor(out):
                     part.append(f"| {LBL[t]} {cl} | {k} | %{100 * r['h1']:.0f} / %{100 * r['h2']:.0f} ({r['nh1']}/{r['nh2']}) | %{100 * r['tr']:.0f} | "
                                 f"{r['hf']:.1f} | %{100 * v['base']:.0f} | %{100 * r['kh1']:.0f} / %{100 * r['kh2']:.0f} | {det} |")
                     if mk == 'DN' and 'eq' in v: EQ[k] = {'eşik': r['th'], **v['eq']}
-                    if mk in ('KŞ', 'AĞK'): EQ[k] = {'kural': r['rule']}
+                    if mk == 'KŞ': EQ[k] = {'kural': r['rule']}
+                    if mk == 'AĞK': EQ[k] = {'agk': [[n_, *v['agn'][n_]] for n_ in r['rule']]}
                     if mk == 'AĞ': EQ[k] = {'ag': v['ag'], 'th': r['th']}
                     if mk == 'DA': EQ[k] = {'da': f'{t}|{cl}', 'th': r['th']}; MOD[f'{t}|{cl}'] = v['da']
                     if mk == 'DNDA' and 'eq' in v:
