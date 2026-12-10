@@ -295,7 +295,7 @@ def run(TYPE, out):
             top = sel[:30]; zn = np.zeros(M, np.float32)
             for j in top:
                 v = Z[:, j] * sgn[j]; zn += (v >= np.quantile(v[tr], 0.8))
-            meth['ZN'] = zn + 0.001 * pct(np.nan_to_num(meth.get('DN', meth['DA'])), np.nan_to_num(meth.get('DN', meth['DA']))[tr])
+            meth['ZN'] = zn   # saf sayı (eşitlikte hepsi dahil): uygulama 'sayı ≥ eşik' ile birebir aynı
             for k, sc in meth.items(): res_cl['M'][k] = {'rows': rows_for(y, kr, sc, base)}
             if best is not None:
                 w = best.coef_[0]; nzi = np.where(w != 0)[0]
