@@ -9,3 +9,9 @@
   API-Football (secret `APIFOOTBALL_KEY`; sadece dünün maçları, günde 1 istek),
   ESPN herkese açık skor servisi (tüm ESPN futbol ligleri, son 4 yıl, her çalışmada biraz).
 - Elle çalıştırma: Actions > "Gecmis veriyi guncelle" > Run workflow.
+
+## 15.1 (keşif ürünleri, L/Ş aileleri)
+- Hesap aileleri: O (ortalama), X (çarpımsal), **L** (lig oranlı), **Ş** (eşleştirme √). Üreteçler: OEN/XEN/**LEN/ŞEN**, OFLT/XFLT/**LFLT/ŞFLT**.
+- `scripts/kp_build.py`: `scripts/kp/` altındaki bulgulardan (DN/KŞ denklem ve kuralları, ZN zincirleri, UY uyum, KŞ 0-0) ürün listesini üretir, `index.html` içindeki `KPDATA` bölümüne yazar. Ürünler her maçta 40/90 maçlık hücrelerle hesaplanır (`kFire`).
+- Eski standarttaki üretilmiş ürünler taşınmaz (standart 15): ilk açılışta/üretimde silinir, "Üret" yeniden üretir.
+- Hâlâ eklenmeyenler: DA, DNDA, AĞ, AĞK (bulgu var ama model/eşik kaydı yok), kesif ZN satırları (kayıtlı model yok).

@@ -40,6 +40,7 @@ label{font-size:11px;color:var(--muted);display:block;font-weight:600}
 .chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .chips::-webkit-scrollbar{display:none}
 .chip{min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);height:28px;padding:0 2px;border-radius:7px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.dim{opacity:.4;font-weight:500}.chip.dim.active{opacity:1}
 .chip.active{background:rgba(212,175,55,.14);border-color:var(--acc);color:var(--acc2)}
 .empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px}
 .tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;font-weight:700;letter-spacing:.5px}
@@ -367,6 +368,7 @@ function buildIndex(){
  uniqFinished=matches.filter(m=>!m._dup&&isFinished(m)).sort((a,b)=>tOf(b)-tOf(a));buildLg();
  const push=(map,k,m)=>{let a=map.get(k);if(!a)map.set(k,a=[]);a.push(m);};
  for(const m of uniqFinished){push(homeIdx,m._hk,m);push(awayIdx,m._ak,m);push(h2hIdx,m._hk+"|"+m._ak,m);push(teamIdx,m._hk,m);push(teamIdx,m._ak,m);}
+ kReset();
 }
 /* Lig gol ortalamaları (M seti için): maçtan ÖNCEKİ son 380 lig maçı (sızıntı yok). [İY ev, İY dep, MS ev, MS dep] */
 let lgIdx=new Map();
@@ -385,19 +387,22 @@ function before(list,m,n,leagueOnly){
 }
 
 /* ---------- Protokoller: 1-9 sabit, pencere 3-9 (en az 3 maç) ---------- */
-const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD"],WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N=9;
+const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD","LEKDK","LEKTDKT","LAK","LAKT","LHEP","ŞEKDK","ŞEKTDKT","ŞHEP"],NF0=19,WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N=9;
 const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
-const GENS=["10FLT","XFLT","11ENO6","11ENX6","12UYO","12UYX","13KRM"];
-const isGen=b=>/-\d+$/.test(b);
+const GENS=["10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","KŞ","ZN","UY"];
+const KGEN=new Set(["DN","KŞ","ZN","UY"]);
+const calcOf=p=>p<9?"O":p<19?"X":p<24?"L":"Ş";
+const isGen=b=>/-\d+$/.test(b)||/^(DN|KŞ|ZN|UY)-/.test(b);
 /* 15.0 yeni kod standardı (GÖRÜNEN ad; içeride eski kodlar kalır, kayıtlı ★/⚡/seçimler bozulmaz).
    Ana protokol = hesap harfi + sayı + veri alanı: O7EK, X7EKDK. Üreteç ürünü = ÜRETEÇ-anaprotokol-TÜR.no (çok halkada sadece ana halka) */
-const FDO={"1E":"EK","2D":"DK","3ET":"EKT","4TD":"DKT","5ED":"AK","6ETD":"AKT","71EO2D":"EKDK","83TO4D":"EKTDKT","9EOD":"HEP","X1E":"EK","X2D":"DK","X3ET":"EKT","X4TD":"DKT","X5ED":"AK","X6ETD":"AKT","X71EX2D":"EKDK","X83TX4D":"EKTDKT","X9EOD":"HEPO","X9EXD":"HEP"};
-const GN={"10FLT":"OFLT","XFLT":"XFLT","11ENO6":"OEN","11ENX6":"XEN","12UYO":"UYO","12UYX":"UYX","13KRM":"KRM"};
-const TKOD={hr:"İYS",fr:"MS",hfr:"İYMS",h25:"İY2.5Ü",o35:"MS3.5Ü",u05:"MS0.5A",hs:"İYskor",fs:"MSskor",hfs:"İMSskor",skor:"SKOR"};
-const gnTxt=t=>String(t||"").replace(/10FLT|11ENO6|11ENX6|12UYO|12UYX|13KRM/g,x=>GN[x]);
+const FDO={"1E":"EK","2D":"DK","3ET":"EKT","4TD":"DKT","5ED":"AK","6ETD":"AKT","71EO2D":"EKDK","83TO4D":"EKTDKT","9EOD":"HEP","X1E":"EK","X2D":"DK","X3ET":"EKT","X4TD":"DKT","X5ED":"AK","X6ETD":"AKT","X71EX2D":"EKDK","X83TX4D":"EKTDKT","X9EOD":"HEPO","X9EXD":"HEP","LEKDK":"EKDK","LEKTDKT":"EKTDKT","LAK":"AK","LAKT":"AKT","LHEP":"HEP","ŞEKDK":"EKDK","ŞEKTDKT":"EKTDKT","ŞHEP":"HEP"};
+const GN={"10FLT":"OFLT","XFLT":"XFLT","LFLT":"LFLT","ŞFLT":"ŞFLT","11ENO6":"OEN","11ENX6":"XEN","11ENL6":"LEN","11ENŞ6":"ŞEN","12UYO":"UYO","12UYX":"UYX","13KRM":"KRM"};
+const TKOD={hr:"İYS",fr:"MS",hfr:"İYMS",h25:"İY2.5Ü",o35:"MS3.5Ü",u05:"MS0.5A",hs:"İYskor",fs:"MSskor",hfs:"İMSskor",skor:"SKOR",i05a:"İY0.5A",i05u:"İY0.5Ü",i15a:"İY1.5A",i15u:"İY1.5Ü",i25a:"İY2.5A",m05u:"MS0.5Ü",m15a:"MS1.5A",m15u:"MS1.5Ü",m25a:"MS2.5A",m25u:"MS2.5Ü",m35a:"MS3.5A",m45a:"MS4.5A",m45u:"MS4.5Ü"};
+const gnTxt=t=>String(t||"").replace(/10FLT|11ENO6|11ENX6|11ENL6|11ENŞ6|12UYO|12UYX|13KRM/g,x=>GN[x]);
 const tkod=t=>TKOD[t]||(t&&t[0]==="r"?"İYMS"+t.slice(1,2)+"/"+t.slice(2):t||"");
-function famName(f,n){let x=f[0]==="X";return (x?"X":"O")+n+(FDO[f]||f);}
+function famName(f,n){let x="XLŞ".includes(f[0])?f[0]:"O";return x+n+(FDO[f]||f);}
 function pn(b){b=String(b||"");
+ if(/^(DN|KŞ|ZN|UY)-/.test(b))return b;
  if(isGen(b)){let i=b.lastIndexOf("-"),g=b.slice(0,i),no=b.slice(i+1),gn=GN[g]||g,o=GEN.list.find(x=>x.code===b),main="";
   if(o){if(o.mem&&o.mem.length)main=famName(FAMS[o.mem[0][0]],o.mem[0][1]);else if(o.a)main=famName(FAMS[o.p],o.x1);}
   return gn+"-"+(main?main+"-":"")+(o&&o.t?tkod(o.t)+".":"")+no;}
@@ -475,7 +480,18 @@ function combM(T,q,x){
  let lg=T.lg||[.65,.5,1.5,1.2],S=strM(T,q,x);if(!S)return null;let ht=lamM(S.ht,lg[0],lg[1]),ft=lamM(S.ft,lg[2],lg[3]);
  return ht||ft?{ht,ft,os:x,mr:1}:null;
 }
+/* L (lig oranlı: ev atak×dep savunma/lig ort., ham ortalamalarla) ve Ş (eşleştirme: √(atak×savunma)) hesap aileleri; kapsam EKDK, EKTDKT, AK, AKT (+ HEP: ailenin mevcut bileşenlerinin ortalaması) */
+function lsRaw(T,s,x){
+ if(s<2){let a=rd(T,s*2,x),b=rd(T,s*2+1,x);if(!a||!b)return null;const one=(u,v)=>u&&v?[u[0],u[1],v[1],v[0]]:null;return {ht:one(a.ht,b.ht),ft:one(a.ft,b.ft)};}
+ let c=rd(T,s+2,x);if(!c)return null;const one=v=>v?[v[0],v[1],v[1],v[0]]:null;return {ht:one(c.ht),ft:one(c.ft)};}
+function lsComb(T,p,x){
+ let k=p<24?"L":"Ş",i=p<24?p-19:p-24,lg=T.lg||[.65,.5,1.5,1.2];
+ const lam=(S4,lh,la)=>S4?(k==="L"?[S4[0]*S4[3]/lh,S4[2]*S4[1]/la]:[Math.sqrt(S4[0]*S4[3]),Math.sqrt(S4[2]*S4[1])]):null;
+ const one=s=>{let r=lsRaw(T,s,x);if(!r)return null;let ht=lam(r.ht,lg[0],lg[1]),ft=lam(r.ft,lg[2],lg[3]);return ht||ft?{ht,ft,os:x,mr:1}:null;};
+ if(k==="L"?i<4:i<2)return one(i);
+ let c=avgParts([...Array(k==="L"?4:2).keys()].map(one));if(c){c.mr=1;c.os=x;}return c;}
 function comb(T,p,x){
+ if(p>=19)return lsComb(T,p,x);
  if(p>=9)return combM(T,p-9,x);
  if(p<6)return rd(T,p,x);
  if(p<8){let a=rd(T,p===6?0:2,x),b=rd(T,p===6?1:3,x);if(!a||!b)return null;
@@ -485,7 +501,7 @@ function comb(T,p,x){
 }
 function mkPred(code,c,x){if(!c||(!c.ht&&!c.ft))return null;return {mr:c.mr?1:0,base:code,ht:c.ht?{h:c.ht[0],a:c.ht[1],os:c.os}:undefined,ft:c.ft?{h:c.ft[0],a:c.ft[1],os:c.os}:undefined,ek:c.os<x};}
 /* Bir maç için seçili penceredeki tahminler + üretilen protokoller */
-function capP(T,p){if(p>=9){let q=p-9;return q<6?capMq(T,q):q===6?Math.min(capMq(T,0),capMq(T,1)):q===7?Math.min(capMq(T,2),capMq(T,3)):Math.min(capMq(T,0),capMq(T,1));}return p<6?capOf(T,p):p===6?Math.min(capOf(T,0),capOf(T,1)):p===7?Math.min(capOf(T,2),capOf(T,3)):capOf(T,0);}
+function capP(T,p){if(p>=19){let i=p<24?p-19:p-24;return i===0?capMq(T,0):i===1?capMq(T,2):p<24&&i===2?T[172]:p<24&&i===3?T[173]:capMq(T,0);}if(p>=9){let q=p-9;return q<6?capMq(T,q):q===6?Math.min(capMq(T,0),capMq(T,1)):q===7?Math.min(capMq(T,2),capMq(T,3)):Math.min(capMq(T,0),capMq(T,1));}return p<6?capOf(T,p):p===6?Math.min(capOf(T,0),capOf(T,1)):p===7?Math.min(capOf(T,2),capOf(T,3)):capOf(T,0);}
 function buildPreds(m,n,withGen=true,fit=false){
  let c=new Map(),T=tab(m);
  for(let p=0;p<FAMS.length;p++){let x=fit?Math.min(n,capP(T,p)):n;if(x<WMIN)continue;let pr=mkPred(FAMS[p]+x,comb(T,p,x),x);if(pr){pr.w=x;c.set(pr.base,pr);}}
@@ -503,8 +519,12 @@ function coverage(m,n){n=n||F.win;let T=tab(m);return {h:Math.min(T[168],n),a:Ma
 /* ---------- Tahmin türleri ---------- */
 const RT=["1/1","0/1","2/1","2/0","0/0","1/0","1/2","0/2","2/2"];
 const TYPES=[["hr","İYS"],["fr","MS"],["hfr","İYS + MS"],["h25","İY 2.5 Üst"],["o35","MS 3.5 Üst"],["u05","MS 0.5 Alt"],...RT.map(x=>["r"+x.replace("/",""),"İY/MS "+x]),["hs","İY skor"],["fs","MS skor"],["hfs","İY + MS skor"]];
+/* 15.1 yeni A/Ü türleri (kullanıcının kendi türleri değil): tür filtresinde silik. LN: kod -> [yarı h/f, çizgi, üst?] */
+const NEWT=[["i05a","İY 0.5 Alt"],["i05u","İY 0.5 Üst"],["i15a","İY 1.5 Alt"],["i15u","İY 1.5 Üst"],["i25a","İY 2.5 Alt"],["m05u","MS 0.5 Üst"],["m15a","MS 1.5 Alt"],["m15u","MS 1.5 Üst"],["m25a","MS 2.5 Alt"],["m25u","MS 2.5 Üst"],["m35a","MS 3.5 Alt"],["m45a","MS 4.5 Alt"],["m45u","MS 4.5 Üst"]];
+const LN={i05a:["h",.5,0],i05u:["h",.5,1],i15a:["h",1.5,0],i15u:["h",1.5,1],i25a:["h",2.5,0],m05u:["f",.5,1],m15a:["f",1.5,0],m15u:["f",1.5,1],m25a:["f",2.5,0],m25u:["f",2.5,1],m35a:["f",3.5,0],m45a:["f",4.5,0],m45u:["f",4.5,1]};
+TYPES.push(...NEWT);
 const TYPE_NAME=Object.fromEntries(TYPES);TYPE_NAME.skor="Toplam";TYPE_NAME[""]="Tümü";
-const SIGNAL_TYPES=new Set(["h25","o35","u05",...RT.map(x=>"r"+x.replace("/",""))]);
+const SIGNAL_TYPES=new Set([...NEWT.map(x=>x[0]),"h25","o35","u05",...RT.map(x=>"r"+x.replace("/",""))]);
 const sgn=(h,a)=>h>a?"1":h<a?"2":"X";
 const sN=(h,a)=>h>a?1:h<a?2:0;
 const fl=x=>Math.floor(x+1e-9);
@@ -519,6 +539,7 @@ const s0=p=>p?sgn(...p).replace("X","0"):"?";
 /* Tahmin bu türde "sinyal" veriyor mu */
 function signals(pr,t){
  let P=pairs(pr,t);if(!P)return false;let [H,Fv]=P;
+ if(LN[t]){let [pt,l,u]=LN[t],q=pt==="h"?H:Fv;return !!q&&(u?q[0]+q[1]>l:q[0]+q[1]<l);}
  if(t[0]==="r")return !!(H&&Fv&&s0(H)+s0(Fv)===t.slice(1));
  if(t==="o35")return !!(Fv&&Fv[0]+Fv[1]>=4);
  if(t==="h25")return !!(H&&H[0]+H[1]>=3);
@@ -542,10 +563,11 @@ function evalType(pr,m,t){
   case "h25":return signals(pr,t)&&aH?aH[0]+aH[1]>=3:null;
   case "u05":return signals(pr,t)&&aF?aF[0]+aF[1]===0:null;
  }
+ if(LN[t]){let [pt,l,u]=LN[t],a=pt==="h"?aH:aF;if(!a||!signals(pr,t))return null;let ta=a[0]+a[1];return u?ta>l:ta<l;}
  if(t[0]==="r")return signals(pr,t)&&aH&&aF?s0(aH)+s0(aF)===t.slice(1):null;
  return null;
 }
-const ET=["hs","fs","hr","fr","h25","o35","u05",...RT.map(x=>"r"+x.replace("/","")),"hfs","hfr"],STAT_TYPES=ET;
+const ET=["hs","fs","hr","fr","h25","o35","u05",...RT.map(x=>"r"+x.replace("/","")),"hfs","hfr",...NEWT.map(x=>x[0])],STAT_TYPES=ET,ET_OWN=ET.slice(0,18);
 const RK={};RT.forEach(x=>{RK["r"+x.replace("/","")]=+x[0]*10+ +x[2];});
 function actOf(m){let hH=sc(m,"HT","H"),hA=sc(m,"HT","A"),fH=sc(m,"FT","H"),fA=sc(m,"FT","A"),hok=htDone(m),fok=isFinished(m);return {hok,fok,hH,hA,fH,fA,hS:hok?sN(hH,hA):-1,fS:fok?sN(fH,fA):-1};}
 /* Tüm türler tek seferde (hızlı): 1=tuttu, 0=tutmadı, -1=yok */
@@ -565,6 +587,7 @@ function evalFast(pr,A,o,m){
  for(let i=7;i<16;i++){let t=ET[i],k=(t==="r11"||t==="r22")?kf:kr;o[i]=k===RK[t]&&H&&F_?(ka===RK[t]?1:0):-1;}
  o[16]=ht&&ft&&H&&F_?(Hf0===A.hH&&Hf1===A.hA&&Fr0===A.fH&&Fr1===A.fA?1:0):-1;
  o[17]=ht&&ft&&H&&F_?(sN(Hf0,Hf1)===A.hS&&sN(Fr0,Fr1)===A.fS?1:0):-1;
+ for(let i=18;i<ET.length;i++){let [pt,l,u]=LN[ET[i]],h=pt==="h",ok=h?(ht&&H):(ft&&F_);if(!ok){o[i]=-1;continue;}let pt_=h?Hr0+Hr1:Fr0+Fr1,ta=h?A.hH+A.hA:A.fH+A.fA;o[i]=(u?pt_>l:pt_<l)?((u?ta>l:ta<l)?1:0):-1;}
  return o;
 }
 /* Koşullu başarı anahtarı: protokolün bu maçta verdiği sonuç (her maç kendi protokolünü bulur) */
@@ -575,7 +598,7 @@ function keyOf(pr,t){let P=pairs(pr,t);if(!P)return "";let [H,Fv]=P;if(t==="hs")
    14.0 hız: GitHub her gün sabit protokollerin (1-9 × son 3-9) sayımlarını hazır hesaplar (pre/ klasörü).
    Telefon hazır sayımı indirir/saklar; sadece hazır hesaptan sonra biten maçları ve kendi üreteç protokollerini ekler (artımlı).
    İnternet yoksa son indirilen hazır hesap kullanılır; o da yoksa her şey telefonda hesaplanır. */
-const PRE_VER="p14g";
+const PRE_VER="p15a";
 let S={},statInfo={count:0};const memStats=new Map();
 function statKey(){return "p13|"+settings.dataVer+"|"+GEN.ver+"|"+F.period+"|"+F.win;}
 function addS(R,lk,b,t,r){let o=R[lk]||(R[lk]={}),q=o[b]||(o[b]={}),c=q[t]||(q[t]=[0,0]);c[1]++;if(r)c[0]++;}
@@ -594,7 +617,7 @@ async function statsAdd(R,list,n,mode,cond,label){
   let m=list[i],L=leagueOf(m),A=actOf(m);
   predsMode(m,n,mode).forEach((pr,b)=>{if(isGen(b)&&tOf(m)<=genCut(b))return; /* üretilmiş protokol, formülünün kurulduğu maçlarda ölçülmez */
    evalFast(pr,A,o,m);
-   for(let j=0;j<ET.length;j++){let r=o[j];if(r<0)continue;let t=ET[j];addS(R,"*",b,t,r);if(L)addS(R,L,b,t,r);
+   for(let j=0;j<ET.length;j++){let r=o[j];if(r<0)continue;let t=ET[j];addS(R,"*",b,t,r);if(L&&j<18)addS(R,L,b,t,r); /* yeni A/Ü türleri sadece genel sayılır (dosya boyutu) */
     if(cond&&CK[t]){let k=keyOf(pr,t);if(k){addS(R,"*",b,t+"|"+k,r);if(L)addS(R,L,b,t+"|"+k,r);}}}});
   if(i%300===0){if(label!==null)setBusy((label||"Protokol başarıları hesaplanıyor")+"... "+i+"/"+list.length,i/list.length);await tick();}
  }
@@ -678,7 +701,7 @@ function statLeague(m){return F.leagueOn?leagueOf(m):null;}
 
 let SCAN=null;const bestCache=new Map();
 function rateX(Sx,b,t,lk){let c;if(!t||t==="skor"){let a=cntOf(Sx,lk,b,"hs"),d=cntOf(Sx,lk,b,"fs");c=[a[0]+d[0],a[1]+d[1]];}else c=cntOf(Sx,lk,b,t);return {pct:c[1]?c[0]/c[1]*100:0,hit:c[0],tot:c[1]};}
-function outTxt(b,t){let P=pairs(b,t)||[null,null],H=P[0],Fv=P[1];if(t&&t[0]==="r")return "· "+s0(H)+"/"+s0(Fv);if(t==="hr")return "· "+s0(H);if(t==="fr")return "· "+s0(Fv);if(t==="o35"||t==="h25")return "· Üst";if(t==="u05")return "· 0-0";return "";}
+function outTxt(b,t){let P=pairs(b,t)||[null,null],H=P[0],Fv=P[1];if(t&&t[0]==="r")return "· "+s0(H)+"/"+s0(Fv);if(t==="hr")return "· "+s0(H);if(t==="fr")return "· "+s0(Fv);if(t==="o35"||t==="h25")return "· Üst";if(t==="u05")return "· 0-0";if(LN[t])return "· "+(LN[t][2]?"Üst":"Alt");if(b.zOnly){if(t==="hs"&&H)return "· "+H.join("-");if(t==="fs"&&Fv)return "· "+Fv.join("-");}return "";}
 function renderPred(){
  if(!$("predRow"))return;$("predRow").innerHTML=`<div class="chips"><button class="chip ${ui.exact?"active":""}" onclick="ui.exact=!ui.exact;ui.shown=40;renderPred();rdet();renderProtocols()">Tam isabet</button><button class="chip ${ui.bst?"active":""}" onclick="ui.bst=!ui.bst;ui.shown=40;renderPred();rdet();renderProtocols()">⚡ Güçl.</button><button class="chip ${ui.hideEks?"active":""}" onclick="ui.hideEks=!ui.hideEks;ui.shown=40;renderPred();rdet();renderProtocols()">Eksik gizle</button></div>`;}
 /* İYS+MS (hfr) ve İY+MS skor (hfs): İY ve MS başarısı AYRI yazılır, toplam yazılmaz. Sıralama yine ikisinin birlikte tutmasına göre. Tek başına sonuç veren türlerde (MS, İYS, 3.5Ü...) toplam yoktur zaten */
@@ -691,7 +714,7 @@ const selT=t=>t&&t!=="skor"?t:"hfs";
 /* Tümü (tür seçilmemiş): her maçta/protokolde BÜTÜN türler içinden başarısı en yüksek tahmin alınır, sıralama ona göre; kartta türü yazar */
 const isAllT=t=>!t||t==="skor";
 function bestFor(m,t){
- t=t??F.type;let TS=isAllT(t)?ET:[selT(t)];
+ t=t??F.type;let TS=isAllT(t)?ET_OWN:[selT(t)];
  let L=statLeague(m),best=null;
  for(const p of predsFor(m).values())for(const u of TS){if(!signals(p,u))continue;let r=rateM(p,u,L);if(r.low)continue;
   if(!best||r.score>best.r.score||(r.score===best.r.score&&r.tot>best.r.tot))best={...p,r,t:u};}
@@ -706,6 +729,7 @@ const GDESC={"10FLT":"Maçın durumuna (form farkı × gol seviyesi × İY hakim
 function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].split(" (")[0]+" "+(v===1?"1":v===2?"2":"0");return TYPE_NAME[t];}
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
 function genDesc(g){
+ if(g.kp)return kpDesc(g);
  if(g.g==="11ENO6")return `Üretilmiş protokol (11ENO6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinin düz ortalaması (mevcut olanların; en fazla 10).`;
  if(g.g==="11ENX6")return `Üretilmiş protokol (11ENX6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinden ev takımının atak/savunması ve dep takımının atak/savunması ayrı ayrı ortalanır; skor çarpımla (Maher, ev evde, dep depte, mevcut olanların; en fazla 10).`;
  if(g.g==="12UYO"||g.g==="12UYX")return `Üretilmiş protokol (${g.g}): ${g.set==="ours"?"bizim set":g.set==="M"?"X seti":"iki set (19 protokol)"}, 3-9 pencerelerin hepsinde uyum aranır (en az ${g.k||2} protokol aynı). Sıra: tam skor, İY/MS sonucu, MS sonucu, İYS, üst/alt. Skor, en kalabalık uyuşan grubun ${g.g==="12UYX"?"çapraz skorudur (her protokolün aynı kapsamdaki X bileşenlerinden ev atak/savunma ve dep atak/savunma ortalanır, çarpım)":"skor ortalamasıdır"}.`;
@@ -784,7 +808,7 @@ let PK=null;
 function afterDraft(){renderTop();if(ui.openMatch)rdet();}
 function pkDef(kind){
  const d=dr(),D=(k,v)=>{dset(k,v);afterDraft();};
- if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["","Tümü"]]],["",TYPES.slice(0,3)],["",TYPES.slice(3,6)],["",TYPES.slice(6,15)],["",TYPES.slice(15)]],set:v=>D("type",v)};
+ if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["","Tümü"]]],["",TYPES.slice(0,3)],["",TYPES.slice(3,6)],["",TYPES.slice(6,15)],["",TYPES.slice(15,18)],["Diğer türler (silik)",TYPES.slice(18),1]],set:v=>D("type",v)};
  if(kind==="win")return {title:"Son kaç maç",cur:d.win,cols:4,groups:[["",WINS.map(n=>[n,"Son "+n])]],set:v=>D("win",v)};
  if(kind==="period")return {title:"Dönem",cur:d.period,cols:4,groups:[["",PERIODS.map(p=>[p[0],p[1]])]],set:v=>D("period",v)};
  if(kind==="pleague")return {title:"Lig / grup",cur:d.protoLeague,cols:1,search:true,groups:[["",[["","Tüm ligler"],...Object.keys(S).filter(k=>k!=="*").sort().map(l=>[l,l])]]],set:v=>D("protoLeague",v)};
@@ -796,8 +820,8 @@ function pkOpen(kind){PK=pkDef(kind);ui.pkq="";if(!PK)return;let el=$("pk");
  el.innerHTML=`<div class="pkbox" onclick="event.stopPropagation()"><div class="pkh"><b>${esc(PK.title)}</b><button class="ib" onclick="pkClose()">✕</button></div>${PK.search?`<input type="search" placeholder="Ara" oninput="ui.pkq=this.value;pkList()">`:""}<div id="pkl"></div></div>`;
  el.style.display="block";pkList();}
 function pkList(){if(!PK)return;let q=norm(ui.pkq||"");PK.flat=[];let shown=0;
- let h=PK.groups.map(([g,items])=>{let its=items.filter(([v,l])=>!q||norm(l).includes(q)).slice(0,300);if(!its.length)return "";shown+=its.length;
-  return (g?`<div class="flbl">${esc(g)}</div>`:"")+`<div class="pkg" style="grid-template-columns:repeat(${PK.cols},1fr)">`+its.map(([v,l])=>{let i=PK.flat.push(v)-1;return `<button class="chip ${v===PK.cur?"active":""}" onclick="pkSet(${i})">${esc(l)}</button>`;}).join("")+"</div>";}).join("");
+ let h=PK.groups.map(([g,items,dim])=>{let its=items.filter(([v,l])=>!q||norm(l).includes(q)).slice(0,300);if(!its.length)return "";shown+=its.length;
+  return (g?`<div class="flbl">${esc(g)}</div>`:"")+`<div class="pkg" style="grid-template-columns:repeat(${PK.cols},1fr)">`+its.map(([v,l])=>{let i=PK.flat.push(v)-1;return `<button class="chip ${v===PK.cur?"active":""}${dim?" dim":""}" onclick="pkSet(${i})">${esc(l)}</button>`;}).join("")+"</div>";}).join("");
  $("pkl").innerHTML=shown?h:'<div class="empty">Sonuç yok</div>';}
 function pkSet(i){let v=PK.flat[i],f=PK.set;pkClose();f(v);}
 function pkClose(){PK=null;ui.pkq="";let el=$("pk");el.style.display="none";el.innerHTML="";}
@@ -897,7 +921,7 @@ function renderGenBox(){if(!$("genBox"))return;
 async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||navigator.onLine===false)return "fail";let u=(settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"gen.json";
  let r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return "fail";let j=await r.json();if(!j||!Array.isArray(j.list)||!j.at)return "fail";
  if(GEN.src==="gh"&&GEN.at===j.at&&GEN.list.length===j.list.length)return "same";
- normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh"};
+ normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh",std:j.std};genStd(GEN);
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
 /* Tara: internet varsa GitHub'ın günlük taramasını (ürünler + hazır başarılar) indirir, saniyeler sürer. İnternet yoksa her şey telefonda baştan taranır */
 async function scanNow(){
@@ -1081,7 +1105,7 @@ function krmPred(m,g,cx){
 }
 function cc(cx,p,x){let M=cx.cc||(cx.cc=new Map()),k=p*16+x;if(M.has(k))return M.get(k);let c=comb(cx.T,p,x);M.set(k,c);return c;} /* maç başına protokol hesabı bir kez */
 function uymGrp(cx,st,kmin){let gk="ug|"+st+"|"+kmin;if(cx[gk]!==undefined)return cx[gk];
- let lk="uL|"+st,L=cx[lk];if(!L){L=[];for(let ci=0;ci<COMBOS.length;ci++){let {p,x}=COMBOS[ci];if(st==="ours"&&p>=9||st==="M"&&p<9)continue;let c=cc(cx,p,x);if(!c)continue;let pr=mkPred("",c,x);if(pr)L.push([c,pr,p,x]);}cx[lk]=L;}
+ let lk="uL|"+st,L=cx[lk];if(!L){L=[];for(let ci=0;ci<COMBOS.length;ci++){let {p,x}=COMBOS[ci];if(p>=NF0||st==="ours"&&p>=9||st==="M"&&p<9)continue;let c=cc(cx,p,x);if(!c)continue;let pr=mkPred("",c,x);if(pr)L.push([c,pr,p,x]);}cx[lk]=L;}
  let grp=null;if(L.length){
  const steps=[pr=>{let P=pairs(pr,"hfs");return P&&P[0]&&P[1]?P[0].join(":")+"|"+P[1].join(":"):null;},
   pr=>{let P=pairs(pr,"r11");return P&&P[0]&&P[1]?s0(P[0])+"/"+s0(P[1]):null;},
@@ -1104,10 +1128,11 @@ function agrPred(g,cx){let a=cc(cx,g.p,g.x1),b=cc(cx,g.p,g.x2);if(!a||!b||!a.ft|
  if(!A||!B||!A[1]||!B[1]||A[1][0]!==B[1][0]||A[1][1]!==B[1][1])return null;if(g.hi&&A[1][0]+A[1][1]<5)return null;let c=avgParts([a,b]);if(!c)return null;if(a.mr)c.mr=1;let pr=mkPred(g.code,c,0);pr.ek=false;return pr;}
 function genPred(m,g,cx){
  /* 11ENO6: en fazla 6 protokolün düz ortalaması; 11ENX6: aynı üyelerin çapraz birleşimi. Alt sınır yok (5 varsa 5'in). Veri azsa her biri mevcut en büyük penceresiyle */
- if(g.g==="11ENO6"||g.g==="11ENX6"){let mem=g.mem.slice(0,10).map(([p,x])=>[p,Math.min(x,capP(cx.T,p))]).filter(v=>v[1]>=WMIN);if(!mem.length)return null;
+ if(/^11EN[OXLŞ]6$/.test(g.g)){let mem=g.mem.slice(0,10).map(([p,x])=>[p,Math.min(x,capP(cx.T,p))]).filter(v=>v[1]>=WMIN);if(!mem.length)return null;
   let c=g.g==="11ENX6"?crossM(cx.T,mem.flatMap(([p,x])=>xParts(p,x)),0):avgParts(mem.map(([p,x])=>cc(cx,p,x)).filter(Boolean));if(!c)return null;let pr=mkPred(g.code,c,0);pr.ek=false;return pr;}
+ if(g.kp)return kpPred(g,cx);
  if(g.g==="12UYO"||g.g==="12UYX")return uymPred(g,cx);
- if(g.g==="10FLT"||g.g==="XFLT"){let [p,x]=g.map[cellOf(durum(m),g.cuts)];x=Math.min(x,capP(cx.T,p));return x<WMIN?null:mkPred(g.code,cc(cx,p,x),x);}
+ if(/^(10|X|L|Ş)FLT$/.test(g.g)){let [p,x]=g.map[cellOf(durum(m),g.cuts)];x=Math.min(x,capP(cx.T,p));return x<WMIN?null:mkPred(g.code,cc(cx,p,x),x);}
  if(g.g==="13KRM")return g.a?agrPred(g,cx):krmPred(m,g,cx);
  return null;
 }
@@ -1149,8 +1174,137 @@ async function trainKRM(fit,Af,cxF,fv){
  for(let k=0;k<4;k++)g.w.push(await poisFit(X,M,Y[k],["İY ev","İY dep","MS ev","MS dep"][k],KD_));
  return g;
 }
+/* ======================================================================
+   15.1 KEŞİF ÜRÜNLERİ: DN (denklem), KŞ (kesişim), ZN (zincir), UY (uyum). 40/90 maçlık hücreler.
+   Hücre = hesap(O/X/L/Ş) · son N maç · veri alanı (EK/EZ/EG × DK/DZ/DG, T = aynı turnuva) · dönem; her maçta sadece o maçtan ÖNCEKİ maçlar kullanılır.
+   Ürünler scripts/kp_build.py ile bulgulardan üretilir; burada sadece hesaplanır. Ürün tetiklenirse kendi sonucunu verir (tetiklenmezse tahmin yok).
+   ====================================================================== */
+const KPD={"10hf":70,"1ay":30,"2ay":61,"6ay":183,"1y":365,"4y":1461},KP_CUT=Date.UTC(2025,10,6); /* test dönemi başlangıcı: ürünlerin başarısı sadece bundan sonrasında ölçülür */
+/*KPDATA*/const KPDATA=[{"c":"DN-O40EGDGT-MS1.1","g":"DN","k":"MS","cl":"1","st":[79.0,75.0,386,340,77.0,12.8,44.0],"e":{"cells":["O20EGDGT·4y","O40EGDGT·4y","X20EGDGT·6ay","X40EGDG·4y","O10EGDGT·4y","O10EGDG·4y","L20EZDZT·4y","O20EKDK·4y","O7EGDGT·10hf","O90EGDGT·4y","O5EGDGT·10hf","L40EKDKT·4y"],"w":[0.17681,0.18629,0.00908,0.01009,0.05685,0.03184,0.00342,0.03108,0.03472,0.0367,0.00638,0.01493],"mu":[0.37091,0.37086,0.37225,0.37359,0.37023,0.37046,0.4384,0.44288,0.368,0.36992,0.36731,0.4419],"sd":[0.09587,0.07931,0.17272,0.14702,0.11315,0.11352,0.16754,0.09183,0.11925,0.05463,0.13368,0.11895],"med":[0.36646,0.36719,0.35742,0.36157,0.36499,0.36499,0.43164,0.44043,0.36133,0.36792,0.35913,0.43726],"b":-0.19983,"th":0.72834}},{"c":"KŞ-O20EGDGT-MS2.1","g":"KŞ","k":"MS","cl":"2","st":[69.0,76.0,65,46,75.0,2.0,30.0],"e":{"r":[["O20EGDGT·4y",1,0.543],["Ş20EKDK·4y",1,0.451],["L7EGDG·1y",1,0.727],["O40EGDKT·4y",1,0.456]]}},{"c":"KŞ-O20EKDGT-MS2.2","g":"KŞ","k":"MS","cl":"2","st":[69.0,78.0,61,40,74.0,1.8,30.0],"e":{"r":[["O20EKDGT·4y",1,0.492],["O20EGDK·4y",1,0.494],["O20EZDZT·4y",1,0.608],["O10EKDKT·6ay",1,0.498]]}},{"c":"DN-O40EGDGT-IY1.1","g":"DN","k":"IYS","cl":"1","st":[64.0,61.0,83,77,62.0,2.8,34.0],"e":{"cells":["O40EGDGT·4y","O20EGDGT·4y","O10EGDGT·4y","O10EGDG·4y","O10EZDZT·4y","O90EGDGT·4y","İÖ40EG·4y","O40EZDZT·4y","O90EGDG·4y","İÖ20EG·4y","İÖ90EG·4y","İÖ20EK·4y"],"w":[0.16045,0.05288,0.00165,0.05487,0.02309,0.01114,0.00204,0.01646,0.0004,0.01607,0.02106,0.01629],"mu":[0.28893,0.28897,0.28781,0.28839,0.24778,0.28877,0.30128,0.24662,0.28975,0.29877,0.30142,0.34806],"sd":[0.05923,0.07561,0.09496,0.09649,0.08966,0.03941,0.10209,0.04456,0.04331,0.12915,0.07593,0.13345],"med":[0.28491,0.28467,0.27954,0.27954,0.23987,0.28687,0.3,0.24536,0.2876,0.3,0.29091,0.35],"b":-0.62635,"th":0.14618}},{"c":"DN-O40EGDGT-IY1.2","g":"DN","k":"IYS","cl":"1","st":[57.0,58.0,259,244,55.0,8.9,34.0],"e":{"cells":["O40EGDGT·4y","O20EGDGT·4y","O10EGDGT·4y","O10EGDG·4y","O10EZDZT·4y","O90EGDGT·4y","İÖ40EG·4y","O40EZDZT·4y","O90EGDG·4y","İÖ20EG·4y","İÖ90EG·4y","İÖ20EK·4y"],"w":[0.16045,0.05288,0.00165,0.05487,0.02309,0.01114,0.00204,0.01646,0.0004,0.01607,0.02106,0.01629],"mu":[0.28893,0.28897,0.28781,0.28839,0.24778,0.28877,0.30128,0.24662,0.28975,0.29877,0.30142,0.34806],"sd":[0.05923,0.07561,0.09496,0.09649,0.08966,0.03941,0.10209,0.04456,0.04331,0.12915,0.07593,0.13345],"med":[0.28491,0.28467,0.27954,0.27954,0.23987,0.28687,0.3,0.24536,0.2876,0.3,0.29091,0.35],"b":-0.62635,"th":-0.06339}},{"c":"KŞ-O40EKDGT-IY1.1","g":"KŞ","k":"IYS","cl":"1","st":[75.0,84.0,28,25,69.0,0.9,34.0],"e":{"r":[["O40EKDGT·4y",1,0.409],["L20EZDZ·4y",1,0.605],["O20EKDKT·4y",1,0.463],["O10EGDKT·4y",1,0.477]]}},{"c":"DN-L40EGDGT-IY2.1","g":"DN","k":"IYS","cl":"2","st":[44.0,46.0,250,247,45.0,8.8,26.0],"e":{"cells":["O20EGDGT·4y","L40EGDGT·4y","O20EZDZT·4y","O10EZDZT·4y","O10EGDG·4y","O7EZDZT·1y","L90EGDGT·4y","O40EZDZT·4y","İÖ90DG·4y"],"w":[0.10837,0.11813,0.0076,0.01267,0.05329,0.01299,0.03627,0.0005,0.00394],"mu":[0.29136,0.24982,0.33336,0.3326,0.29281,0.33152,0.2465,0.33387,0.30226],"sd":[0.07594,0.1047,0.07473,0.10008,0.09711,0.11237,0.0698,0.05183,0.07618],"med":[0.28833,0.23755,0.33081,0.32739,0.28882,0.3269,0.24097,0.33203,0.29213],"b":-1.04264,"th":-0.48711}},{"c":"DN-L40EGDGT-IY2.2","g":"DN","k":"IYS","cl":"2","st":[38.0,41.0,517,526,41.0,18.4,26.0],"e":{"cells":["O20EGDGT·4y","L40EGDGT·4y","O20EZDZT·4y","O10EZDZT·4y","O10EGDG·4y","O7EZDZT·1y","L90EGDGT·4y","O40EZDZT·4y","İÖ90DG·4y"],"w":[0.10837,0.11813,0.0076,0.01267,0.05329,0.01299,0.03627,0.0005,0.00394],"mu":[0.29136,0.24982,0.33336,0.3326,0.29281,0.33152,0.2465,0.33387,0.30226],"sd":[0.07594,0.1047,0.07473,0.10008,0.09711,0.11237,0.0698,0.05183,0.07618],"med":[0.28833,0.23755,0.33081,0.32739,0.28882,0.3269,0.24097,0.33203,0.29213],"b":-1.04264,"th":-0.65557}},{"c":"DN-O40EGDGT-IYMS1/1.1","g":"DN","k":"IYMS","cl":"1/1","st":[65.0,63.0,78,65,59.0,2.5,27.0],"e":{"cells":["O40EGDGT·4y","O20EGDGT·4y","O10EGDG·4y","O10EKDGT·4y","O10EZDZT·4y","O20EKDK·4y","O7EKDG·1y","O5EKDG·6ay","O90EGDGT·4y","O40EZDZT·4y","O90EGDG·4y","İÖ40EG·4y"],"w":[0.19227,0.07462,0.1098,0.01588,0.03273,0.01816,0.00939,0.00065,0.0119,0.0017,2e-05,0.00549],"mu":[0.11129,0.11326,0.11535,0.13419,0.08436,0.15262,0.13626,0.13741,0.10875,0.07764,0.10963,0.30128],"sd":[0.04691,0.05737,0.06913,0.07424,0.0573,0.0634,0.08389,0.09385,0.03219,0.02984,0.03397,0.10209],"med":[0.10437,0.10352,0.10175,0.12097,0.07178,0.14404,0.12018,0.1181,0.10541,0.07422,0.10577,0.3],"b":-1.01123,"th":0.14276}},{"c":"DN-O40EGDGT-IYMS1/1.2","g":"DN","k":"IYMS","cl":"1/1","st":[58.0,53.0,231,219,52.0,8.0,27.0],"e":{"cells":["O40EGDGT·4y","O20EGDGT·4y","O10EGDG·4y","O10EKDGT·4y","O10EZDZT·4y","O20EKDK·4y","O7EKDG·1y","O5EKDG·6ay","O90EGDGT·4y","O40EZDZT·4y","O90EGDG·4y","İÖ40EG·4y"],"w":[0.19227,0.07462,0.1098,0.01588,0.03273,0.01816,0.00939,0.00065,0.0119,0.0017,2e-05,0.00549],"mu":[0.11129,0.11326,0.11535,0.13419,0.08436,0.15262,0.13626,0.13741,0.10875,0.07764,0.10963,0.30128],"sd":[0.04691,0.05737,0.06913,0.07424,0.0573,0.0634,0.08389,0.09385,0.03219,0.02984,0.03397,0.10209],"med":[0.10437,0.10352,0.10175,0.12097,0.07178,0.14404,0.12018,0.1181,0.10541,0.07422,0.10577,0.3],"b":-1.01123,"th":-0.21501}},{"c":"KŞ-O90EGDG-IYMSX/1.1","g":"KŞ","k":"IYMS","cl":"X/1","st":[33.0,35.0,18,17,33.0,0.6,14.0],"e":{"r":[["O90EGDG·4y",1,0.198],["O40EKDKT·4y",1,0.227],["L20EZDZT·4y",1,0.299],["O20EZDZ·4y",1,0.197]]}},{"c":"KŞ-X40EGDGT-IYMSX/1.2","g":"KŞ","k":"IYMS","cl":"X/1","st":[27.0,29.0,30,31,31.0,1.1,14.0],"e":{"r":[["X40EGDGT·4y",1,0.256],["O40EKDKT·4y",1,0.227],["L20EZDZT·4y",1,0.299],["L90EGDGT·4y",1,0.245]]}},{"c":"DN-O90EGDGT-IYMSX/2.1","g":"DN","k":"IYMS","cl":"X/2","st":[37.0,24.0,46,25,24.0,1.3,11.0],"e":{"cells":["O20EGDGT·4y","O20EKDGT·4y","O40EGDGT·4y","O20EGDG·4y","O10EKDKT·1y","Ş10EKDGT·4y","Ş10EKDKT·4y","O7EGDKT·6ay","O90EGDGT·4y","O5EGDGT·10hf","L40EZDZ·4y","İÖ20EG·4y"],"w":[0.03107,0.06493,0.06075,0.05084,0.01406,0.03422,0.00438,0.03604,0.07122,0.01752,0.00637,-0.04401],"mu":[0.15645,0.14236,0.15598,0.15626,0.13035,0.14811,0.13439,0.1448,0.15603,0.15954,0.1328,0.29877],"sd":[0.04118,0.03796,0.03341,0.04144,0.04602,0.05236,0.05051,0.05318,0.02273,0.06074,0.05086,0.12915],"med":[0.15613,0.14172,0.15625,0.15576,0.12793,0.14526,0.13098,0.14185,0.15649,0.15613,0.13049,0.3],"b":-2.13498,"th":-1.17984}},{"c":"KŞ-O40EGDGT-IYMSX/2.1","g":"KŞ","k":"IYMS","cl":"X/2","st":[36.0,33.0,22,15,34.0,0.7,11.0],"e":{"r":[["O40EGDGT·4y",1,0.214],["X10EKDGT·6ay",1,0.301],["O90EGDGT·4y",1,0.195],["O20EZDZT·4y",1,0.245]]}},{"c":"KŞ-O20EKDGT-IYMSX/2.2","g":"KŞ","k":"IYMS","cl":"X/2","st":[41.0,32.0,17,19,36.0,0.6,11.0],"e":{"r":[["O20EKDGT·4y",1,0.209],["O90EGDGT·4y",1,0.195],["Ş10EKDG·4y",1,0.24],["O20EZDZT·4y",1,0.245]]}},{"c":"DN-O40EGDGT-IYMS2/2.1","g":"DN","k":"IYMS","cl":"2/2","st":[38.0,42.0,224,209,40.0,7.7,17.0],"e":{"cells":["O20EGDGT·4y","O40EGDGT·4y","O10EGDGT·4y","O10EGDG·1y","O20EZDZT·4y","O10EZDZT·4y","Ş10EKDGT·6ay","O7EZDZT·1y","O7EKDG·6ay","O7EKDKT·6ay","O40EZDZT·4y","O40EKDK·4y"],"w":[0.14621,0.16948,0.01398,0.1021,0.00595,0.01397,0.00888,0.01063,0.01711,0.00438,0.00928,0.03482],"mu":[0.11504,0.11211,0.11847,0.11875,0.15151,0.1548,0.09565,0.15579,0.10215,0.0854,0.14883,0.07789],"sd":[0.0579,0.04712,0.07018,0.07037,0.0643,0.08266,0.06347,0.09063,0.07078,0.06195,0.04627,0.03036],"med":[0.10522,0.10522,0.10474,0.10498,0.14294,0.14111,0.08301,0.14026,0.0863,0.07123,0.1438,0.0741],"b":-1.59311,"th":-0.69225}},{"c":"DN-O40EGDGT-IYMS2/2.2","g":"DN","k":"IYMS","cl":"2/2","st":[38.0,54.0,32,39,44.0,1.3,17.0],"e":{"cells":["O20EGDGT·4y","O40EGDGT·4y","O10EGDGT·4y","O10EGDG·1y","O20EZDZT·4y","O10EZDZT·4y","Ş10EKDGT·6ay","O7EZDZT·1y","O7EKDG·6ay","O7EKDKT·6ay","O40EZDZT·4y","O40EKDK·4y"],"w":[0.14621,0.16948,0.01398,0.1021,0.00595,0.01397,0.00888,0.01063,0.01711,0.00438,0.00928,0.03482],"mu":[0.11504,0.11211,0.11847,0.11875,0.15151,0.1548,0.09565,0.15579,0.10215,0.0854,0.14883,0.07789],"sd":[0.0579,0.04712,0.07018,0.07037,0.0643,0.08266,0.06347,0.09063,0.07078,0.06195,0.04627,0.03036],"med":[0.10522,0.10522,0.10474,0.10498,0.14294,0.14111,0.08301,0.14026,0.0863,0.07123,0.1438,0.0741],"b":-1.59311,"th":-0.04283}},{"c":"DN-L90EGDG-IY0.5Ü.1","g":"DN","k":"IYAU","cl":"0.5Ü","st":[96.0,96.0,25,25,84.0,0.9,72.0],"e":{"cells":["L40EGDG·4y","L40EGDGT·4y","Lig·1y","O20EGDGT·1y","L90EGDG·4y","X40EKDG·4y","L20EKDG·4y","X20EGDGT·6ay","İÖ90EG·4y","İÖ40EG·4y"],"w":[0.02266,0.01555,0.07438,0.00684,0.03815,0.00483,0.01317,0.00202,0.02814,0.01149],"mu":[0.68742,0.68683,0.70009,0.69412,0.69269,0.68914,0.67791,0.6768,0.30142,0.30128],"sd":[0.08419,0.0793,0.04134,0.06258,0.05895,0.07789,0.11212,0.11513,0.07593,0.10209],"med":[0.69189,0.69043,0.69971,0.69873,0.69531,0.69336,0.68604,0.68555,0.29091,0.3],"b":0.8482,"th":1.2309}},{"c":"DN-L90EGDG-IY0.5Ü.2","g":"DN","k":"IYAU","cl":"0.5Ü","st":[91.0,88.0,45,42,83.0,1.5,72.0],"e":{"cells":["L40EGDG·4y","L40EGDGT·4y","Lig·1y","O20EGDGT·1y","L90EGDG·4y","X40EKDG·4y","L20EKDG·4y","X20EGDGT·6ay","İÖ90EG·4y","İÖ40EG·4y"],"w":[0.02266,0.01555,0.07438,0.00684,0.03815,0.00483,0.01317,0.00202,0.02814,0.01149],"mu":[0.68742,0.68683,0.70009,0.69412,0.69269,0.68914,0.67791,0.6768,0.30142,0.30128],"sd":[0.08419,0.0793,0.04134,0.06258,0.05895,0.07789,0.11212,0.11513,0.07593,0.10209],"med":[0.69189,0.69043,0.69971,0.69873,0.69531,0.69336,0.68604,0.68555,0.29091,0.3],"b":0.8482,"th":1.19665}},{"c":"KŞ-O40EGDG-IY0.5Ü.1","g":"KŞ","k":"IYAU","cl":"0.5Ü","st":[97.0,94.0,29,16,94.0,0.8,72.0],"e":{"r":[["O40EGDG·4y",1,0.777],["O40EZDZ·4y",1,0.773],["Ş10EKDG·1y",1,0.8],["O10EKDKT·1y",1,0.808]]}},{"c":"KŞ-O40EGDGT-IY0.5Ü.2","g":"KŞ","k":"IYAU","cl":"0.5Ü","st":[97.0,89.0,31,18,97.0,0.9,72.0],"e":{"r":[["O40EGDGT·4y",1,0.774],["O10EGDG·1y",1,0.817],["O40EZDZ·4y",1,0.773],["Ş20EKDG·1y",1,0.782]]}},{"c":"DN-L90EGDG-IY1.5Ü.1","g":"DN","k":"IYAU","cl":"1.5Ü","st":[81.0,63.0,32,27,51.0,1.0,36.0],"e":{"cells":["L40EGDG·4y","L40EGDGT·4y","L90EGDG·4y","X40EKDG·4y","L20EGDG·6ay","Lig·1y","İÖ90EG·4y","İÖ40EG·4y"],"w":[0.00599,0.02659,0.04336,0.00977,0.02508,0.05527,0.03239,0.01311],"mu":[0.3353,0.33338,0.33584,0.33557,0.33418,0.34172,0.30142,0.30128],"sd":[0.09816,0.09264,0.06919,0.09048,0.13851,0.04866,0.07593,0.10209],"med":[0.3291,0.32764,0.3335,0.33069,0.32178,0.33813,0.29091,0.3],"b":-0.61728,"th":-0.17963}},{"c":"DN-L90EGDG-IY1.5Ü.2","g":"DN","k":"IYAU","cl":"1.5Ü","st":[63.0,46.0,49,54,53.0,1.8,36.0],"e":{"cells":["L40EGDG·4y","L40EGDGT·4y","L90EGDG·4y","X40EKDG·4y","L20EGDG·6ay","Lig·1y","İÖ90EG·4y","İÖ40EG·4y"],"w":[0.00599,0.02659,0.04336,0.00977,0.02508,0.05527,0.03239,0.01311],"mu":[0.3353,0.33338,0.33584,0.33557,0.33418,0.34172,0.30142,0.30128],"sd":[0.09816,0.09264,0.06919,0.09048,0.13851,0.04866,0.07593,0.10209],"med":[0.3291,0.32764,0.3335,0.33069,0.32178,0.33813,0.29091,0.3],"b":-0.61728,"th":-0.2279}},{"c":"KŞ-O40EGDG-IY1.5Ü.1","g":"KŞ","k":"IYAU","cl":"1.5Ü","st":[72.0,55.0,18,20,65.0,0.7,36.0],"e":{"r":[["O40EGDG·4y",1,0.442],["L40EGDKT·4y",1,0.483],["İÖ90EG·4y",1,0.456],["Ş20EKDKT·1y",1,0.447]]}},{"c":"DN-L40EGDG-IY2.5Ü.1","g":"DN","k":"IYAU","cl":"2.5Ü","st":[34.0,34.0,44,44,19.0,1.6,13.0],"e":{"cells":["Lig·1y","L40EGDG·4y","L40EGDGT·4y","O90EGDG·4y","O10EGDGT·4y","O10EGDKT·4y","İÖ90EG·4y","İÖ40EG·4y","İÖ20EG·1y"],"w":[0.06483,0.04297,0.01528,0.00313,0.00759,0.00247,0.02646,0.00535,0.0019],"mu":[0.12478,0.12609,0.12421,0.12375,0.12735,0.12645,0.30142,0.30128,0.29913],"sd":[0.02941,0.06315,0.05969,0.02605,0.05933,0.05715,0.07593,0.10209,0.12872],"med":[0.12103,0.11554,0.11472,0.1217,0.12048,0.12048,0.29091,0.3,0.3],"b":-1.87996,"th":-1.55378}},{"c":"DN-L40EGDG-IY2.5Ü.2","g":"DN","k":"IYAU","cl":"2.5Ü","st":[46.0,32.0,24,22,15.0,0.8,13.0],"e":{"cells":["Lig·1y","L40EGDG·4y","L40EGDGT·4y","O90EGDG·4y","O10EGDGT·4y","O10EGDKT·4y","İÖ90EG·4y","İÖ40EG·4y","İÖ20EG·1y"],"w":[0.06483,0.04297,0.01528,0.00313,0.00759,0.00247,0.02646,0.00535,0.0019],"mu":[0.12478,0.12609,0.12421,0.12375,0.12735,0.12645,0.30142,0.30128,0.29913],"sd":[0.02941,0.06315,0.05969,0.02605,0.05933,0.05715,0.07593,0.10209,0.12872],"med":[0.12103,0.11554,0.11472,0.1217,0.12048,0.12048,0.29091,0.3,0.3],"b":-1.87996,"th":-1.50487}},{"c":"DN-L40EGDG-MS2.5A.1","g":"DN","k":"MSAU","cl":"2.5A","st":[60.0,60.0,498,394,62.0,15.7,46.0],"e":{"cells":["L40EGDG·4y","O10EKDG·4y","Lig·1y","L20EGDGT·4y","L20EGDG·4y","O10EKDGT·6ay","L20EGDGT·6ay","L90EGDG·4y","X40EKDGT·4y","L10EGDGT·1y","X40EKDK·4y"],"w":[0.06916,0.00612,0.11976,0.04157,0.00692,0.01173,0.00348,0.02531,0.00502,0.01767,0.0232],"mu":[0.50473,0.4993,0.49608,0.50967,0.50752,0.50284,0.51346,0.50364,0.50488,0.51742,0.49876],"sd":[0.11789,0.11416,0.07246,0.14712,0.14992,0.11151,0.14891,0.08547,0.09665,0.18579,0.10635],"med":[0.50439,0.49365,0.49341,0.51025,0.50781,0.49976,0.51514,0.50293,0.50537,0.521,0.49976],"b":0.0,"th":0.32617}},{"c":"DN-L40EGDGT-MS3.5A.1","g":"DN","k":"MSAU","cl":"3.5A","st":[90.0,87.0,162,121,88.0,5.0,69.0],"e":{"cells":["O20EGDG·4y","L40EGDGT·4y","O10EKDG·4y","L20EGDGT·4y","L20EGDG·4y","Lig·1y","O10EKDK·6ay","L20EGDG·6ay","O40EKDK·4y","Ş7EGDK·6ay","L10EGDGT·1y","L90EGDG·4y"],"w":[0.00813,0.08391,0.03401,0.00304,0.00279,0.1137,0.01196,0.03538,0.01394,0.00386,0.01074,0.0317],"mu":[0.71179,0.71652,0.71021,0.71331,0.7108,0.71275,0.71335,0.71311,0.71374,0.73419,0.7108,0.71797],"sd":[0.08549,0.10268,0.10203,0.13321,0.13602,0.06391,0.1033,0.13928,0.0608,0.10976,0.16933,0.07695],"med":[0.71387,0.72559,0.71387,0.729,0.72656,0.71387,0.72119,0.73047,0.71484,0.74316,0.73828,0.72217],"b":0.85324,"th":1.40158}},{"c":"DN-L40EGDGT-MS3.5Ü.1","g":"DN","k":"MSAU","cl":"3.5Ü","st":[49.0,59.0,84,180,50.0,4.7,31.0],"e":{"cells":["O20EGDG·4y","O40EGDG·4y","Ş20EGDG·6ay","L40EGDGT·4y","O10EKDG·4y","Lig·1y","O40EKDK·4y"],"w":[0.04895,0.02257,0.02255,0.05658,0.02021,0.04597,0.00973],"mu":[0.2882,0.28628,0.2738,0.28355,0.28977,0.28725,0.28633],"sd":[0.08549,0.07121,0.08435,0.10268,0.10203,0.06391,0.0608],"med":[0.28589,0.2832,0.26953,0.27466,0.28589,0.28613,0.2854],"b":-0.78556,"th":-0.31924}},{"c":"DN-L40EGDGT-MS3.5Ü.2","g":"DN","k":"MSAU","cl":"3.5Ü","st":[45.0,55.0,157,306,49.0,8.2,31.0],"e":{"cells":["O20EGDG·4y","O40EGDG·4y","Ş20EGDG·6ay","L40EGDGT·4y","O10EKDG·4y","Lig·1y","O40EKDK·4y"],"w":[0.04895,0.02257,0.02255,0.05658,0.02021,0.04597,0.00973],"mu":[0.2882,0.28628,0.2738,0.28355,0.28977,0.28725,0.28633],"sd":[0.08549,0.07121,0.08435,0.10268,0.10203,0.06391,0.0608],"med":[0.28589,0.2832,0.26953,0.27466,0.28589,0.28613,0.2854],"b":-0.78556,"th":-0.37372}},{"c":"DN-L40EGDG-MS4.5Ü.1","g":"DN","k":"MSAU","cl":"4.5Ü","st":[29.0,34.0,159,307,26.0,8.2,16.0],"e":{"cells":["L40EGDG·4y","Ş20EGDG·6ay","L20EGDG·4y","L20EGDGT·4y","O10EKDG·4y","O10EGDG·1y","L20EGDG·6ay","O90EGDG·4y","Lig·1y","O40EKDK·4y","O7EKDG·6ay"],"w":[0.09727,0.01092,0.00937,0.04119,6e-05,0.0199,0.00273,0.01486,0.08515,0.01686,0.00695],"mu":[0.14343,0.13312,0.15009,0.14796,0.14571,0.14582,0.14908,0.13915,0.14034,0.13949,0.1472],"sd":[0.07603,0.05696,0.09947,0.09735,0.07135,0.07126,0.1025,0.03565,0.04298,0.04157,0.07935],"med":[0.13074,0.12622,0.12878,0.12732,0.13708,0.13708,0.12622,0.13757,0.13721,0.13672,0.13928],"b":-1.72469,"th":-1.15337}},{"c":"DN-O40EGDGT-IY2-0.1","g":"DN","k":"IYskor","cl":"2-0","st":[20.0,23.0,95,83,20.0,3.1,8.0],"e":{"cells":["O40EGDGT·4y","O40EGDG·4y","X40EGDG·4y","O20EGDGT·4y","O20EZDZT·4y","O90EGDGT·4y","X20EGDG·1y","O40EZDZT·4y","Ş10EGDG·4y","İÖ20EG·1y","İÖ40EK·4y"],"w":[0.08497,0.04008,0.03106,0.02734,0.01711,0.05049,0.00379,0.02164,0.01478,0.02665,0.01304],"mu":[0.05444,0.05471,0.05574,0.05477,0.04327,0.05399,0.05658,0.04262,0.05313,0.29913,0.34957],"sd":[0.01738,0.01779,0.03391,0.02207,0.01804,0.0116,0.04196,0.01208,0.02926,0.12872,0.09915],"med":[0.05261,0.05273,0.04907,0.05209,0.04117,0.0531,0.04663,0.04178,0.04919,0.3,0.34375],"b":-2.5692,"th":-1.83011}},{"c":"KŞ-O40EGDGT-IY2-0.1","g":"KŞ","k":"IYskor","cl":"2-0","st":[26.0,29.0,38,28,24.0,1.2,8.0],"e":{"r":[["O40EGDGT·4y",1,0.0879],["O10EGDG·4y",1,0.106],["O40EKDG·4y",1,0.0944],["L20EZDZT·4y",1,0.156]]}},{"c":"DN-O20EGDGT-IY0-2.1","g":"DN","k":"IYskor","cl":"0-2","st":[25.0,18.0,20,17,9.0,0.7,5.0],"e":{"cells":["O20EGDGT·4y","O40EGDGT·4y","O10EKDGT·4y","O10EGDGT·4y","O20EZDZT·4y","O10EZDZT·1y","Ş40EGDKT·4y","L20EZDZ·4y","O7EKDG·1y","O40EZDZT·4y","X40EKDK·4y","İÖ90DG·4y"],"w":[0.09194,0.07458,0.0185,0.02395,0.00306,0.01481,0.00296,8e-05,0.01813,0.0036,0.03319,0.02534],"mu":[0.05543,0.05475,0.04961,0.0562,0.06745,0.06774,0.04778,0.04621,0.05049,0.06734,0.03401,0.30226],"sd":[0.02225,0.01748,0.02544,0.02793,0.02323,0.03056,0.01344,0.03552,0.02978,0.01621,0.02167,0.07618],"med":[0.05292,0.05298,0.04599,0.05209,0.06525,0.06366,0.04663,0.03769,0.04593,0.06628,0.03006,0.29213],"b":-2.97242,"th":-2.06073}},{"c":"DN-L40EGDGT-MS0-1.1","g":"DN","k":"MSskor","cl":"0-1","st":[17.0,18.0,42,33,13.0,1.3,7.0],"e":{"cells":["L40EGDGT·4y","L20EGDGT·4y","O10EKDKT·4y","O10EGDKT·4y","O10EGDGT·4y","X10EKDKT·4y","L20EZDZT·4y","Ş40EKDGT·4y","Ş5EZDZT·10hf","O10EGDK·10hf"],"w":[0.07289,0.03795,0.06747,0.00828,0.01088,0.00283,0.03234,0.03027,0.03605,0.01319],"mu":[0.08508,0.08699,0.08293,0.08839,0.09353,0.07834,0.08649,0.08805,0.11571,0.08957],"sd":[0.03333,0.04283,0.02901,0.03014,0.03214,0.04987,0.04119,0.01721,0.05232,0.02012],"med":[0.08313,0.0824,0.0802,0.08539,0.09021,0.0694,0.08203,0.08752,0.10852,0.08832],"b":-2.48471,"th":-1.73987}},{"c":"KŞ-Ş10EKDGT-MS0-1.1","g":"KŞ","k":"MSskor","cl":"0-1","st":[21.0,22.0,28,27,19.0,1.0,7.0],"e":{"r":[["Ş10EKDGT·6ay",1,0.152],["L20EZDZT·4y",1,0.165],["X10EKDKT·4y",1,0.148],["Ş40EGDKT·4y",1,0.122]]}},{"c":"KŞ-L20EZDZT-MS0-1.2","g":"KŞ","k":"MSskor","cl":"0-1","st":[21.0,29.0,33,28,19.0,1.1,7.0],"e":{"r":[["L20EZDZT·4y",1,0.165],["O10EKDKT·4y",1,0.122],["L40EGDKT·4y",1,0.139],["Ş10EGDGT·4y",1,0.159]]}},{"c":"DN-Ş20EGDGT-MS2-0.1","g":"DN","k":"MSskor","cl":"2-0","st":[13.0,19.0,82,37,15.0,2.1,7.0],"e":{"cells":["O20EGDGT·1y","Ş20EGDGT·6ay","O40EGDGT·1y","L40EGDGT·1y","O20EGDKT·1y","O20EZDZT·4y","O10EGDK·1y","X40EGDKT·4y","Ş40EGDK·4y","O7EGDK·1y"],"w":[0.04369,0.06667,0.05169,0.00423,0.01571,0.01257,0.00364,0.01343,0.021,2e-05],"mu":[0.06132,0.06224,0.06127,0.0756,0.0678,0.04874,0.06792,0.07453,0.06844,0.06796],"sd":[0.01934,0.02029,0.01572,0.02967,0.01862,0.01666,0.02392,0.02491,0.0144,0.02717],"med":[0.05972,0.06064,0.06042,0.0741,0.06653,0.04718,0.06598,0.07336,0.06787,0.06476],"b":-2.4928,"th":-1.91845}},{"c":"KŞ-Ş20EGDGT-MS2-0.1","g":"KŞ","k":"MSskor","cl":"2-0","st":[15.0,15.0,33,20,21.0,0.9,7.0],"e":{"r":[["Ş20EGDGT·6ay",1,0.0991],["X40EGDKT·4y",1,0.123],["X10EZDZT·1y",1,0.116],["X10EGDKT·1y",1,0.155]]}},{"c":"KŞ-O10EKDKT-MS1-2.1","g":"KŞ","k":"MSskor","cl":"1-2","st":[21.0,18.0,47,33,18.0,1.4,7.0],"e":{"r":[["O10EKDKT·4y",1,0.0927],["O40EGDG·1y",1,0.0927],["X20EKDG·4y",1,0.0956],["L20EKDK·1y",1,0.0951]]}},{"c":"DN-O20EGDGT-MS0-3.1","g":"DN","k":"MSskor","cl":"0-3","st":[8.0,10.0,39,20,19.0,1.0,2.0],"e":{"cells":["O20EGDGT·1y","Ş10EGDG·1y","Ş10EGDKT·1y","O40EGDGT·4y","Ş10EGDGT·10hf","O20EKDGT·4y","Ş7EGDG·1y","Ş7EGDGT·2ay","Ş7EGDK·6ay","O7EKDGT·1y","L40EZDZT·4y","Ş7EKDG·10hf"],"w":[0.10436,0.059,0.03211,0.06694,0.042,0.03819,0.05424,0.01107,0.02543,0.00498,0.0514,0.0035],"mu":[0.02872,0.02937,0.02467,0.02818,0.02911,0.02377,0.02989,0.02948,0.02508,0.0251,0.02086,0.02352],"sd":[0.01325,0.01666,0.01461,0.01097,0.01673,0.01109,0.01897,0.01867,0.01686,0.01594,0.01559,0.01504],"med":[0.02672,0.02641,0.0219,0.02673,0.0263,0.02208,0.0262,0.02603,0.02151,0.02185,0.01762,0.02081],"b":-3.7105,"th":-2.18368}},{"c":"KŞ-L20EGDGT-MS0-3.1","g":"KŞ","k":"MSskor","cl":"0-3","st":[10.0,10.0,51,30,14.0,1.4,2.0],"e":{"r":[["L20EGDGT·1y",1,0.072],["Ş7EGDGT·6ay",1,0.066],["O10EKDKT·1y",1,0.0448],["L20EZDZT·4y",1,0.068]]}},{"c":"KŞ-O20EGDGT-MS0-3.2","g":"KŞ","k":"MSskor","cl":"0-3","st":[10.0,11.0,52,28,14.0,1.4,2.0],"e":{"r":[["O20EGDGT·1y",1,0.054],["Ş7EGDGT·6ay",1,0.066],["O10EKDKT·1y",1,0.0448],["L20EZDZT·4y",1,0.068]]}},{"c":"ZN-1E-IY2.5Ü.1","g":"ZN","k":"IYAU","cl":"2.5Ü","st":[26.7,42.1,15,19,11.3,0.6,12.7],"e":{"ch":[["1E",6,"4y"],["1E",8,"4y"]]}},{"c":"ZN-1E-IY2.5Ü.2","g":"ZN","k":"IYAU","cl":"2.5Ü","st":[26.7,26.1,15,23,10.3,0.67,12.7],"e":{"ch":[["1E",6,"4y"],["1E",7,"4y"]]}},{"c":"ZN-3ET-IY2.5Ü.3","g":"ZN","k":"IYAU","cl":"2.5Ü","st":[25.0,41.2,16,17,11.8,0.58,12.7],"e":{"ch":[["3ET",6,"4y"],["3ET",8,"4y"]]}},{"c":"ZN-5ED-IYMS1/1.1","g":"ZN","k":"IYMS","cl":"1/1","st":[65.0,63.6,20,22,73.1,0.74,26.6],"e":{"ch":[["5ED",3,"4y"],["9EOD",40,"4y"],["83TO4D",9,"1y"]]}},{"c":"ZN-6ETD-IYMS1/1.2","g":"ZN","k":"IYMS","cl":"1/1","st":[65.0,63.6,20,22,73.1,0.74,26.6],"e":{"ch":[["6ETD",3,"4y"],["9EOD",40,"4y"],["83TO4D",9,"1y"]]}},{"c":"ZN-9EOD-IYMS1/1.3","g":"ZN","k":"IYMS","cl":"1/1","st":[64.5,61.1,31,36,69.4,1.18,26.6],"e":{"ch":[["9EOD",5,"6ay"],["83TO4D",40,"4y"],["83TO4D",3,"4y"]]}},{"c":"ZN-4TD-MS2.1","g":"ZN","k":"MS","cl":"2","st":[74.4,74.4,43,43,75.5,1.5,30.3],"e":{"ch":[["4TD",7,"1y"],["9EOD",40,"4y"],["1E",5,"6ay"],["2D",5,"6ay"]]}},{"c":"ZN-4TD-MS2.2","g":"ZN","k":"MS","cl":"2","st":[70.2,81.0,47,42,76.9,1.56,30.3],"e":{"ch":[["4TD",7,"4y"],["9EOD",40,"4y"],["1E",5,"6ay"],["71EO2D",40,"4y"]]}},{"c":"ZN-1E-MS1.1","g":"ZN","k":"MS","cl":"1","st":[64.5,71.1,121,90,74.6,3.69,44.2],"e":{"ch":[["1E",9,"6ay"],["4TD",40,"4y"],["6ETD",3,"4y"],["71EO2D",3,"6ay"]]}},{"c":"ZN-71EO2D-MS3.5Ü.1","g":"ZN","k":"MSAU","cl":"3.5Ü","st":[65.2,77.4,23,31,69.2,0.94,31.1],"e":{"ch":[["71EO2D",6,"4y"],["83TO4D",40,"4y"],["83TO4D",6,"6ay"],["3ET",3,"6ay"]]}},{"c":"ZN-9EOD-MS3.5Ü.2","g":"ZN","k":"MSAU","cl":"3.5Ü","st":[63.6,80.0,22,30,72.0,0.91,31.1],"e":{"ch":[["9EOD",5,"4y"],["83TO4D",40,"4y"],["83TO4D",6,"6ay"],["1E",3,"6ay"]]}},{"c":"ZN-2D-MS3.5Ü.3","g":"ZN","k":"MSAU","cl":"3.5Ü","st":[62.5,70.6,16,17,67.6,0.58,31.1],"e":{"ch":[["2D",8,"4y"],["3ET",40,"4y"],["71EO2D",9,"6ay"],["2D",6,"6ay"]]}},{"c":"UY-HEP-MS1.1","g":"UY","k":"MS","cl":"1","st":[64,64,65,0,64,12.3,44],"e":{"u":0.95}},{"c":"UY-HEP-MS1.2","g":"UY","k":"MS","cl":"1","st":[69,65,0,0,64,5.3,44],"e":{"u":1.0}},{"c":"UY-HEP-MS2.1","g":"UY","k":"MS","cl":"2","st":[59,69,0,0,58,0.9,30],"e":{"u":0.95}},{"c":"UY-HEP-MS3.5Ü.1","g":"UY","k":"MSAU","cl":"3.5Ü","st":[41,49,0,0,43,3.0,31],"e":{"u":0.9}},{"c":"UY-HEP-IY1.1","g":"UY","k":"IYS","cl":"1","st":[42,51,0,0,47,4.5,34],"e":{"u":0.8}},{"c":"KŞ-DG40-MS0-0.1","g":"KŞ","k":"MSskor","cl":"0-0","st":[67.0,33.0,6,0,39.0,0.1,6.5],"e":{"z":[["DG","4y",40,"u15",1,0.4],["EG","1ay",5,"gol",0,1.4],["EG","4y",40,"00",1,0.15]]}},{"c":"KŞ-DG40-MS0-0.2","g":"KŞ","k":"MSskor","cl":"0-0","st":[29.0,40.0,12,0,22.0,0.21,6.5],"e":{"z":[["DG","4y",40,"u15",1,0.4],["EG","1ay",5,"gol",0,1.4]]}},{"c":"KŞ-DG40-MS0-0.3","g":"KŞ","k":"MSskor","cl":"0-0","st":[23.0,31.0,47,0,21.0,0.82,6.5],"e":{"z":[["DG","4y",40,"u15",1,0.4],["EK","6ay",5,"00",1,0.4]]}},{"c":"KŞ-DG40-MS0-0.4","g":"KŞ","k":"MSskor","cl":"0-0","st":[23.0,29.0,48,0,21.0,0.83,6.5],"e":{"z":[["DG","4y",40,"u15",1,0.4],["EK","1y",5,"00",1,0.4]]}},{"c":"KŞ-DG40-MS0-0.5","g":"KŞ","k":"MSskor","cl":"0-0","st":[23.0,29.0,48,0,20.0,0.83,6.5],"e":{"z":[["DG","4y",40,"u15",1,0.4],["EK","4y",5,"00",1,0.4]]}},{"c":"KŞ-DK20-MS0-0.1","g":"KŞ","k":"MSskor","cl":"0-0","st":[21.0,20.0,19,0,20.0,0.33,6.5],"e":{"z":[["DK","4y",20,"00",1,0.2],["DG","6ay",20,"u25",1,0.75]]}},{"c":"KŞ-EG20-MS0-0.1","g":"KŞ","k":"MSskor","cl":"0-0","st":[15.0,33.0,26,0,19.0,0.45,6.5],"e":{"z":[["EG","6ay",20,"gol",0,2.05],["DK","4y",20,"00",1,0.2]]}},{"c":"KŞ-EK20-MS0-0.1","g":"KŞ","k":"MSskor","cl":"0-0","st":[17.0,20.0,17,0,38.0,0.3,6.5],"e":{"z":[["EK","1y",20,"u25",1,0.75],["DG","4y",90,"u25",1,0.57],["EK","6ay",5,"gol",0,1.4]]}},{"c":"KŞ-EK20-MS0-0.2","g":"KŞ","k":"MSskor","cl":"0-0","st":[17.0,20.0,17,0,38.0,0.3,6.5],"e":{"z":[["EK","1y",20,"u25",1,0.75],["DG","4y",90,"u25",1,0.57],["EK","1y",5,"gol",0,1.4]]}},{"c":"KŞ-EG20-MS0-0.2","g":"KŞ","k":"MSskor","cl":"0-0","st":[20.0,14.0,17,0,19.0,0.3,6.5],"e":{"z":[["EG","6ay",20,"u25",1,0.7],["DK","4y",20,"00",1,0.2]]}},{"c":"KŞ-EK20-MS0-0.3","g":"KŞ","k":"MSskor","cl":"0-0","st":[13.0,22.0,24,0,21.0,0.42,6.5],"e":{"z":[["EK","1y",20,"gol",0,1.9],["DK","4y",40,"u25",1,0.62]]}}];/*KPEND*/
+const KPMAP=new Map(KPDATA.map(p=>[p.c,p]));
+let KTM=new Map(),KLG=new Map();
+function kReset(){KTM=new Map();KLG=new Map();}
+function kMk(m,k){let home=m._hk===k,fh=sc(m,"FT","H"),fa=sc(m,"FT","A"),hh=sc(m,"HT","H"),ha=sc(m,"HT","A"),ok=hh!==null&&ha!==null,t=tOf(m);
+ let gf=home?fh:fa,ga=home?fa:fh,ih=ok?(home?hh:ha):NaN,ia=ok?(home?ha:hh):NaN,tot=gf+ga;
+ return {t,d:Math.floor(t/864e5),home,v:[gf,ga,ih,ia],lg:leagueOf(m),id:m.id,
+  fl:ok?[+(ih>ia),+(ih<ia),+(ih<ia&&gf>=ga),+(ih>ia&&gf<=ga),tot>0?(tot-ih-ia)/tot:NaN]:[NaN,NaN,NaN,NaN,NaN],
+  st:[+(tot===0),+(tot<=1),+(tot<=2),ok?+(ih+ia===0):NaN,+(gf===0),+(ga===0),tot]};}
+function kTeam(k){let r=KTM.get(k);if(r)return r;r=(teamIdx.get(k)||[]).map(m=>kMk(m,k));KTM.set(k,r);return r;}
+const kBef=(L,t)=>{let lo=0,hi=L.length;while(lo<hi){let mid=(lo+hi)>>1;if(L[mid].t>=t)lo=mid+1;else hi=mid;}return lo;};
+/* kaynak listesi (yeniden eskiye, en fazla 90): EK/EZ/EG = ev takımı (evde/deplasmanda/hepsi), DK/DZ/DG = dep takımı (depte/evde/hepsi), AK/AG = karşılıklı; sonu T = aynı turnuva */
+function kSrc(cx,key){let c=cx.ks||(cx.ks={}),r=c[key];if(r)return r;let m=cx.m,T=key.endsWith("T"),b=T?key.slice(0,-1):key,lgx=leagueOf(m),t=tOf(m),src=[];
+ if(b==="AK"||b==="AG"){let L=b==="AK"?h2hIdx.get(m._hk+"|"+m._ak):null;
+  if(b==="AK"){if(L){let lo=kBef(L,t);for(let i=lo;i<L.length&&src.length<200;i++)if(L[i].id!==m.id)src.push(kMk(L[i],m._hk));}}
+  else{let L1=h2hIdx.get(m._hk+"|"+m._ak)||[],L2=h2hIdx.get(m._ak+"|"+m._hk)||[],a=[];for(const x of L1)if(tOf(x)<t)a.push([x,m._hk]);for(const x of L2)if(tOf(x)<t)a.push([x,m._hk]);a.sort((p,q)=>tOf(q[0])-tOf(p[0]));for(const [x,k] of a.slice(0,200))src.push(kMk(x,k));}}
+ else{let side=b[0],kind=b[1],L=kTeam(side==="E"?m._hk:m._ak),want=kind==="G"?null:((side==="E")===(kind==="K")),lo=kBef(L,t);
+  for(let i=lo;i<L.length&&src.length<200;i++){let x=L[i];if(x.id===m.id)continue;if(want!==null&&x.home!==want)continue;src.push(x);}}
+ if(T)src=src.filter(x=>x.lg===lgx);
+ return c[key]=src.slice(0,90);}
+const kv=(r,f)=>f<4?r.v[f]:f<9?r.fl[f-4]:r.st[f-9];
+/* keşif kuralı: dönem içindeki kayıt sayısı k; kullanılan = min(k,n); en az (n+1)/2 olmalı. strict=true (eski matris): k>=n şart (ve k>=3) */
+function kMean(cx,key,per,n,f,strict){let ck=key+"|"+per+"|"+n+"|"+f+(strict?"s":""),c=cx.km||(cx.km={});if(ck in c)return c[ck];
+ let L=kSrc(cx,key),pd=KPD[per],t0=Math.floor(tOf(cx.m)/864e5),k=0;while(k<L.length&&t0-L[k].d<=pd)k++;
+ let use=strict?(k>=n&&k>=3?n:0):Math.min(k,n),v=NaN;
+ if(strict?use>0:use>=Math.max(1,(n+1)>>1)){let s=0,cn=0;for(let i=0;i<use;i++){let y=kv(L[i],f);if(y===y){s+=y;cn++;}}v=cn?s/cn:NaN;}
+ return c[ck]=v;}
+function kLgList(lg){let r=KLG.get(lg);if(r)return r;r=[];for(const m of uniqFinished)if(leagueOf(m)===lg){let hh=sc(m,"HT","H"),ha=sc(m,"HT","A"),ok=hh!==null&&ha!==null,fh=sc(m,"FT","H"),fa=sc(m,"FT","A");r.push({t:tOf(m),d:Math.floor(tOf(m)/864e5),id:m.id,v:[fh,fa,ok?hh:NaN,ok?ha:NaN],st:[+(fh+fa===0),fh+fa]});}
+ KLG.set(lg,r);return r;}
+/* lig ortalaması: son 800 lig maçından 1 yıl (yoksa 6 ay) içindekiler, en az 20 maç: [ev gol, dep gol, ev İY, dep İY] */
+function kLeague(cx){if(cx.lgm!==undefined)return cx.lgm;let m=cx.m,L=kLgList(leagueOf(m)),t=tOf(m),lo=kBef(L,t),t0=Math.floor(t/864e5),res=[NaN,NaN,NaN,NaN];
+ for(const pd of [183,365]){let s=[0,0,0,0],cn=[0,0,0,0],n=0;for(let i=lo;i<L.length&&n<800;i++){let x=L[i];if(x.id===m.id)continue;n++;if(t0-x.d>pd)continue;for(let j=0;j<4;j++){let y=x.v[j];if(y===y){s[j]+=y;cn[j]++;}}}
+  let tot=0;for(let i=lo,q=0;i<L.length&&q<800;i++){if(L[i].id===m.id)continue;q++;if(t0-L[i].d<=pd)tot++;}
+  if(tot>=20)for(let j=0;j<4;j++)if(cn[j])res[j]=s[j]/cn[j];}
+ return cx.lgm=res;}
+/* 0-0 ürünleri için lig ortalaması: son 400 lig maçı, dönem içinde en az 20 maç: {gol, 00} */
+function kLigP(cx,per){let c=cx.lgp||(cx.lgp={});if(per in c)return c[per];let m=cx.m,L=kLgList(leagueOf(m)),t=tOf(m),lo=kBef(L,t),t0=Math.floor(t/864e5),n=0,g=0,z=0,q=0;
+ for(let i=lo;i<L.length&&q<400;i++){let x=L[i];if(x.id===m.id)continue;q++;if(t0-x.d<=KPD[per]){n++;g+=x.st[1];z+=x.st[0];}}
+ return c[per]=n>=20?{gol:g/n,"00":z/n}:null;}
+const kClip=x=>x===x?Math.min(6,Math.max(.02,x)):x;
+/* hücrenin 4 beklenen gol değeri [İY ev, İY dep, MS ev, MS dep] */
+function kLam(cx,name){let c=cx.kl||(cx.kl={});if(name in c)return c[name];let r=null,mt;
+ if(name==="Lig·1y"){let g=kLeague(cx);r=[g[2],g[3],g[0],g[1]];}
+ else if(mt=/^([OXLŞ])(\d+)(E[KZG])(D[KZG])(T?)·(\w+)$/.exec(name)){let [,k,n,E,D,T,per]=mt;n=+n;let ES=E+T,DS=D+T;
+  const part=io=>{let gE=kMean(cx,ES,per,n,io?2:0),cE=kMean(cx,ES,per,n,io?3:1),gD=kMean(cx,DS,per,n,io?2:0),cD=kMean(cx,DS,per,n,io?3:1);
+   if(k==="O")return [(gE+cD)/2,(gD+cE)/2];if(k==="Ş")return [Math.sqrt(gE*cD),Math.sqrt(gD*cE)];
+   let g=kLeague(cx),h=io?g[2]:g[0],a=io?g[3]:g[1],al=(h+a)/2;if(k==="X")return [gE*cD/al,gD*cE/al];
+   const Rr=[h,a,al],REF={K:[0,1],Z:[1,0],G:[2,2]},DM={K:[1,0],Z:[0,1],G:[2,2]},e=E[1],d=D[1];
+   return [h*(gE/Rr[REF[e][0]])*(cD/Rr[DM[d][1]]),a*(gD/Rr[DM[d][0]])*(cE/Rr[REF[e][1]])];};
+  let a=part(1),b=part(0);r=[a[0],a[1],b[0],b[1]];}
+ return c[name]=r?r.map(kClip):null;}
+const KFL=["İÖ","İG","GD","ÖK","2P"];
+const kpmf=l=>{let o=new Float64Array(10);o[0]=Math.exp(-l);for(let i=1;i<10;i++)o[i]=o[i-1]*l/i;return o;};
+function kRes(ph,pa){let w=0,x=0,cd=0;for(let i=0;i<10;i++){if(i>0)w+=ph[i]*cd;cd+=pa[i];x+=ph[i]*pa[i];}return [w,x,1-w-x];}
+const KRI={"1":0,"X":1,"2":2};
+/* sınıf olasılığı: sp = [tür, sınıf] */
+function kProb(sp,lam){let [k,cl]=sp,io=k[0]==="I",L=io?[lam[0],lam[1]]:[lam[2],lam[3]];
+ if(k==="IYMS"){let a=kRes(kpmf(lam[0]),kpmf(lam[1])),b=kRes(kpmf(lam[2]),kpmf(lam[3]));return a[KRI[cl[0]]]*b[KRI[cl[2]]];}
+ let ph=kpmf(L[0]),pa=kpmf(L[1]);
+ if(k==="IYS"||k==="MS")return kRes(ph,pa)[KRI[cl]];
+ if(k==="IYskor"||k==="MSskor"){let [a,b]=cl.split("-");return ph[+a]*pa[+b];}
+ let line=parseFloat(cl),kk=Math.floor(line),cs=0;for(let i=0;i<10;i++)for(let j=0;j<10-i;j++)if(i+j<=kk)cs+=ph[i]*pa[j];return cl.endsWith("A")?cs:1-cs;}
+function kVal(cx,name,sp){let c=cx.kv||(cx.kv={}),ck=name+"|"+sp[0]+sp[1];if(ck in c)return c[ck];let v=NaN,mt;
+ if(mt=/^(İÖ|İG|GD|ÖK|2P)(\d+)(E[KG]|D[KG])·(\w+)$/.exec(name))v=kMean(cx,mt[3],mt[4],+mt[2],4+KFL.indexOf(mt[1]));
+ else{let lam=kLam(cx,name);if(lam&&lam.every(x=>x===x))v=kProb(sp,lam);}
+ return c[ck]=v;}
+/* ---- eski matris (ZN/UY): protokol hücresi = protokol, son N (dönem içinde en az N maç), dönem; sonuç uygulamanın yuvarlamasıyla ---- */
+const KPR={"1E":["EK"],"2D":["DK"],"3ET":["EKT"],"4TD":["DKT"],"5ED":["AK"],"6ETD":["AKT"]};
+function kPair(cx,key,per,n,sw){let a=kMean(cx,key,per,n,2,1),b=kMean(cx,key,per,n,3,1),f=kMean(cx,key,per,n,0,1),g=kMean(cx,key,per,n,1,1);if(f!==f)return null;return sw?{ht:a===a?[b,a]:null,ft:[g,f]}:{ht:a===a?[a,b]:null,ft:[f,g]};}
+/* Not: DK/DKT listesi dep takımının bakışı (attığı=dep golü): maç yönüne çevrilir (ev golü = yediği) */
+function kProto(cx,p,n,per){let ck="P|"+p+"|"+n+"|"+per,c=cx.kp||(cx.kp={});if(ck in c)return c[ck];
+ const one=s=>kPair(cx,s,per,n,s[0]==="D");
+ let r;if(KPR[p])r=one(KPR[p][0]);
+ else{let L=p==="71EO2D"?["EK","DK"]:p==="83TO4D"?["EKT","DKT"]:["EK","DK","EKT","DKT","AK","AKT"],u=L.map(one).filter(Boolean);
+  r=u.length>=(p==="9EOD"?4:L.length)?avgParts(u.map(v=>({ht:v.ht,ft:v.ft,os:n}))):null;}
+ return c[ck]=r&&r.ft?{mr:0,base:"",ht:r.ht?{h:r.ht[0],a:r.ht[1],os:n}:undefined,ft:{h:r.ft[0],a:r.ft[1],os:n}}:null;}
+/* hücre bu sınıfı tahmin ediyor mu (null: hücre yok) */
+function kSays(pr,k,cl){if(!pr)return null;
+ if(k==="MS"){let P=pairs(pr,"fr")[1];return P?sgn(...P)===cl:null;}
+ if(k==="IYS"){let P=pairs(pr,"hr")[0];return P?sgn(...P)===cl:null;}
+ if(k==="IYMS"){let t="r"+cl[0].replace("X","0")+cl[2].replace("X","0");return pairs(pr,t)[0]&&pairs(pr,t)[1]?signals(pr,t):null;}
+ if(k==="MSAU")return pairs(pr,"o35")[1]?signals(pr,"o35"):null;
+ if(k==="IYAU")return pairs(pr,"h25")[0]?signals(pr,"h25"):null;
+ return null;}
+const KPN=[3,4,5,6,7,8,9,40],KPP=["10hf","6ay","1y","4y"],KPALL=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"];
+function kUyum(cx,k,cl){let c=cx.ku||(cx.ku={}),ck=k+cl;if(ck in c)return c[ck];let v=0,y=0;
+ for(const p of KPALL)for(const n of KPN)for(const per of KPP){let s=kSays(kProto(cx,p,n,per),k,cl);if(s===null)continue;v++;if(s)y++;}
+ return c[ck]=v>=40?y/v:NaN;}
+/* ---- 0-0 (KŞ-...-MS0-0): kısa/uzun gol-0-0 etkenleri; dönem içinde en az N maç şartı ---- */
+function kFeat00(cx,z){if(z[0]==="lig"){let g=kLigP(cx,z[1]);return g?g[z[2]]:NaN;}
+ let st={"00":9,"u15":10,"u25":11,"iy00":12,"atamama":13,"yememe":14,"gol":15}[z[3]];return kMean(cx,z[0],z[1],z[2],st,1);}
+/* ürün tetiklendi mi */
+function kFire(cx,p){let e=p.e,sp=[p.k,p.cl];
+ if(p.g==="DN"){let s=e.b;for(let i=0;i<e.cells.length;i++){let x=kVal(cx,e.cells[i],sp);if(!(x===x))x=e.med[i];s+=e.w[i]*(x-e.mu[i])/e.sd[i];}return s>=e.th;}
+ if(e.r){for(const [n,ge,v] of e.r){let x=kVal(cx,n,sp);if(!(x===x)||(ge?x<v:x>v))return false;}return true;}
+ if(e.z){for(const z of e.z){let x=kFeat00(cx,z),ge=z[0]==="lig"?z[3]:z[4],v=z[0]==="lig"?z[4]:z[5];if(!(x===x)||(ge?x<v-1e-9:x>v+1e-9))return false;}return true;}
+ if(e.ch){for(const [pr,n,per] of e.ch){let s=kSays(kProto(cx,pr,n,per),p.k,p.cl);if(!s)return false;}return true;}
+ if(e.u!==undefined){let u=kUyum(cx,p.k,p.cl);return u===u&&u>=e.u-1e-9;}
+ return false;}
+/* ürünün verdiği sonuç: tür kodu + z tahmini */
+const kRT=x=>x.replace("X","0");
+function kZ(k,cl){const P=s=>s==="1"?{h:1,a:0,os:9}:s==="2"?{h:0,a:1,os:9}:{h:0,a:0,os:9};
+ if(k==="MS")return ["fr",{ft:P(cl)}];if(k==="IYS")return ["hr",{ht:P(cl)}];
+ if(k==="IYMS")return ["r"+kRT(cl[0])+kRT(cl[2]),{ht:P(cl[0]),ft:P(cl[2])}];
+ if(k==="IYskor"||k==="MSskor"){let [a,b]=cl.split("-").map(Number),q={h:a,a:b,os:9};return k==="IYskor"?["hs",{ht:q}]:["fs",{ft:q}];}
+ let line=parseFloat(cl),over=cl.endsWith("Ü"),q={h:over?Math.ceil(line):0,a:0,os:9},io=k==="IYAU",t=io?{"0.5Ü":"i05u","0.5A":"i05a","1.5Ü":"i15u","1.5A":"i15a","2.5Ü":"h25","2.5A":"i25a"}[cl]:{"0.5Ü":"m05u","0.5A":"u05","1.5Ü":"m15u","1.5A":"m15a","2.5Ü":"m25u","2.5A":"m25a","3.5Ü":"o35","3.5A":"m35a","4.5Ü":"m45u","4.5A":"m45a"}[cl];
+ return [t,io?{ht:q}:{ft:q}];}
+function kpPred(g,cx){let p=KPMAP.get(g.code);if(!p)return null;
+ if(tOf(cx.m)<=KP_CUT)return null; /* kuruldukları dönemde (eğitim) tahmin gösterilmez: hem hız hem sızıntı */
+ if(!kFire(cx,p))return null;let [t,z]=kZ(p.k,p.cl);
+ let pr={mr:0,base:g.code,zOnly:true,z:{[t]:z},ek:false,w:9};if(p.k==="MSskor"&&p.cl==="0-0")pr.z.u05=z;if(z.ht)pr.ht=z.ht;if(z.ft)pr.ft=z.ft;return pr;}
+function kpDesc(g){let p=KPMAP.get(g.code);if(!p)return g.code;let e=p.e,s=p.st,tn={MS:"MS",IYS:"İY sonucu",IYMS:"İY/MS",IYskor:"İY skor",MSskor:"MS skor",MSAU:"MS alt/üst",IYAU:"İY alt/üst"}[p.k]+" "+p.cl;
+ let how=p.g==="DN"?`Denklem: ${e.cells.length} hücrenin ağırlıklı toplamı eşiği geçince tetiklenir. En ağırlıklı: ${e.cells.slice().map((c,i)=>[c,e.w[i]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>x[0]).join(", ")}.`
+  :e.r?`Kesişim: ${e.r.map(r=>r[0]+(r[1]?" ≥ ":" ≤ ")+r[2]).join(" ve ")}.`
+  :e.z?`Kesişim (0-0): ${e.z.map(z=>z[0]==="lig"?`lig ${z[1]} ${z[2]}${z[3]?"≥":"≤"}${z[4]}`:`${z[0]} ${z[1]} son${z[2]} ${z[3]}${z[4]?"≥":"≤"}${z[5]}`).join(" ve ")}.`
+  :e.ch?`Zincir: ${e.ch.map(c=>c[0]+" x"+c[1]+" "+c[2]).join(" + ")} aynı sonucu verirse tetiklenir.`
+  :`Uyum: 9 protokol × 8 pencere (3-9 ve 40) × 4 dönemden (10hf, 6ay, 1y, 4y) en az %${Math.round(e.u*100)}'i aynı sonucu verirse tetiklenir.`;
+ return `Keşif ürünü (${p.g}, hedef: ${tn}): ${how} Bulunduğu testte (eski %75 kur, yeni %25 iki yarı): %${s[0]} / %${s[1]}${s[2]?` (n ${s[2]}${s[3]?"/"+s[3]:""})`:""}, eğitim %${s[4]}, haftada ~${s[5]} maç, taban %${s[6]}. Uygulama başarıyı kendi sayımıyla da ölçer.`;}
+function kpEnsure(list){let have=new Set(list.map(g=>g.code)),n=0;for(const p of KPDATA)if(!have.has(p.c)){let [t]=kZ(p.k,p.cl);list.push({g:p.g,code:p.c,kp:1,t,cut:KP_CUT,key:"KP|"+p.c});n++;}return n;}
+const GEN_STD=15; /* 15: yeni kod standardı. Eski standarttaki üretilmiş ürünler yeni düzene taşınmaz, silinir; Üret ile yeniden üretilir */
+function genStd(G){let ch=false;if(G.std!==GEN_STD){G.list=(G.list||[]).filter(g=>g.kp);G.std=GEN_STD;G.last="";ch=true;}if(kpEnsure(G.list))ch=true;if(ch)G.ver=(G.ver||1)+1;return ch;}
+if(genStd(GEN)){try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}}
+if(false){GEN.ver=(GEN.ver||1)+1;try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}}
 async function runGen(manual){
- if(genBusy)return;genBusy=true;renderGenBox();let added=[];
+ if(genBusy)return;genBusy=true;renderGenBox();let added=[];if(kpEnsure(GEN.list))GEN.ver=(GEN.ver||1)+1;
  try{
   setBusy("Üreteçler: veri hazırlanıyor...",.02);await tick();
   let cut=Date.now()-1461*864e5,rows=[];
@@ -1174,7 +1328,7 @@ async function runGen(manual){
   let best={};SL.forEach(sl=>{best[sl]={};WINS.forEach(x=>{best[sl][x]={};TG.forEach(t=>best[sl][x][t]=-1);});});
   const updX=(sc,x)=>SL.forEach(sl=>TG.forEach(t=>{if(sc[sl][t]>best[sl][x][t])best[sl][x][t]=sc[sl][t];})),updAll=sc=>WINS.forEach(x=>updX(sc,x));
   for(let ci=0;ci<COMBOS.length;ci++){setBusy("Üreteçler: mevcut protokoller ölçülüyor "+(ci+1)+"/"+COMBOS.length,ci/COMBOS.length);let {p,x,code}=COMBOS[ci];updX(await valScore((m,i)=>mkPred(code,comb(cxV[i].T,p,x),x)),x);}
-  for(let k=0;k<GEN.list.length;k++){let g=GEN.list[k];setBusy("Üreteçler: üretilmişler ölçülüyor "+(k+1)+"/"+GEN.list.length,k/GEN.list.length);updAll(await valScore((m,i)=>genPred(m,g,cxV[i])));}
+ for(let k=0;k<GEN.list.length;k++){let g=GEN.list[k];if(g.kp)continue;setBusy("Üreteçler: üretilmişler ölçülüyor "+(k+1)+"/"+GEN.list.length,k/GEN.list.length);updAll(await valScore((m,i)=>genPred(m,g,cxV[i])));}
   const keys=new Set(GEN.list.map(g=>g.key).filter(Boolean)),cutT=tOf(fit[fit.length-1]),MAXG=1500;
   async function pick(name,cands){
    for(let k=0;k<cands.length;k++){let c=cands[k],key=c.key||JSON.stringify(c);if(keys.has(key)||GEN.list.length>=MAXG)continue;keys.add(key);
@@ -1200,26 +1354,26 @@ async function runGen(manual){
   /* 11ENO6 / 11ENX6: hedef türde en başarılı 6 protokol (farklı protokoller); O = düz ortalama, X = çapraz */
   const fixAdd=(g)=>{if(keys.has(g.key)||GEN.list.some(q=>q.g===g.g))return;GEN.list.push({...g,cut:cutT});keys.add(g.key);added.push(g.code);}; /* her maçta üreten ilk ürün (-1) */
   /* 15.0 EN: en iyi (en fazla) 10 protokol; OEN sadece O ailesinden (düz ortalama), XEN sadece X ailesinden (çapraz). EN2..EN10 adayları */
-  let c10=[],c10x=[];for(const t of TG){
-   for(const [G,fam,dst] of [["11ENO6",c=>c.p<9,c10],["11ENX6",c=>c.p>=9,c10x]]){
+  let c10=[],c10x=[],c10l=[],c10s=[];for(const t of TG){
+   for(const [G,fam,dst] of [["11ENO6",c=>c.p<9,c10],["11ENX6",c=>c.p>=9&&c.p<19,c10x],["11ENL6",c=>c.p>=19&&c.p<24,c10l],["11ENŞ6",c=>c.p>=24,c10s]]){
     let r=COMBOS.filter(fam).map(c=>{let ci=COMBOS.indexOf(c),[h,n]=cr(-1,ci,t);return {ci,p:c.p,x:c.x,s:n>=needV(t)*3?h/n:-1};}).filter(q=>q.s>=0).sort((a,b)=>b.s-a.s),used=new Set(),mem=[];
     for(const q of r){if(used.has(q.p))continue;used.add(q.p);mem.push([q.p,q.x]);if(mem.length===10)break;}
     for(let k=2;k<=mem.length;k++)dst.push({g:G,t,mem:mem.slice(0,k),key:G+"|"+JSON.stringify(mem.slice(0,k))});
     if(t==="skor"&&mem.length)fixAdd({g:G,t,mem,code:G+"-1",key:G+"|"+JSON.stringify(mem)});}}
-  setBusy("11ENO6 aranıyor...",.1);await pick("11ENO6",c10);setBusy("11ENX6 aranıyor...",.2);await pick("11ENX6",c10x);
+  setBusy("11ENO6 aranıyor...",.1);await pick("11ENO6",c10);setBusy("11ENX6 aranıyor...",.2);await pick("11ENX6",c10x);setBusy("LEN / ŞEN aranıyor...",.25);await pick("11ENL6",c10l);await pick("11ENŞ6",c10s);
   setBusy("12UYO / 12UYX aranıyor...",.3);fixAdd({g:"12UYO",v:2,code:"12UYO-1",t:"skor",key:"12UYO|all|2"});fixAdd({g:"12UYX",v:2,code:"12UYX-1",t:"skor",key:"12UYX|all|2"});
   for(const G of ["12UYO","12UYX"]){let cU=[];for(const set of ["all","ours","M"])for(const k of [2,3,5,8])cU.push({g:G,v:2,set,k,key:G+"|"+set+"|"+k});await pick(G,cU);}
   /* 10FLT: her durum hücresinde hedef türde en başarılı protokol-pencere */
-  let c12=[];for(const [GF,famF] of [["10FLT",c=>c.p<9],["XFLT",c=>c.p>=9]])for(const t of TG){let gl=-1,gs=-1;COMBOS.forEach((c,ci)=>{if(!famF(c))return;let [h,n]=cr(-1,ci,t);if(n>=needV(t)*3&&h/n>gs){gs=h/n;gl=ci;}});if(gl<0)continue;
+  let c12=[];for(const [GF,famF] of [["10FLT",c=>c.p<9],["XFLT",c=>c.p>=9&&c.p<19],["LFLT",c=>c.p>=19&&c.p<24],["ŞFLT",c=>c.p>=24]])for(const t of TG){let gl=-1,gs=-1;COMBOS.forEach((c,ci)=>{if(!famF(c))return;let [h,n]=cr(-1,ci,t);if(n>=needV(t)*3&&h/n>gs){gs=h/n;gl=ci;}});if(gl<0)continue;
    let map=[];for(let cell=0;cell<27;cell++){let bi=gl,bs=-1;COMBOS.forEach((c,ci)=>{if(!famF(c))return;let [h,n]=cr(cell,ci,t);if(n>=(SIGNAL_TYPES.has(t)?15:40)){let s=wil(h,n);if(s>bs){bs=s;bi=ci;}}});map.push([COMBOS[bi].p,COMBOS[bi].x]);}
    c12.push({g:GF,t,cuts,map,key:GF+"|"+t+"|"+JSON.stringify(map)});}
-  setBusy("OFLT / XFLT aranıyor...",.5);await pick("10FLT",c12.filter(c=>c.g==="10FLT"));await pick("XFLT",c12.filter(c=>c.g==="XFLT"));
+  setBusy("OFLT / XFLT aranıyor...",.5);await pick("10FLT",c12.filter(c=>c.g==="10FLT"));await pick("XFLT",c12.filter(c=>c.g==="XFLT"));await pick("LFLT",c12.filter(c=>c.g==="LFLT"));await pick("ŞFLT",c12.filter(c=>c.g==="ŞFLT"));
   /* 13KRM: Poisson modeli */
   /* 13KRM aday uzayı: (1) Poisson modeli (18 protokol girdisi), (2) pencere uyumu: aynı protokolün iki penceresi aynı MS skorunu verirse (ör. M9EOD5 = M9EOD8), (3) aynısı yüksek skor süzgeciyle (MS toplam ≥5: 3-2, 3-3, 4-2...). Hepsi ev evde / dep depte kapsamında. */
-  let cK=[];for(let p=0;p<FAMS.length;p++)for(let a=0;a<WINS.length;a++)for(let b=a+1;b<WINS.length;b++)for(const hi of [0,1])cK.push({g:"13KRM",a:1,p,x1:WINS[a],x2:WINS[b],hi,key:"13KRM|a|"+p+"|"+WINS[a]+"|"+WINS[b]+"|"+hi});
+  let cK=[];for(let p=0;p<NF0;p++)for(let a=0;a<WINS.length;a++)for(let b=a+1;b<WINS.length;b++)for(const hi of [0,1])cK.push({g:"13KRM",a:1,p,x1:WINS[a],x2:WINS[b],hi,key:"13KRM|a|"+p+"|"+WINS[a]+"|"+WINS[b]+"|"+hi});
   await pick("13KRM",cK);
   if(!keys.has("13KRM|m|"+cutT)){let g13=await trainKRM(fit,Af,cxF,2);setBusy("13KRM doğrulanıyor...",.95);await pick("13KRM",[{g:"13KRM",...g13,key:"13KRM|m|"+cutT}]);}
-  GEN.at=Date.now();GEN.last=added.length?"yeni "+added.length+": "+GENS.map(n=>(GN[n]||n)+" "+added.filter(c=>c.startsWith(n+"-")).length).join(" · "):"yeni protokol yok (mevcutlardan iyisi bulunamadı)";
+  GEN.at=Date.now();GEN.last=added.length?"yeni "+added.length+": "+GENS.filter(n=>!KGEN.has(n)).map(n=>(GN[n]||n)+" "+added.filter(c=>c.startsWith(n+"-")).length).join(" · ")+" · keşif ürünü "+GEN.list.filter(g=>g.kp).length:"yeni protokol yok (mevcutlardan iyisi bulunamadı)";
   if(added.length){GEN.ver=(GEN.ver||1)+1;GEN.src="local";}
   try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){GEN.list=GEN.list.filter(g=>!added.includes(g.code));GEN.last="kaydedilemedi (yer yok)";}
   predCache.clear();bestCache.clear();
