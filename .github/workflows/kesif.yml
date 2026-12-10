@@ -1,0 +1,63 @@
+name: Denklem kesfi
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy==2.1.3 scipy==1.14.1 scikit-learn==1.5.2
+      - run: |
+          git fetch --depth 1 origin data
+          git show origin/data:sts-data.json > /tmp/sts-data.json
+          python scripts/kesif.py build /tmp/sts-data.json kx
+      - uses: actions/upload-artifact@v4
+        with: { name: K, path: kx/K.npz, retention-days: 3 }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        tur: [MS, IYS, IYMS, IYAU, MSAU, IYskor, MSskor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy==2.1.3 scipy==1.14.1 scikit-learn==1.5.2
+      - uses: actions/download-artifact@v4
+        with: { name: K, path: kx }
+      - run: python scripts/kesif.py run ${{ matrix.tur }} kx
+      - uses: actions/upload-artifact@v4
+        with: { name: "o_${{ matrix.tur }}", path: "kx/o_${{ matrix.tur }}.json", retention-days: 30 }
+  rapor:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy==2.1.3
+      - uses: actions/download-artifact@v4
+        with: { pattern: "o_*", path: kx, merge-multiple: true }
+      - run: python scripts/kesif.py rapor kx
+      - uses: actions/upload-artifact@v4
+        with: { name: kesif_sonuc, path: "kx/kesif_*", retention-days: 90 }
+      - name: Sonucu kesif dalina yaz
+        run: |
+          mkdir /tmp/out && cp kx/kesif_sonuc.md kx/kesif_denklem.json kx/o_*.json /tmp/out/
+          git config user.name "sts-bot"
+          git config user.email "sts-bot@users.noreply.github.com"
+          git checkout --orphan kesif
+          git rm -rfq . && rm -rf kx
+          cp /tmp/out/* .
+          git add -A
+          git commit -qm "Kesif sonucu $(date -u +%F)"
+          git push -f origin kesif
