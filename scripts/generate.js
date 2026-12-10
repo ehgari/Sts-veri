@@ -20,12 +20,12 @@ const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
   // 14.5: üretilmişlerin başarı sayımları da hazır (telefon sadece sonradan biten maçları ekler): pre/G-<dönem>.json
   const now = Date.now(), cuts = A.PERIODS.map(p => now - p[2] * 864e5);
   const list = A.uniqFinished.filter(m => A.tOf(m) >= cuts[3]).sort((a, b) => A.tOf(a) - A.tOf(b)), cut = list.length ? A.tOf(list[list.length - 1]) : 0;
-  const parts = [[], [], [], []]; list.forEach(m => parts[cuts.findIndex(x => A.tOf(m) >= x)].push(m));
-  const add = (dst, src) => { for (const lk in src) for (const b in src[lk]) for (const t in src[lk][b]) { const x = dst[lk] || (dst[lk] = {}), q = x[b] || (x[b] = {}), c = q[t] || (q[t] = [0, 0]); c[0] += src[lk][b][t][0]; c[1] += src[lk][b][t][1]; } };
+  const bd = [35, 70, 182, 365, 730, 1461].map(d => now - d * 864e5), parts = [[], [], [], [], [], []]; list.forEach(m => parts[bd.findIndex(x => A.tOf(m) >= x)].push(m));
+  const PM = [[1, 0], [3, 2], [4, 3], [5, 4]];
+  const add = (dst, src, fwd) => { for (const lk in src) for (const b in src[lk]) for (const t in src[lk][b]) { const x = dst[lk] || (dst[lk] = {}), q = x[b] || (x[b] = {}), c = q[t] || (q[t] = [0, 0, 0, 0]), a = src[lk][b][t]; c[0] += a[0]; c[1] += a[1]; if (fwd) { c[2] += a[0]; c[3] += a[1]; } } };
   fs.mkdirSync(preDir, { recursive: true });
-  const B = []; for (let pi = 0; pi < 4; pi++) B.push(await A.statsAdd({}, parts[pi], 9, "gen", true));
-  const acc = {};
-  for (let pi = 0; pi < 4; pi++) { add(acc, B[pi]); const per = A.PERIODS[pi][0];
-    fs.writeFileSync(path.join(preDir, `G-${per}.json`), JSON.stringify({ ver: A.PRE_VER, generated: d.generated, gat: G.at, cut, count: parts.slice(0, pi + 1).reduce((s, p) => s + p.length, 0), S: acc })); }
+  const B = []; for (let bi = 0; bi < 6; bi++) B.push(await A.statsAdd({}, parts[bi], 9, "gen", true));
+  for (let pi = 0; pi < 4; pi++) { const acc = {}; for (let bi = 0; bi <= PM[pi][0]; bi++) add(acc, B[bi], bi <= PM[pi][1]); const per = A.PERIODS[pi][0];
+    fs.writeFileSync(path.join(preDir, `G-${per}.json`), JSON.stringify({ ver: A.PRE_VER, generated: d.generated, gat: G.at, cut, count: parts.slice(0, PM[pi][0] + 1).reduce((s, p) => s + p.length, 0), S: acc })); }
   console.log(`Üretim: önce ${before}, şimdi ${G.list.length} (${G.last}), ${Math.round((Date.now() - t0) / 1000)} sn`);
 })().catch(e => { console.error(e); process.exit(1); });
