@@ -450,8 +450,8 @@ function before(list,m,n,leagueOnly){
 /* ---------- Protokoller: 1-9 sabit, pencere 3-9 (en az 3 maç) ---------- */
 const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD","LEKDK","LEKTDKT","LAK","LAKT","LHEP","ŞEKDK","ŞEKTDKT","ŞHEP"],NF0=19,WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N0=9;
 let LIST_N=settings.listN||LIST_N0;const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
-const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY"];
-const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY"]);
+const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN"];
+const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN"]);
 const calcOf=p=>p<9?"O":p<19?"X":p<24?"L":"Ş";
 const isGen=b=>/-\d+$/.test(b)||/^(DNDA|DN|DA|AĞK|AĞ|KŞ|ZN|UY)-/.test(b)||String(b).includes("+");
 /* 15.0 yeni kod standardı (GÖRÜNEN ad; içeride eski kodlar kalır, kayıtlı ★/⚡/seçimler bozulmaz).
@@ -835,7 +835,7 @@ const GDESC={"10FLT":"Maçın durumuna (form farkı × gol seviyesi × İY hakim
 function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].split(" (")[0]+" "+(v===1?"1":v===2?"2":"0");return TYPE_NAME[t];}
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
 function genDesc(g){
- if(g.alt||g.uya)return altDesc(g);
+ if(g.alt||g.uya||g.agn)return altDesc(g);
  if(g.kp)return kpDesc(g);
  if(g.g==="TİT"||g.g==="TİTD")return titDesc(g);
  if(g.g==="11ENO6")return `Üretilmiş protokol (11ENO6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinin düz ortalaması (mevcut olanların; en fazla 10).`;
@@ -1341,7 +1341,7 @@ function titPred(m,g,cx){
 function titDesc(g){let st=g.st||[],pc=x=>x==null?"-":"%"+(x*100).toFixed(1);
  return `Tam isabet takibi (${g.g==="TİTD"?"dönemsel":"ana"}, hedef: ${tgtName(g.t)}): ${pn(FAMS[g.pf]+"9")} protokolünün ${TSC[g.sc]} kapsamındaki ${TWN[g.w]} içinde en az ${g.k} tam isabeti varsa, protokolün skoru önerilir (sadece maçtan önceki maçlar). Bulunduğu testte: ${g.g==="TİTD"?`son 10 hafta ${pc(st[6])} (n ${st[7]}), protokol tabanı ${pc(st[8])}. Dönemsel: ana protokol yüzdesine karışmaz, kuralın şansla çıkmış olması mümkündür; uygulama bundan sonraki maçlarda kendi sayımıyla ölçer.`:`eski %75'te ${pc(st[0])} (n ${st[1]}), yeni %25 iki yarıda ${pc(st[2])} / ${pc(st[4])} (n ${st[3]}/${st[5]}); protokol tabanı ${pc(st[8])}.`}`;}
 function genPred(m,g,cx){
- if(g.alt||g.uya)return null; /* alt protokoller predsMode sonunda (altPass) ana protokolden türetilir */
+  if(g.alt||g.uya||g.agn)return null; /* alt protokoller predsMode sonunda (altPass) ana protokolden türetilir */
  /* 11ENO6: en fazla 6 protokolün düz ortalaması; 11ENX6: aynı üyelerin çapraz birleşimi. Alt sınır yok (5 varsa 5'in). Veri azsa her biri mevcut en büyük penceresiyle */
  if(/^11EN[OXLŞ]6$/.test(g.g)){let mem=g.mem.slice(0,10).map(([p,x])=>[p,Math.min(x,capP(cx.T,p))]).filter(v=>v[1]>=WMIN);if(!mem.length)return null;
   let c=g.g==="11ENX6"?crossM(cx.T,mem.flatMap(([p,x])=>xParts(p,x)),0):avgParts(mem.map(([p,x])=>cc(cx,p,x)).filter(Boolean));if(!c)return null;let pr=mkPred(g.code,c,0);pr.ek=false;return pr;}
@@ -1586,29 +1586,33 @@ async function titDiscover(rows,nF,h2,tw,cutT,keys,added){
    Destek uyumu (UY-DA): başarılı alt protokollerden en az k tanesi aynı sonucu verince yeni bir ana protokol. Sızıntısız: ürünler sadece kuruldukları tarihten sonraki maçlarda ölçülür. */
 const INTL_RE=/UEFA|Champions|Europa|Conference|World|Nations|Copa|Libertadores|Sudamericana|Euro |International|Friendl|AFC|CAF|CONCACAF|Cup Qual|Qualif/i;
 const isAlt1=b=>{let g=gmap().get(b);return !!g&&isAltG(g);};
-const isAltG=g=>!!(g.alt||g.uya),gTT=g=>g.t==="skor"?"fs":g.t;
-let _gl=null,_gn=-1,_gm=null,_ga=[],_gu=[];
-function gmap(){if(_gl!==GEN.list||_gn!==GEN.list.length){_gl=GEN.list;_gn=GEN.list.length;_gm=new Map();_ga=[];_gu=[];for(const g of GEN.list){_gm.set(g.code,g);if(g.alt)_ga.push(g);else if(g.uya)_gu.push(g);}}return _gm;}
+const isAltG=g=>!!(g.alt||g.uya||g.agn),gTT=g=>g.t==="skor"?"fs":g.t;
+let _gl=null,_gn=-1,_gm=null,_ga=[],_gu=[],_gx=[];
+function gmap(){if(_gl!==GEN.list||_gn!==GEN.list.length){_gl=GEN.list;_gn=GEN.list.length;_gm=new Map();_ga=[];_gu=[];_gx=[];for(const g of GEN.list){_gm.set(g.code,g);if(g.alt)_ga.push(g);else if(g.uya)_gu.push(g);else if(g.agn)_gx.push(g);}}return _gm;}
 const outId=(pr,t)=>t+"|"+(CK[t]?keyOf(pr,t):"1");
 /* her ürün için: aynı sonucu veren başka ürün sayısı (sadece ana ürünler) */
 function agreeMap(c){let gm=gmap(),cnt=new Map(),ids=new Map();
  for(const [b,pr] of c){let g=gm.get(b);if(!g||isAltG(g))continue;let tt=gTT(g);if(!pr||!signals(pr,tt))continue;let id=outId(pr,tt);ids.set(b,id);cnt.set(id,(cnt.get(id)||0)+1);}
  let out=new Map();ids.forEach((id,b)=>out.set(b,cnt.get(id)-1));out.ids=ids;return out;}
 function altOK(a,t,lg,ag,p){if(a.k==="lig")return lg===a.v;if(a.k==="ulus")return INTL_RE.test(lg)===!!a.v;if(a.k==="uy")return (ag.get(p)||0)>=a.v;if(a.k==="don")return t>=a.v[0]&&(a.v[1]==null||t<=a.v[1]);return false;}
-function altPass(m,c){gmap();if(!_ga.length&&!_gu.length)return;let t=tOf(m),lg=leagueOf(m),ag=null,adds=[];
+function altPass(m,c){gmap();if(!_ga.length&&!_gu.length&&!_gx.length)return;let t=tOf(m),lg=leagueOf(m),ag=null,adds=[];
  for(const g of _ga){if(t<=(g.cut??-Infinity))continue;let pr=c.get(g.alt.p);if(!pr)continue;if(g.alt.k==="uy"&&!ag)ag=agreeMap(c);
   if(altOK(g.alt,t,lg,ag,g.alt.p)){let q=Object.assign({},pr);q.base=g.code;adds.push([g,q]);}}
  for(const [g,q] of adds)c.set(g.code,q);
  for(const g of _gu){if(t<=(g.cut??-Infinity))continue;let u=g.uya,n=0,first=null;for(const [a,q] of adds){if(gTT(a)===u.t&&outId(q,u.t)===u.id){n++;if(!first)first=q;}}
   if(n>=u.k){let q=Object.assign({},first);q.base=g.code;c.set(g.code,q);}}
+ /* AĞN: n etkenli ağ büyütme ürünü: üye ürünlerin HEPSİ aynı sonucu verince tetiklenir (üyeler ana/alt/UY/önceki AĞN ürünleri olabilir) */
+ for(const g of _gx){if(t<=(g.cut??-Infinity))continue;let a=g.agn,first=null,ok=true;for(const code of a.mem){let q=c.get(code);if(!q||!signals(q,a.t)||outId(q,a.t)!==a.id){ok=false;break;}if(!first)first=q;}
+  if(ok&&first){let q=Object.assign({},first);q.base=g.code;c.set(g.code,q);}}
 }
 const altKTxt=a=>a.k==="lig"?"lig: "+a.v:a.k==="ulus"?(a.v?"uluslararası maçlar":"ulusal lig maçları"):a.k==="uy"?"en az "+a.v+" başka ürün aynı sonucu veriyor (uyum)":"dönem: "+new Date(a.v[0]).toISOString().slice(0,10)+" → "+(a.v[1]==null?"şimdi (sürüyor)":new Date(a.v[1]).toISOString().slice(0,10));
 function altDesc(g){let s=g.st||[];
+ if(g.agn)return `Ağ büyütme (AĞN, ${g.agn.mem.length} etkenli): ${g.agn.mem.map(pn).join(" + ")} protokollerinin HEPSİ aynı sonucu (${tkod(g.agn.t)}${g.agn.id.split("|")[1]!=="1"?" "+g.agn.id.split("|")[1]:""}) verince tetiklenir. Güçlü bağdan başlanıp her adımda eğitim yarısında yüzdeyi en çok artıran etken eklendi, doğrulama yarısında iyileşme bitince durdu. Hiç görülmemiş son %20 testinde: %${(g.st||[])[0]} (n ${(g.st||[])[1]}), tür taban %${(g.st||[])[2]}, güven alt sınırı %${(g.st||[])[4]}.`;
  if(g.uya)return `Destek uyumu (yeni ana protokol): başarılı alt protokollerden en az ${g.uya.k} tanesi aynı sonucu (${tkod(g.uya.t)}${g.uya.id.split("|")[1]!=="1"?" "+g.uya.id.split("|")[1]:""}) verince tetiklenir. Bulunduğu testte: %${s[0]} (n ${s[1]}), üye alt protokollerin ortalaması %${s[2]}, iki yarı %${s[5]} / %${s[6]}, güven alt sınırı %${s[4]}.`;
  return `Alt protokol — ana: ${pn(g.alt.p)} (hedef: ${tgtName(g.t)}). Sadece şu koşulda: ${altKTxt(g.alt)}. Yüzdesi sadece bu koşulun maçlarından hesaplanır, ana protokol yüzdesine karışmaz. Bulunduğu testte: %${s[0]} (n ${s[1]}), ana protokol %${s[2]}, güven alt sınırı %${s[4]}, iki yarı %${s[5]} / %${s[6]}; şans kontrolü z=${s[3]} (bu ürün için ${g.alt.nt} koşul denendi, eşik z≥3).${g.alt.k==="don"?" Dönemsel: koşul geriye bakarak seçildi, gerçek sınav bundan sonraki maçlardır (uygulama kendi sayımıyla ölçer).":""}`;}
 const hash4=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(36).slice(0,4);};
 async function runAlt(){
- GEN.list=GEN.list.filter(g=>!isAltG(g));_gl=null;let gm=gmap();
+ GEN.list=GEN.list.filter(g=>!(g.alt||g.uya));_gl=null;let gm=gmap();
  let cuts=GEN.list.map(g=>g.cut).filter(x=>x>0);if(!cuts.length)return;let minCut=Math.min(...cuts);
  let rows=uniqFinished.filter(m=>tOf(m)>minCut&&htDone(m)).sort((a,b)=>tOf(a)-tOf(b));if(rows.length<500)return;
  let o=new Int8Array(ET.length),R=new Map(),tEnd=tOf(rows[rows.length-1]);
@@ -1650,6 +1654,62 @@ async function runAlt(){
   GEN.list.push({g:"UY",code,uya:{t:tt,id:u.id,k:u.k},t:tt,cut:ucut,key:"UYA|"+code,st:[pc(u.ph),u.n,pc(u.p0),+u.z.toFixed(1),pc(u.lb),pc(u.p1),pc(u.p2)]});}
  GEN.alt={at:Date.now(),aday:rows.length,urun:R.size,alt:sel.size,uy:seen.size};GEN.ver=(GEN.ver||1)+1;_gl=null;
  console.log("ALT: ürün",R.size,"alt",sel.size,"UY-DA",seen.size);
+}
+
+/* ---------- ANA (yönetici) üreteç: AĞN ağ büyütme + kapsam tablosu (sadece GitHub Actions'ta) ----------
+   Girdi: mevcut tüm üretilmiş ürünler (ana, alt, UY, önceki AĞN). Her (tür, sonuç) için: güçlü bağdan başla, her adımda eğitim yarısında
+   güven alt sınırını en çok artıran etkeni ekle; doğrulama yarısında iyileşme bitince DUR (sınır yok). Son %20 hiç kullanılmaz: ürün sadece orada geçerse eklenir.
+   eff[tür] = {seeds, depth, nmin}: zayıf türlere ana üreteç daha çok tohum/derinlik verir. Elenen yok: geçemeyen eklenmez, mevcutlar silinmez. */
+async function runAgn(eff,opts){
+ opts=opts||{};let gm=gmap(),cuts=GEN.list.map(g=>g.cut).filter(x=>x>0);if(!cuts.length)return {added:[],cov:{},sys:{}};
+ let minCut=Math.min(...cuts),rows=uniqFinished.filter(m=>tOf(m)>minCut&&htDone(m)).sort((a,b)=>tOf(a)-tOf(b));if(rows.length<500)return {added:[],cov:{},sys:{}};
+ let N=rows.length,iTr=Math.floor(N*.6),iVa=Math.floor(N*.8),cutT=tOf(rows[iVa-1]),o=new Int8Array(ET.length);
+ let memIdx=new Map(),memList=[],G=new Map(); /* G: tür|sonuç -> {tt,id,r:[satır],h:[tuttu],m:[[üye..]]} */
+ for(let i=0;i<N;i++){let m=rows[i],c=predsMode(m,9,"gen"),A=actOf(m),seen=new Map();
+  c.forEach((pr,b)=>{let g=gm.get(b);if(!g||!pr)return;let tt=gTT(g),j=ET.indexOf(tt);if(j<0||!signals(pr,tt))return;let id=outId(pr,tt),k=tt+"|"+id,grp=G.get(k);
+   if(!grp){grp={tt,id,r:[],h:[],m:[]};G.set(k,grp);}
+   let rec=seen.get(k);if(!rec){evalFast(pr,A,o,m);if(o[j]<0)return;rec={g:grp,idx:grp.r.length};grp.r.push(i);grp.h.push(o[j]);grp.m.push([]);seen.set(k,rec);}
+   let mi=memIdx.get(b);if(mi===undefined){mi=memList.length;memIdx.set(b,mi);memList.push(b);}rec.g.m[rec.idx].push(mi);});
+  if(i%200===0){setBusy("AĞN: maçlar "+i+"/"+N,i/N);await tick();}}
+ /* üye başına eğitim (iVa öncesi) ve test (iVa sonrası) toplamları → kapsam + sistem başarısı */
+ let mt=memList.map(()=>[0,0,0,0]);
+ for(const grp of G.values())for(let q=0;q<grp.r.length;q++){let te=grp.r[q]>=iVa;for(const mi of grp.m[q]){let a=mt[mi];if(te){a[2]++;a[3]+=grp.h[q];}else{a[0]++;a[1]+=grp.h[q];}}}
+ let tm={};memList.forEach((b,mi)=>{let tt=gTT(gm.get(b)),a=mt[mi],x=tm[tt]||(tm[tt]={tn:0,th:0,n:0,h:0,k:0});x.k++;x.tn+=a[2];x.th+=a[3];x.n+=a[0];x.h+=a[1];});
+ let cov={};for(const tt in tm){let x=tm[tt],base=x.tn?x.th/x.tn:0,pos=0,best=0,bestN=0;
+  memList.forEach((b,mi)=>{if(gTT(gm.get(b))!==tt)return;let a=mt[mi];if(a[2]<30||!base)return;let l=a[3]/a[2]/base;if(l>1.05&&wil(a[3],a[2])>base)pos++;if(l>best){best=l;bestN=a[2];}});
+  cov[tt]={urun:x.k,tabanTest:+(base*100).toFixed(1),pozitif:pos,enIyiLift:+best.toFixed(2),enIyiN:bestN};}
+ /* sistem başarısı (sızıntısız): test satırında, türün üyeleri içinden eğitim güven alt sınırı en yüksek olanın ilk önerisi */
+ let sys={};{let lb=memList.map((b,mi)=>mt[mi][0]>=30?wil(mt[mi][1],mt[mi][0]):-1),per=new Map();
+  for(const grp of G.values())for(let q=0;q<grp.r.length;q++){if(grp.r[q]<iVa)continue;for(const mi of grp.m[q]){if(lb[mi]<0)continue;let k=grp.tt+"|"+grp.r[q],e=per.get(k);if(!e||lb[mi]>e.lb)per.set(k,{lb:lb[mi],h:grp.h[q],tt:grp.tt});}}
+  for(const e of per.values()){let x=sys[e.tt]||(sys[e.tt]={n:0,h:0});x.n++;x.h+=e.h;}
+  for(const tt in sys)sys[tt]={n:sys[tt].n,pct:+(sys[tt].h/sys[tt].n*100).toFixed(1),taban:cov[tt]?cov[tt].tabanTest:null};}
+ /* büyütme */
+ const keys=new Set(GEN.list.map(g=>g.key).filter(Boolean)),added=[];let perT={};
+ for(const grp of G.values()){let tt=grp.tt,e=(eff&&eff[tt])||{seeds:3,depth:12,nmin:30},R=grp.r.length;if(R<e.nmin*3)continue;
+  let tr=[],va=[],te=[];for(let q=0;q<R;q++){(grp.r[q]<iTr?tr:grp.r[q]<iVa?va:te).push(q);}
+  if(tr.length<e.nmin*2||va.length<e.nmin||te.length<e.nmin/2)continue;
+  let sets=grp.m.map(a=>new Set(a)),cnt=new Map();for(const q of tr)for(const mi of grp.m[q])cnt.set(mi,(cnt.get(mi)||0)+1);
+  let seeds=[...cnt].filter(x=>x[1]>=e.nmin).map(x=>x[0]),stat=(L)=>{let h=0;for(const q of L)h+=grp.h[q];return [h,L.length];};
+  let p0te=stat(te),p0=p0te[0]/p0te[1];
+  let sc=seeds.map(mi=>{let L=tr.filter(q=>sets[q].has(mi)),[h,n]=stat(L);return [mi,n?wil(h,n):0];}).sort((a,b)=>b[1]-a[1]).slice(0,e.seeds);
+  for(const [s0] of sc){let S=[s0],curTr=tr.filter(q=>sets[q].has(s0)),bestVa=-1,bestS=null,miss=0;
+   const evalSet=S0=>{let v=va.filter(q=>S0.every(x=>sets[q].has(x))),[h,n]=stat(v);return n>=Math.max(10,e.nmin/3)?wil(h,n):-1;};
+   bestVa=evalSet(S);if(bestVa>=0)bestS=S.slice();
+   while(S.length<e.depth){let cur=stat(curTr),curLb=wil(cur[0],cur[1]),cc=new Map();for(const q of curTr)for(const mi of grp.m[q])cc.set(mi,(cc.get(mi)||0)+1);
+    let bj=-1,bl=curLb,bL=null;for(const [mi,c] of cc){if(S.includes(mi)||c<e.nmin)continue;let L=curTr.filter(q=>sets[q].has(mi)),[h,n]=stat(L);if(n<e.nmin)continue;let l=wil(h,n);if(l>bl+1e-9){bl=l;bj=mi;bL=L;}}
+    if(bj<0)break;S.push(bj);curTr=bL;let v=evalSet(S);if(v>bestVa+1e-9){bestVa=v;bestS=S.slice();miss=0;}else if(++miss>=2)break;}
+   if(!bestS||bestS.length<2)continue;
+   let tv=te.filter(q=>bestS.every(x=>sets[q].has(x))),[th,tn]=stat(tv);if(tn<Math.max(15,e.nmin/2))continue;
+   let ph=th/tn,z=(ph-p0)/Math.sqrt(Math.min(.98,Math.max(.02,p0))*(1-Math.min(.98,Math.max(.02,p0)))/tn);
+   if(!(ph>p0&&wil(th,tn)>p0&&z>=2))continue;
+   let mem=bestS.map(x=>memList[x]).sort(),key="AGN|"+tt+"|"+grp.id+"|"+mem.join(",");if(keys.has(key))continue;keys.add(key);
+   let kk=(perT[tt]||0)+1;if(kk>(e.maxNew||12))continue;perT[tt]=kk;
+   let code="AĞN-"+tkod(tt)+(grp.id.split("|")[1]==="1"?"":grp.id.split("|")[1])+"."+hash4(key),pc=x=>+(x*100).toFixed(1);
+   let tr2=stat(tr.filter(q=>bestS.every(x=>sets[q].has(x))));
+   GEN.list.push({g:"AĞN",code,agn:{t:tt,id:grp.id,mem},t:tt,cut:cutT,key,st:[pc(ph),tn,pc(p0),+z.toFixed(1),pc(wil(th,tn)),pc(tr2[1]?tr2[0]/tr2[1]:0),pc(bestVa)]});added.push(code);}
+  if(globalThis.HEADLESS&&G.size)await tick();}
+ if(added.length){GEN.ver=(GEN.ver||1)+1;_gl=null;predCache.clear();}
+ return {added,cov,sys,rows:N,test:N-iVa};
 }
 async function runGen(manual){
  if(genBusy)return;genBusy=true;GEN.list=GEN.list.filter(g=>!(g.alt||g.uya));jobUI();renderGenBox();let added=[];if(kpEnsure(GEN.list))GEN.ver=(GEN.ver||1)+1;

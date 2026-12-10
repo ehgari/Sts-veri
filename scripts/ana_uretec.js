@@ -1,0 +1,54 @@
+/* ANA (yönetici) üreteç — GitHub Actions. Hangi üretecin hangi türe, kaç tur çalışacağını kendisi belirler.
+   Tur 1: (isteğe bağlı) tüm üreteçler + alt protokoller + UY-DA (runGen). Sonra döngü: AĞN ağ büyütme, çıktılar sonraki turun GİRDİSİ olur
+   (üyeler ana/alt/UY/önceki AĞN ürünleri). Zayıf türlere (kapsamı az / ileri lift'i düşük) daha çok tohum ve derinlik verilir.
+   Tür bazında DURMA: yeni tur o türde ileri test lift'ini veya pozitif ürün sayısını artırmıyorsa o tür biter. Elenen yok (silinmez).
+   Kullanım: node scripts/ana_uretec.js sts-data.json gen.json kapsam [maxTur=6] [tam=0|1] */
+"use strict";
+const fs = require("fs"), path = require("path");
+const { load } = require("./headless.js");
+const dataPath = process.argv[2] || "sts-data.json", out = process.argv[3] || "gen.json", outDir = process.argv[4] || "kapsam";
+const MAXR = +(process.argv[5] || 6), FULL = process.argv[6] === "1";
+const A = load(path.join(__dirname, "..", "index.html"));
+A.__ctx.HEADLESS = true;
+const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+const WEAK = new Set(["u05", "r21", "r12", "r11", "r22", "r00", "hs", "fs", "hfs", "r10", "r20", "r01", "r02"]);   // kullanıcının zayıf türleri: 0-0, İY/MS 0/0, 0.5 alt, 2/1, 1/2, skorlar
+(async () => {
+  const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000);
+  A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
+  if (fs.existsSync(out)) { try { const j = JSON.parse(fs.readFileSync(out, "utf8")); if (Array.isArray(j.list)) { A.normGen(j.list); A.GEN = { ver: 1, at: j.at || 0, list: j.list, std: j.std }; } } catch (e) {} }
+  A.genStd(A.GEN);
+  if (FULL) { await A.runGen(true); console.log(`Tur 0 (tüm üreteçler): ${A.GEN.list.length} ürün, ${el()} sn`); }
+  else { await A.runAlt(); }
+  const eff = {}, done = new Set(), hist = [];
+  let cov = {}, sys = {}, totalAdded = 0;
+  for (let r = 1; r <= MAXR; r++) {
+    const res = await A.runAgn(eff);
+    const prev = cov; cov = res.cov; sys = res.sys; totalAdded += res.added.length;
+    hist.push({ tur: r, eklenen: res.added.length, sn: el() });
+    console.log(`Tur ${r}: yeni ${res.added.length}, ${el()} sn`);
+    // yönetici: her türde kapsam; iyileşme yoksa tür biter, zayıf türlere sonraki turda daha çok tohum/derinlik
+    for (const tt of Object.keys(cov)) {
+      const c = cov[tt], p = prev[tt];
+      const better = !p || c.pozitif > p.pozitif || c.enIyiLift > p.enIyiLift + 0.01;
+      const gained = res.added.filter(x => x.startsWith("AĞN-") && A.GEN.list.find(g => g.code === x && g.t === tt)).length;
+      if (r > 1 && !gained && !better) done.add(tt);
+      const weak = WEAK.has(tt) || c.pozitif < 3 || c.enIyiLift < 1.15;
+      eff[tt] = weak ? { seeds: 8 + 2 * r, depth: 20, nmin: 20, maxNew: 20 } : { seeds: 3 + r, depth: 12, nmin: 30, maxNew: 12 };
+    }
+    for (const tt of done) eff[tt] = { seeds: 0, depth: 0, nmin: 1e9 };
+    if (!res.added.length && r > 1) break;
+  }
+  const G = A.GEN; G.at = Date.now(); G.last = `ana üreteç: ${totalAdded} yeni AĞN`;
+  fs.writeFileSync(out, JSON.stringify({ at: G.at, last: G.last, std: G.std, list: G.list }));
+  fs.mkdirSync(outDir, { recursive: true });
+  const rows = Object.keys(cov).map(tt => ({ tur: tt, ...cov[tt], sistem: sys[tt] ? sys[tt].pct : null, sistemN: sys[tt] ? sys[tt].n : 0, zayifMi: WEAK.has(tt) }));
+  rows.sort((a, b) => a.pozitif - b.pozitif);
+  fs.writeFileSync(path.join(outDir, "kapsam.json"), JSON.stringify({ uretildi: new Date().toISOString(), turlar: rows, tur: hist }, null, 1));
+  const md = ["# Tür başına kapsam (üretilmiş ürünler; son %20 hiç kullanılmamış test)", "",
+    "| Tür | Ürün | Pozitif ürün (n≥30, lift>1.05, güven>taban) | En iyi ileri lift | Taban (test) % | Sistem başarısı % (n) |", "|---|---|---|---|---|---|",
+    ...rows.map(x => `| ${x.tur}${x.zayifMi ? " (zayıf)" : ""} | ${x.urun} | ${x.pozitif} | ${x.enIyiLift} (n ${x.enIyiN}) | ${x.tabanTest} | ${x.sistem ?? "-"} (${x.sistemN}) |`), "",
+    "Not: sadece üretilmiş ürünler sayılır (1-9 sabit protokoller dahil değil). Pozitif ürünü 0 olan tür: bulunamadı.", "",
+    `Turlar: ${hist.map(h => `${h.tur}:+${h.eklenen}`).join(" ")} · toplam ${totalAdded} · ${el()} sn`];
+  fs.writeFileSync(path.join(outDir, "kapsam.md"), md.join("\n"));
+  console.log(md.join("\n"));
+})().catch(e => { console.error(e); process.exit(1); });
