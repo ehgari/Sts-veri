@@ -1,0 +1,22 @@
+name: ESPN test
+on:
+  push:
+    paths: [".github/workflows/espn-test.yml"]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in \
+           "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261208&limit=1000" \
+           "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201-20261209&limit=1000" \
+           "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201-20261231&limit=1000" \
+           "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261209" ; do
+            echo "== $u"; curl -s -m 30 -D /tmp/h -o /tmp/b "$u"; head -1 /tmp/h; grep -i access-control-allow-origin /tmp/h; python3 - <<'P'
+import json
+try:
+    j=json.load(open('/tmp/b'));ev=j.get('events',[]);print('events',len(ev));
+    for e in ev[:2]:print(e['date'],e['name'],e['status']['type']['completed'])
+except Exception as x:print('ERR',x,open('/tmp/b').read()[:200])
+P
+          done
