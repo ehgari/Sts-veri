@@ -282,10 +282,16 @@ def run(TYPE, out):
                     n += evalmask(y, kr, mask, max(1e-4, mask[tr].mean()), base)['pass']
                 PERM[TYPE] += n; continue
             # DA, DNDA, ZN
-            hg = HistGradientBoostingClassifier(max_iter=250, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=80,
+            # DA: küçük ağaç toplamı (uygulamaya taşınabilsin diye 60 ağaç, en çok 8 yaprak)
+            hg = HistGradientBoostingClassifier(max_iter=60, learning_rate=0.12, max_leaf_nodes=8, min_samples_leaf=80,
                                                 l2_regularization=1.0, random_state=1).fit(X[tr][:, sel], ytr)
             meth['DA'] = hg.predict_proba(X[:, sel])[:, 1]
-            if 'DN' in meth: meth['DNDA'] = (pct(meth['DN'], meth['DN'][tr]) + pct(meth['DA'], meth['DA'][tr])) / 2
+            res_cl['da'] = da_export(hg, sel, names, X, tr)
+            QG = np.linspace(0, 1, 201)
+            if 'DN' in meth:
+                meth['DNDA'] = (pct(meth['DN'], meth['DN'][tr]) + pct(meth['DA'], meth['DA'][tr])) / 2
+                res_cl['qdn'] = [round(float(v), 5) for v in np.quantile(meth['DN'][tr], QG)]
+                res_cl['qda'] = [round(float(v), 6) for v in np.quantile(meth['DA'][tr], QG)]
             top = sel[:30]; zn = np.zeros(M, np.float32)
             for j in top:
                 v = Z[:, j] * sgn[j]; zn += (v >= np.quantile(v[tr], 0.8))
@@ -300,6 +306,10 @@ def run(TYPE, out):
             if topE:
                 sc_ = agsc + 1e-6 * Z[:, nd[0]]
                 res_cl['M']['AĞ'] = {'rows': rows_for(y, kr, sc_, base)}
+                un = sorted({a_ for _, a_, b_ in topE} | {b_ for _, a_, b_ in topE})
+                res_cl['ag'] = {'nodes': [[names[nd[a_]], int(sgn[nd[a_]]), round(float(mu[nd[a_]]), 5), round(float(sd[nd[a_]]), 5), round(float(med[nd[a_]]), 5),
+                                           round(float(np.quantile(Z[tr, nd[a_]] * sgn[nd[a_]], 0.8)), 5)] for a_ in un],
+                                'edges': [[round(float(w_), 5), un.index(a_), un.index(b_)] for w_, a_, b_ in topE]}
                 res_cl['aghub'] = [names[nd[a_]] for a_, _ in hub.most_common(4)]
                 res_cl['agedges'] = [(round(w_, 3), names[nd[a_]], names[nd[b_]]) for w_, a_, b_ in topE[:3]]
                 cr = []
@@ -321,13 +331,26 @@ def run(TYPE, out):
     json.dump({'WT': WT, 'ntr': ntr, 'nte': len(te), 'perm': PERM[TYPE], 'cls': OUT}, open(f'{out}/o_{TYPE}.json', 'w'), ensure_ascii=False)
 
 
+def da_export(hg, sel, names, X, tr):
+    """HistGradientBoosting -> küçük JSON: uf=kullanılan hücreler, base=başlangıç log-oran, t=ağaçlar ([f,eşik,sol,sağ,eksikSola] veya [-1,değer])."""
+    uf = sorted({int(n['feature_idx']) for pl in hg._predictors for n in pl[0].nodes if not n['is_leaf']})
+    trees = []
+    for pl in hg._predictors:
+        t = []
+        for n in pl[0].nodes:
+            if n['is_leaf']: t.append([-1, round(float(n['value']), 5)])
+            else: t.append([uf.index(int(n['feature_idx'])), float(n['num_threshold']), int(n['left']), int(n['right']), int(n['missing_go_to_left'])])
+        trees.append(t)
+    return {'uf': [names[sel[i]] for i in uf], 'base': round(float(np.ravel(hg._baseline_prediction)[0]), 5), 't': trees}
+
+
 # ---------------------------------------------------------------- RAPOR
 LBL = {'MS': 'MS', 'IYS': 'İYS', 'IYMS': 'İY/MS', 'IYAU': 'İY A/Ü', 'MSAU': 'MS A/Ü', 'IYskor': 'İY skor', 'MSskor': 'MS skor'}
 def code(c): return re.sub('·.*', '', c)
 
 
 def rapor(out):
-    L = []; EQ = {}; miss = []; perm = {}; real = {}
+    L = []; EQ = {}; MOD = {}; miss = []; perm = {}; real = {}
     hdr = '| Tür sınıf | Alt protokol | Y1 / Y2 (n) | Eğitim | Maç/hf | Taban | KR Y1/Y2 | Ayrıntı |\n|---|---|---|---|---|---|---|---|'
     for t, tc in TYPES.items():
         f = f'{out}/o_{t}.json'
@@ -356,6 +379,10 @@ def rapor(out):
                                 f"{r['hf']:.1f} | %{100 * v['base']:.0f} | %{100 * r['kh1']:.0f} / %{100 * r['kh2']:.0f} | {det} |")
                     if mk == 'DN' and 'eq' in v: EQ[k] = {'eşik': r['th'], **v['eq']}
                     if mk in ('KŞ', 'AĞK'): EQ[k] = {'kural': r['rule']}
+                    if mk == 'AĞ': EQ[k] = {'ag': v['ag'], 'th': r['th']}
+                    if mk == 'DA': EQ[k] = {'da': f'{t}|{cl}', 'th': r['th']}; MOD[f'{t}|{cl}'] = v['da']
+                    if mk == 'DNDA' and 'eq' in v:
+                        EQ[k] = {'da': f'{t}|{cl}', 'dn': v['eq'], 'qdn': v['qdn'], 'qda': v['qda'], 'th': r['th']}; MOD[f'{t}|{cl}'] = v['da']
             if not found: miss.append(f'{LBL[t]} {cl}')
         L.append(f'\n### {LBL[t]} (test {d["WT"]:.0f} hf, şans kontrolü: gerçek {real[t]} geçiş / karıştırılmış {perm[t]})\n' + hdr)
         L += part or ['| — | bulunamadı | | | | | | |']
@@ -367,6 +394,7 @@ def rapor(out):
            '\n## Bulunamayanlar\n' + (', '.join(miss) or 'yok')]
     open(f'{out}/kesif_sonuc.md', 'w').write('\n'.join(top + ['\n## Bulunanlar'] + L) + '\n')
     json.dump(EQ, open(f'{out}/kesif_denklem.json', 'w'), ensure_ascii=False, indent=0)
+    json.dump(MOD, open(f'{out}/kesif_modeller.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('rapor ok', len(EQ))
 
 

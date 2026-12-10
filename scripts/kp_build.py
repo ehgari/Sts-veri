@@ -60,15 +60,18 @@ for k, cl, u, st in UY:
     tk = {'MS': 'MS', 'MSAU': 'MS', 'IYS': 'IY'}[k]; cnt[(k, cl)] = cnt.get((k, cl), 0) + 1
     P.append(dict(c=f'UY-HEP-{tk}{cl}.{cnt[(k, cl)]}', g='UY', k=k, cl=cl, st=st, e=dict(u=u)))
 # KŞ 0-0 (16-n): 1032 etkenli tarama; sifir4_16.txt
+LIGQ = {'10hf': 2.10, '6ay': 2.21, '1y': 2.19, '4y': 2.18}   # scripts/kalibre_00.js ile uygulama verisinden: kLigP gol dağılımının %5'lik dilimi
 SD = {'evEvde': 'EK', 'depDepte': 'DK', 'evTüm': 'EG', 'depTüm': 'DG'}; cnt = {}
 for l in open(f'{D}/sifir4_16.txt', encoding='utf8'):
     c = [x.strip() for x in l.split('|')]
     if len(c) < 5: continue
-    if c[1].startswith('lig') or ' & lig' in c[1]: continue   # lig gol ≤2.16 gibi eşiklere uygulama verisinde (en düşük lig ort. ~2.4) hiç ulaşılamıyor: eklenmez
+    if re.search(r'lig·\w+·00', c[1]): continue   # lig 0-0 oranı eşiği: uygulamada karşılığı doğrulanmadı, eklenmez
     conds = []
     for t in c[1].split(' & '):
         m = re.match(r'(lig)·(\w+)·(gol|00)([≥≤])([\d.]+)$', t)
-        if m: conds.append(['lig', m.group(2), m.group(3), 1 if m.group(4) == '≥' else 0, float(m.group(5))]); continue
+        if m:
+            v = LIGQ[m.group(2)] if m.group(3) == 'gol' else float(m.group(5))   # lig gol eşiği: uygulamanın kendi lig ortalamasında alt %5 (eğitim dönemi)
+            conds.append(['lig', m.group(2), m.group(3), 1 if m.group(4) == '≥' else 0, v]); continue
         m = re.match(r'(\w+)·(\w+)·son(\d+)·(\w+)([≥≤])([\d.]+)$', t)
         conds.append([SD[m.group(1)], m.group(2), int(m.group(3)), m.group(4), 1 if m.group(5) == '≥' else 0, float(m.group(6))])
     a = num(c[3].replace('(', ' ').replace(';', ' ').replace(')', ' ')); tr = num(c[2].split('(')[0])[0]
