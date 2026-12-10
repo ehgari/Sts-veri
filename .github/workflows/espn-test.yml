@@ -7,11 +7,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in \
-           "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261208&limit=1000" \
-           "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201-20261209&limit=1000" \
-           "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201-20261231&limit=1000" \
-           "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261209" ; do
-            echo "== $u"; curl -s -m 30 -D /tmp/h -o /tmp/b "$u"; head -1 /tmp/h; grep -i access-control-allow-origin /tmp/h
-            python3 -c "import json;j=json.load(open('/tmp/b'));ev=j.get('events',[]);print('events',len(ev));[print(e['date'],e['name'],e['status']['type']['completed']) for e in ev[:2]]" || head -c 200 /tmp/b
-          done
+          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261208&limit=1000" -o /tmp/b
+          python3 -c "import json;j=json.load(open('/tmp/b'));print('TOP',list(j));print('LG',[ (l.get('id'),l.get('name'),l.get('slug')) for l in j['leagues']][:5], len(j['leagues']));e=j['events'][0];print('EV',list(e));print('UID',e.get('uid'),e.get('season'),e.get('links'));c=e['competitions'][0];print('COMP',list(c));print(json.dumps(c['competitors'][0])[:600]);import collections;print(collections.Counter((e['uid'].split('~')[1] if '~l:' in e['uid'] else '?') for e in j['events']).most_common(5));print(sum(1 for e in j['events'] if e['status']['type']['completed']))"
