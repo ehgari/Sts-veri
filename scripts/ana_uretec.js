@@ -2,7 +2,8 @@
    Tur 1: (isteğe bağlı) tüm üreteçler + alt protokoller + UY-DA (runGen). Sonra döngü: AĞN ağ büyütme, çıktılar sonraki turun GİRDİSİ olur
    (üyeler ana/alt/UY/önceki AĞN ürünleri). Zayıf türlere (kapsamı az / ileri lift'i düşük) daha çok tohum ve derinlik verilir.
    Tür bazında DURMA: yeni tur o türde ileri test lift'ini veya pozitif ürün sayısını artırmıyorsa o tür biter. Elenen yok (silinmez).
-   Kullanım: node scripts/ana_uretec.js sts-data.json gen.json kapsam [maxTur=6] [tam=0|1] */
+   Kullanım: node scripts/ana_uretec.js sts-data.json gen.json kapsam [maxTur=6] [tam=0|1] [kalibrasyon.json]
+   Kalibrasyon (ÖZ üretecinden): ürün sıralaması = taban + k·(eğitim yüzdesi − taban), k ileri testten ölçülür (ham yüzde iyimser). */
 "use strict";
 const fs = require("fs"), path = require("path");
 const { load } = require("./headless.js");
@@ -10,6 +11,8 @@ const dataPath = process.argv[2] || "sts-data.json", out = process.argv[3] || "g
 const MAXR = +(process.argv[5] || 6), FULL = process.argv[6] === "1";
 const A = load(path.join(__dirname, "..", "index.html"));
 A.__ctx.HEADLESS = true;
+let KAL = null; try { KAL = JSON.parse(fs.readFileSync(process.argv[7] || "ozellik/kalibrasyon.json", "utf8")); } catch (e) {}
+const KK = KAL && KAL.urunK && KAL.urunK.k != null ? Math.min(1, Math.max(0, KAL.urunK.k)) : null;   // kalibrasyon: ileri fark ≈ k × doğrulama farkı; ana üreteç ürünleri bu küçültülmüş tahminle sıralar
 const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 const WEAK = new Set(["u05", "r21", "r12", "r11", "r22", "r00", "hs", "fs", "hfs", "r10", "r20", "r01", "r02"]);   // kullanıcının zayıf türleri: 0-0, İY/MS 0/0, 0.5 alt, 2/1, 1/2, skorlar
 (async () => {
@@ -22,7 +25,7 @@ const WEAK = new Set(["u05", "r21", "r12", "r11", "r22", "r00", "hs", "fs", "hfs
   const eff = {}, done = new Set(), hist = [];
   let cov = {}, sys = {}, totalAdded = 0;
   for (let r = 1; r <= MAXR; r++) {
-    const res = await A.runAgn(eff);
+    const res = await A.runAgn(eff, { k: KK });
     const prev = cov; cov = res.cov; sys = res.sys; totalAdded += res.added.length;
     hist.push({ tur: r, eklenen: res.added.length, sn: el() });
     console.log(`Tur ${r}: yeni ${res.added.length}, ${el()} sn`);

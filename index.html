@@ -450,8 +450,8 @@ function before(list,m,n,leagueOnly){
 /* ---------- Protokoller: 1-9 sabit, pencere 3-9 (en az 3 maç) ---------- */
 const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD","LEKDK","LEKTDKT","LAK","LAKT","LHEP","ŞEKDK","ŞEKTDKT","ŞHEP"],NF0=19,WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N0=9;
 let LIST_N=settings.listN||LIST_N0;const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
-const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN"];
-const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN"]);
+const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN","ÖZ"];
+const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN","ÖZ"]);
 const calcOf=p=>p<9?"O":p<19?"X":p<24?"L":"Ş";
 const isGen=b=>/-\d+$/.test(b)||/^(DNDA|DN|DA|AĞK|AĞ|KŞ|ZN|UY)-/.test(b)||String(b).includes("+");
 /* 15.0 yeni kod standardı (GÖRÜNEN ad; içeride eski kodlar kalır, kayıtlı ★/⚡/seçimler bozulmaz).
@@ -836,6 +836,7 @@ function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
 function genDesc(g){
  if(g.alt||g.uya||g.agn)return altDesc(g);
+ if(g.oz)return `Sonuç profili denklemi (ÖZ, hedef: ${tgtName(g.t)} · ${g.oz.cls||(g.oz.ref&&(gmap().get(g.oz.ref)||{oz:{}}).oz.cls)}): bu sonucun gerçekleştiği tüm geçmiş maçlardan öğrenilmiş etken denklemi (27 protokolün 9/5 pencere tahminleri, ortalamaları, lig ortalamaları). Olasılık ≥ %${(g.oz.thr*100).toFixed(1)} ise tetiklenir. İleri testte: %${(g.st||[])[0]} (n ${(g.st||[])[1]}), taban %${(g.st||[])[2]}${g.zayif?" · ZAYIF (ileri testte tabanı anlamlı geçmedi; yine de önerilir)":""}.`;
  if(g.kp)return kpDesc(g);
  if(g.g==="TİT"||g.g==="TİTD")return titDesc(g);
  if(g.g==="11ENO6")return `Üretilmiş protokol (11ENO6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinin düz ortalaması (mevcut olanların; en fazla 10).`;
@@ -1341,6 +1342,7 @@ function titPred(m,g,cx){
 function titDesc(g){let st=g.st||[],pc=x=>x==null?"-":"%"+(x*100).toFixed(1);
  return `Tam isabet takibi (${g.g==="TİTD"?"dönemsel":"ana"}, hedef: ${tgtName(g.t)}): ${pn(FAMS[g.pf]+"9")} protokolünün ${TSC[g.sc]} kapsamındaki ${TWN[g.w]} içinde en az ${g.k} tam isabeti varsa, protokolün skoru önerilir (sadece maçtan önceki maçlar). Bulunduğu testte: ${g.g==="TİTD"?`son 10 hafta ${pc(st[6])} (n ${st[7]}), protokol tabanı ${pc(st[8])}. Dönemsel: ana protokol yüzdesine karışmaz, kuralın şansla çıkmış olması mümkündür; uygulama bundan sonraki maçlarda kendi sayımıyla ölçer.`:`eski %75'te ${pc(st[0])} (n ${st[1]}), yeni %25 iki yarıda ${pc(st[2])} / ${pc(st[4])} (n ${st[3]}/${st[5]}); protokol tabanı ${pc(st[8])}.`}`;}
 function genPred(m,g,cx){
+  if(g.oz)return ozPred(g,cx);
   if(g.alt||g.uya||g.agn)return null; /* alt protokoller predsMode sonunda (altPass) ana protokolden türetilir */
  /* 11ENO6: en fazla 6 protokolün düz ortalaması; 11ENX6: aynı üyelerin çapraz birleşimi. Alt sınır yok (5 varsa 5'in). Veri azsa her biri mevcut en büyük penceresiyle */
  if(/^11EN[OXLŞ]6$/.test(g.g)){let mem=g.mem.slice(0,10).map(([p,x])=>[p,Math.min(x,capP(cx.T,p))]).filter(v=>v[1]>=WMIN);if(!mem.length)return null;
@@ -1352,6 +1354,22 @@ function genPred(m,g,cx){
  if(g.g==="13KRM")return g.a?agrPred(g,cx):krmPred(m,g,cx);
  return null;
 }
+/* ÖZ (sonuç profili denklemi): her tür × her sonuç için, o sonucun gerçekleştiği TÜM maçlardan öğrenilmiş lojistik denklem (scripts/ozellik_uretec.js).
+   Etkenler: 27 protokolün 9 ve 5 pencere tahminleri (İY/MS ev-dep), ortalamaları/toplam/fark, lig ortalamaları, maç sayıları. Hepsi maçtan ÖNCEKİ veriyle (sızıntı yok). */
+function ozFeat(cx){
+ if(cx.oz)return cx.oz;let T=cx.T,f=new Float64Array(246).fill(NaN),d=216;
+ [9,5].forEach((W,wi)=>{let b=wi*108,sm=[0,0,0,0],ct=[0,0,0,0];
+  for(let p=0;p<27;p++){let x=Math.min(W,capP(T,p)),c=x>=WMIN?cc(cx,p,x):null;if(!c)continue;
+   let v=[c.ht?c.ht[0]:NaN,c.ht?c.ht[1]:NaN,c.ft?c.ft[0]:NaN,c.ft?c.ft[1]:NaN];
+   for(let k=0;k<4;k++){f[b+p*4+k]=v[k];if(v[k]===v[k]){sm[k]+=v[k];ct[k]++;}}}
+  let mh=ct[0]?sm[0]/ct[0]:NaN,ma=ct[1]?sm[1]/ct[1]:NaN,fh=ct[2]?sm[2]/ct[2]:NaN,fa=ct[3]?sm[3]/ct[3]:NaN,o=d+wi*10;
+  f[o]=mh;f[o+1]=ma;f[o+2]=fh;f[o+3]=fa;f[o+4]=fh+fa;f[o+5]=mh+ma;f[o+6]=fh-fa;f[o+7]=mh-ma;f[o+8]=(fh+fa)*(fh+fa);f[o+9]=(fh-fa)*(fh-fa);});
+ let lg=T.lg||[.65,.5,1.5,1.2];for(let k=0;k<4;k++)f[236+k]=lg[k];for(let k=0;k<6;k++)f[240+k]=T[168+k];
+ cx.oz=f;return f;}
+function ozScore(o,f){let z=o.b;for(let k=0;k<o.i.length;k++){let v=f[o.i[k]];z+=o.w[k]*(v===v?v:o.mu[k]);}return 1/(1+Math.exp(-z));}
+function ozPred(g,cx){let o=g.oz,M=o.mdl?o:null;if(!M){let r=gmap().get(o.ref);if(!r||!r.oz)return null;M=r.oz;}
+ let key="ozp|"+(o.ref||g.code),p=cx[key];if(p===undefined){p=cx[key]=ozScore(M.mdl,ozFeat(cx));}
+ if(p<o.thr)return null;let q=M.pr;return mkPred(g.code,{ht:q.ht||null,ft:q.ft||null,os:0},0);}
 const TG=[...ET,"skor"],needV=t=>SIGNAL_TYPES.has(t)?20:100;
 function wil(h,n){if(!n)return 0;const z=1.64,p=h/n,z2=z*z;return (p+z2/(2*n)-z*Math.sqrt(p*(1-p)/n+z2/(4*n*n)))/(1+z2/n);}
 function choleskySolve(H,g,D){
@@ -1679,7 +1697,7 @@ async function runAgn(eff,opts){
   memList.forEach((b,mi)=>{if(gTT(gm.get(b))!==tt)return;let a=mt[mi];if(a[2]<30||!base)return;let l=a[3]/a[2]/base;if(l>1.05&&wil(a[3],a[2])>base)pos++;if(l>best){best=l;bestN=a[2];}});
   cov[tt]={urun:x.k,tabanTest:+(base*100).toFixed(1),pozitif:pos,enIyiLift:+best.toFixed(2),enIyiN:bestN};}
  /* sistem başarısı (sızıntısız): test satırında, türün üyeleri içinden eğitim güven alt sınırı en yüksek olanın ilk önerisi */
- let sys={};{let lb=memList.map((b,mi)=>mt[mi][0]>=30?wil(mt[mi][1],mt[mi][0]):-1),per=new Map();
+ let sys={};{let KK=opts.k,lb=memList.map((b,mi)=>{if(mt[mi][0]<30)return -1;if(KK==null)return wil(mt[mi][1],mt[mi][0]);let x=tm[gTT(gm.get(b))],bs=x&&x.n?x.h/x.n:0,ph=mt[mi][1]/mt[mi][0];return bs+KK*(ph-bs)-0.5/Math.sqrt(mt[mi][0])*0.1;}),per=new Map();
   for(const grp of G.values())for(let q=0;q<grp.r.length;q++){if(grp.r[q]<iVa)continue;for(const mi of grp.m[q]){if(lb[mi]<0)continue;let k=grp.tt+"|"+grp.r[q],e=per.get(k);if(!e||lb[mi]>e.lb)per.set(k,{lb:lb[mi],h:grp.h[q],tt:grp.tt});}}
   for(const e of per.values()){let x=sys[e.tt]||(sys[e.tt]={n:0,h:0});x.n++;x.h+=e.h;}
   for(const tt in sys)sys[tt]={n:sys[tt].n,pct:+(sys[tt].h/sys[tt].n*100).toFixed(1),taban:cov[tt]?cov[tt].tabanTest:null};}
