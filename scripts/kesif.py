@@ -3,7 +3,8 @@
   python scripts/kesif.py run    TÜR OUTDIR            # TÜR: MS IYS IYMS IYAU MSAU IYskor MSskor
   python scripts/kesif.py rapor  OUTDIR                # kesif_sonuc.md + kesif_denklem.json
 Yöntemler: DN seyrek lojistik denklem · DA karar ağacı toplamı · DNDA ikisinin sıra ortalaması ·
-ZN zincir (en ilişkili hücrelerin kaç tanesi aynı yönde eşik üstü) · KŞ 2-4 koşullu kesişim kuralı.
+ZN zincir (en ilişkili hücrelerin kaç tanesi aynı yönde eşik üstü) · KŞ 2-4 koşullu kesişim kuralı ·
+AĞ düğüm-bağ ağı (etken çiftlerinin birlikte ateşlenince taban üstü kaldıracı; AĞK = küçük kesişim kümesi).
 Sızıntısız: her maç sadece kendinden önceki maçlarla. Eski %75 kur, yeni %25 iki yarıda doğrula.
 """
 import sys, os, json, re, time, datetime, collections as C, warnings
@@ -247,8 +248,35 @@ def run(TYPE, out):
                     if bestk is None: break
                     conds.append(bestk); mask = mask & (cand[bestk][2] >= cand[bestk][1])
                 rules.append((conds, mask))
+            # AĞ: düğümler = en ilişkili etkenler (ateşleme = 80. yüzdelik üstü); bağ = birlikte ateşlenince sonucun taban üstü kaldıracı.
+            # Küçük kümeler (en az etken) kesişim; skor = bağ ağırlıklı kümeler toplamı (merkeze yakınlık = bağ gücü).
+            nd = sel[:60]; Bf = np.stack([(Z[:, j] * sgn[j]) >= np.quantile(Z[tr, j] * sgn[j], 0.8) for j in nd], 1)
+            Btr = Bf[tr]; ptr = float(ytr.mean()); edges = []
+            for a_ in range(len(nd)):
+                for b_ in range(a_ + 1, len(nd)):
+                    m_ = Btr[:, a_] & Btr[:, b_]; n_ = int(m_.sum())
+                    if n_ >= nmin: edges.append((float(ytr[m_].mean() - ptr), a_, b_))
+            edges.sort(reverse=True); topE = [e for e in edges[:40] if e[0] > 0]
+            hub = C.Counter()
+            for w_, a_, b_ in topE: hub[a_] += w_; hub[b_] += w_
+            agsc = np.zeros(M, np.float32)
+            for w_, a_, b_ in topE: agsc += w_ * (Bf[:, a_] & Bf[:, b_])
+            # 3'lü/4'lü küme: en iyi kenara bağı en güçlü düğümleri ekle
+            clusters = []
+            for w_, a_, b_ in topE[:8]:
+                mem = [a_, b_]; mk_ = Btr[:, a_] & Btr[:, b_]; pb = float(ytr[mk_].mean())
+                for _ in range(2):
+                    bk = None
+                    for c_ in range(len(nd)):
+                        if c_ in mem: continue
+                        m2 = mk_ & Btr[:, c_]
+                        if m2.sum() >= nmin and ytr[m2].mean() > pb + 0.005: pb, bk = float(ytr[m2].mean()), c_
+                    if bk is None: break
+                    mem.append(bk); mk_ = mk_ & Btr[:, bk]
+                clusters.append(mem)
             if perm:
                 n = 0
+                n += sum(r['pass'] for r in rows_for(y, kr, agsc + 1e-6 * Z[:, nd[0]], base)) if topE else 0
                 if 'DN' in meth: n += sum(r['pass'] for r in rows_for(y, kr, meth['DN'], base))
                 for conds, mask in rules:
                     n += evalmask(y, kr, mask, max(1e-4, mask[tr].mean()), base)['pass']
@@ -269,6 +297,18 @@ def run(TYPE, out):
                 res_cl['eq'] = {'cells': [names[sel[i]] for i in nzi], 'w': [float(w[i]) for i in nzi], 'mu': [float(mu[sel[i]]) for i in nzi],
                                 'sd': [float(sd[sel[i]]) for i in nzi], 'med': [float(med[sel[i]]) for i in nzi], 'b': float(best.intercept_[0])}
             res_cl['topcells'] = [names[j] for j in top[:6]]
+            if topE:
+                sc_ = agsc + 1e-6 * Z[:, nd[0]]
+                res_cl['M']['AĞ'] = {'rows': rows_for(y, kr, sc_, base)}
+                res_cl['aghub'] = [names[nd[a_]] for a_, _ in hub.most_common(4)]
+                res_cl['agedges'] = [(round(w_, 3), names[nd[a_]], names[nd[b_]]) for w_, a_, b_ in topE[:3]]
+                cr = []
+                for mem in clusters:
+                    mk_ = np.ones(M, bool)
+                    for a_ in mem: mk_ &= Bf[:, a_]
+                    r = evalmask(y, kr, mk_, max(1e-4, float(mk_[tr].mean())), base)
+                    r['rule'] = [names[nd[a_]] for a_ in mem]; cr.append(r)
+                res_cl['M']['AĞK'] = {'rows': cr}
             krs = []
             for conds, mask in rules:
                 r = evalmask(y, kr, mask, max(1e-4, mask[tr].mean()), base)
@@ -295,14 +335,16 @@ def rapor(out):
         d = json.load(open(f)); perm[t] = d['perm']; real[t] = 0; part = []
         for cl, v in d['cls'].items():
             found = False
-            for mk in ('DN', 'DA', 'DNDA', 'ZN', 'KŞ'):
+            for mk in ('DN', 'DA', 'DNDA', 'ZN', 'KŞ', 'AĞ', 'AĞK'):
                 if mk not in v['M']: continue
                 ok = [r for r in v['M'][mk]['rows'] if r['pass'] and r['hf'] >= 0.3]
                 real[t] += sum(r['pass'] for r in v['M'][mk]['rows'])
                 ok.sort(key=lambda r: -min(r['h1'], r['h2']))
                 for i, r in enumerate(ok[:2], 1):
                     found = True
-                    if mk == 'KŞ': ana = code(r['rule'][0].split(' ')[0]); det = ' & '.join(r['rule'])
+                    if mk == 'AĞK': ana = code(v['aghub'][0] if v.get('aghub') else r['rule'][0]); det = 'küme: ' + ' & '.join(r['rule']) + ' (hepsi üst %20)'
+                    elif mk == 'AĞ': ana = code(v['aghub'][0]); det = f"ilk %{100 * r['q']:g}; merkez düğümler: " + ', '.join(v['aghub'][:3]) + '; en güçlü bağ: ' + ' ~ '.join(v['agedges'][0][1:])
+                    elif mk == 'KŞ': ana = code(r['rule'][0].split(' ')[0]); det = ' & '.join(r['rule'])
                     else:
                         terms = v.get('terms') or [(0, c) for c in v['topcells']]
                         ana = code(next((c for w, c in terms if not c.startswith('Lig')), terms[0][1]))
@@ -313,7 +355,7 @@ def rapor(out):
                     part.append(f"| {LBL[t]} {cl} | {k} | %{100 * r['h1']:.0f} / %{100 * r['h2']:.0f} ({r['nh1']}/{r['nh2']}) | %{100 * r['tr']:.0f} | "
                                 f"{r['hf']:.1f} | %{100 * v['base']:.0f} | %{100 * r['kh1']:.0f} / %{100 * r['kh2']:.0f} | {det} |")
                     if mk == 'DN' and 'eq' in v: EQ[k] = {'eşik': r['th'], **v['eq']}
-                    if mk == 'KŞ': EQ[k] = {'kural': r['rule']}
+                    if mk in ('KŞ', 'AĞK'): EQ[k] = {'kural': r['rule']}
             if not found: miss.append(f'{LBL[t]} {cl}')
         L.append(f'\n### {LBL[t]} (test {d["WT"]:.0f} hf, şans kontrolü: gerçek {real[t]} geçiş / karıştırılmış {perm[t]})\n' + hdr)
         L += part or ['| — | bulunamadı | | | | | | |']
