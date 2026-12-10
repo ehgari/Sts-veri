@@ -301,7 +301,7 @@ function norm(name){
  s=s.replace(/\butd\b/g,"united");
  if(BUILTIN[s])s=BUILTIN[s];
  let tokens=s.split(" ").filter(t=>t&&!STOP.has(t));
- let out=(tokens.length?tokens:s.split(" ")).join(" ");out=CANON[out]||out;
+ let out=(tokens.length?tokens:s.split(" ")).join(" ");out=BUILTIN[out]||out;out=CANON[out]||out;
  normCache.set(name,out);return out;
 }
 let aliasMap=new Map(),autoAlias=new Map();
@@ -328,7 +328,7 @@ function buildAutoAlias(){
  for(const m of matches){
   let L=leagueOf(m),h=norm(m.home),a=norm(m.away);
   if(m.src==="fd"){add(fdL,L,h);add(fdL,L,a);add(fdC,country(L),h);add(fdC,country(L),a);}
-  else if(m.src==="api"){add(api,L,h);add(api,L,a);}
+  else{add(api,L,h);add(api,L,a);}
  }
  let allFd=new Set();fdL.forEach(v=>v.forEach(x=>allFd.add(x)));
  let count=0,unmatched=[];
@@ -350,23 +350,50 @@ function buildAutoAlias(){
  return {count,unmatched};
 }
 
+/* ---------- Çift maç birleştirme ---------- */
+const SRC_PRI={api:3,fd:2,espn:1};
+function nameSim(x,y){
+ let s=similarity(x,y);if(s>=.9)return s;
+ let tx=x.split(" "),ty=y.split(" "),[S,L]=tx.length<=ty.length?[tx,ty]:[ty,tx];
+ /* kısaltma: her kısa-ad kelimesi uzun addaki bir kelimenin başı (ör. "man city" ~ "manchester city") */
+ if(S.every(t=>t.length>=3&&L.some(u=>u.startsWith(t))))s=Math.max(s,.8);
+ return s;
+}
+function sameMatch(a,b){
+ let dt=Math.abs(tOf(a)-tOf(b));if(dt>30*3600e3)return false;
+ if(YOUTH.test(a._hk)!==YOUTH.test(b._hk)||YOUTH.test(a._ak)!==YOUTH.test(b._ak))return false;
+ let fa=isFinished(a),fb=isFinished(b),scoreEq=fa&&fb&&sc(a,"FT","H")===sc(b,"FT","H")&&sc(a,"FT","A")===sc(b,"FT","A");
+ if(fa&&fb&&!scoreEq)return false;
+ let sh=nameSim(a._hk,b._hk),sa=nameSim(a._ak,b._ak),mn=Math.min(sh,sa),av=(sh+sa)/2;
+ if(mn>=.75)return dt<=30*3600e3;           /* adlar çok yakın */
+ if(dt>4*3600e3)return false;                /* belirsiz adlar: saat de yakın olmalı */
+ if(scoreEq)return mn>=.45&&av>=.6;          /* biten + aynı skor + yakın saat */
+ return mn>=.55&&av>=.7;
+}
+function dedupeMatches(list){
+ const byDay=new Map(),order=list.slice().sort((x,y)=>(SRC_PRI[y.src]||1)-(SRC_PRI[x.src]||1));
+ const dayKey=t=>Math.floor(t/864e5);
+ for(const m of order){
+  let d=dayKey(tOf(m)),keep=null;
+  for(let o=-1;o<=1&&!keep;o++){let arr=byDay.get(d+o);if(!arr)continue;
+   for(const k of arr){if(k.src===m.src)continue;if(sameMatch(k,m)){keep=k;break;}}}
+  if(!keep){let arr=byDay.get(d);if(!arr)byDay.set(d,arr=[]);arr.push(m);continue;}
+  if(isFinished(m)&&!["NS","TBD"].includes(keep.status)){if(keep.htHome==null&&m.htHome!=null){keep.htHome=m.htHome;keep.htAway=m.htAway;}
+   if(keep.ftHome==null&&!isLive(keep)){keep.ftHome=m.ftHome;keep.ftAway=m.ftAway;}}
+  m._dup=true;
+ }
+}
 /* ---------- İndeks ---------- */
 let homeIdx=new Map(),awayIdx=new Map(),h2hIdx=new Map(),teamIdx=new Map(),predCache=new Map(),allCache=new Map(),uniqFinished=[];
 function buildIndex(){
  oppCache.clear();homeIdx=new Map();awayIdx=new Map();h2hIdx=new Map();teamIdx=new Map();predCache=new Map();allCache=new Map();tabCache=new Map();durCache=new Map();bestCache.clear();
- /* Aynı maç hem API hem geçmiş dosyada varsa tek kayıt say (öncelik: API) */
- const pri={api:3,fd:2};let groups=new Map();
+ /* Aynı maç birden fazla kaynakta olabilir (API, geçmiş paket, ESPN): tek kayıt say. Öncelik: API > geçmiş paket > ESPN.
+    Anahtar: tarih (±1 gün) + saat yakınlığı + takım benzerliği (+ ikisi de bitmişse aynı skor). */
  for(const m of matches){
   m._hk=teamKey(m.home);m._ak=teamKey(m.away);m._dup=false;
   if(m.src==="api"&&["NS","TBD","PST","CANC"].includes(m.status)){m.ftHome=m.ftAway=m.htHome=m.htAway=null;}
-  let k=dayOf(m)+"|"+m._hk+"|"+m._ak,g=groups.get(k);
-  if(!g){groups.set(k,m);continue;}
-  if(g.src===m.src)continue; /* aynı kaynaktan iki maç (ör. A takım ve U19) asla birleşmez */
-  let [keep,drop]=(pri[m.src]||1)>(pri[g.src]||1)?[m,g]:[g,m];
-  if(isFinished(drop)&&!["NS","TBD"].includes(keep.status)){if(keep.htHome==null&&drop.htHome!=null){keep.htHome=drop.htHome;keep.htAway=drop.htAway;}
-   if(keep.ftHome==null&&!isLive(keep)){keep.ftHome=drop.ftHome;keep.ftAway=drop.ftAway;}}
-  drop._dup=true;groups.set(k,keep);
  }
+ dedupeMatches(matches);
  uniqFinished=matches.filter(m=>!m._dup&&isFinished(m)).sort((a,b)=>tOf(b)-tOf(a));buildLg();
  const push=(map,k,m)=>{let a=map.get(k);if(!a)map.set(k,a=[]);a.push(m);};
  for(const m of uniqFinished){push(homeIdx,m._hk,m);push(awayIdx,m._ak,m);push(h2hIdx,m._hk+"|"+m._ak,m);push(teamIdx,m._hk,m);push(teamIdx,m._ak,m);}

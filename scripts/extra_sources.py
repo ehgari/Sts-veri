@@ -5,7 +5,7 @@
   4. football-data.co.uk ek ligler (16 lig, sadece MS)
 Satır biçimi sts-fd-1: [tarih dd/mm/yyyy (Londra), saat, grup, ev, dep, İYev, İYdep, MSev, MSdep]. İY bilinmiyorsa None.
 Takım ve grup adları otomatik eşleşir: kaynak ligi, ortak takımlarına bakılarak mevcut gruba bağlanır."""
-import csv, io, json, os, re, time, datetime, unicodedata, urllib.request, urllib.error
+import difflib, csv, io, json, os, re, time, datetime, unicodedata, urllib.request, urllib.error
 from zoneinfo import ZoneInfo
 
 LON = ZoneInfo("Europe/London")
@@ -127,22 +127,43 @@ def _d(s):
         try: return datetime.datetime.strptime(s, "%d/%m/%y").date()
         except ValueError: return None
 
+def _nsim(a, b):
+    """İki takım anahtarı benzerliği: kelime kümesi içerme, kelime başı kısaltma ya da harf benzerliği."""
+    if a == b: return 1.0
+    ta, tb = a.split(), b.split()
+    if not ta or not tb: return 0.0
+    if set(ta) <= set(tb) or set(tb) <= set(ta): return 0.92
+    S, L = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    if all(len(t) >= 3 and any(u.startswith(t) for u in L) for t in S): return 0.8
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+def _fuzzy_old(seen_day, d, r, k3, k4):
+    """Adlar farklı yazılsa da: ±1 gün, aynı skor (ya da ikisi de oynanmamış) ve iki takım da benzer -> aynı maç."""
+    for o in (0, -1, 1):
+        for (k1, k2), old in seen_day.get(d + datetime.timedelta(days=o), {}).items():
+            if (old[7], old[8]) != (r[7], r[8]): continue
+            if YOUTH.search(k1) != YOUTH.search(k3) or YOUTH.search(k2) != YOUTH.search(k4): continue
+            s1, s2 = _nsim(k1, k3), _nsim(k2, k4)
+            if min(s1, s2) >= 0.75 or (old[7] is not None and min(s1, s2) >= 0.5 and (s1 + s2) / 2 >= 0.65): return old
+    return None
+
 def merge(base, extra):
     """Aynı maç (±1 gün, aynı takımlar) zaten varsa eklenmez; ana kaynağın İY'si yoksa yenisinden tamamlanır."""
-    seen = {}
+    seen, day = {}, {}
     for r in base:
         d = _d(r[0])
-        if d: seen[(d, key(r[3]), key(r[4]))] = r
+        if d: seen[(d, key(r[3]), key(r[4]))] = r; day.setdefault(d, {})[(key(r[3]), key(r[4]))] = r
     add = []
     for r in extra:
         d = _d(r[0])
         if not d: continue
         k3, k4 = key(r[3]), key(r[4])
         old = next((seen[(d + datetime.timedelta(days=o), k3, k4)] for o in (0, -1, 1) if (d + datetime.timedelta(days=o), k3, k4) in seen), None)
+        if old is None: old = _fuzzy_old(day, d, r, k3, k4)
         if old is not None:
             if old[5] is None and r[5] is not None and old[7] == r[7] and old[8] == r[8]: old[5], old[6] = r[5], r[6]
             continue
-        seen[(d, k3, k4)] = r; add.append(r)
+        seen[(d, k3, k4)] = r; day.setdefault(d, {})[(k3, k4)] = r; add.append(r)
     return base + add
 
 # ---------------------------------------------------------------- 1. openfootball UEFA
