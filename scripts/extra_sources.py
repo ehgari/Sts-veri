@@ -346,6 +346,31 @@ def espn_update(log, max_req=2500, max_sec=1500, years=4):
     complete = sum(1 for s in slugs if st["dead"].get(s, 0) < 3 and len(st["done"].get(s, [])) >= total_m - 2)
     log.append(f"ESPN: {req} istek, {new} yeni maç, {len(slugs)} lig kodu, 4 yılı tamamlanan lig: {complete}")
 
+ESPN_DAY = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates={}&limit=1000"
+def espn_days(log, days=10):
+    """Son N gün: ESPN 'all' skor servisi, gün başına 1 istek (tarih aralığı 400 veriyor; tek gün çalışıyor). API-Football kullanılmaz."""
+    req = new = 0
+    store = {}
+    for i in range(days):
+        d = datetime.date.today() - datetime.timedelta(days=i)
+        try:
+            j = json.loads(fetch(ESPN_DAY.format(d.strftime("%Y%m%d")), timeout=40)); req += 1
+        except Exception as e:
+            log.append(f"ESPN gün {d}: HATA {e}"); continue
+        by = {}
+        for ev in j.get("events", []):
+            m = re.search(r"/league/([^/\"?]+)", " ".join(l.get("href", "") for l in ev.get("links", [])))
+            by.setdefault(m.group(1) if m else "diger", []).append(ev)
+        for slug, evs in by.items():
+            got = espn_parse({"leagues": [{"name": slug}], "events": evs}, slug)
+            if slug not in store: store[slug] = jload(os.path.join(EDIR, f"{slug}.json"), {})
+            before = len(store[slug]); store[slug].update(got); new += len(store[slug]) - before
+        time.sleep(0.2)
+    os.makedirs(EDIR, exist_ok=True)
+    for slug, d in store.items():
+        if d: jsave(os.path.join(EDIR, f"{slug}.json"), d)
+    log.append(f"ESPN son {days} gün: {req} istek, {new} yeni maç")
+
 def espn_rows(log):
     rows, n_ht = [], 0
     if not os.path.isdir(EDIR): return rows

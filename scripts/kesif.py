@@ -302,6 +302,8 @@ def run(TYPE, out):
                 res_cl['terms'] = sorted([(float(w[i]), names[sel[i]]) for i in nzi], key=lambda x: -abs(x[0]))
                 res_cl['eq'] = {'cells': [names[sel[i]] for i in nzi], 'w': [float(w[i]) for i in nzi], 'mu': [float(mu[sel[i]]) for i in nzi],
                                 'sd': [float(sd[sel[i]]) for i in nzi], 'med': [float(med[sel[i]]) for i in nzi], 'b': float(best.intercept_[0])}
+            # ZN: hücre listesi + eşikler kaydedilir (uygulama: sayı ≥ eşik)
+            res_cl['znc'] = [[names[j_], int(sgn[j_]), round(float(mu[j_]), 5), round(float(sd[j_]), 5), round(float(med[j_]), 5), round(float(np.quantile(Z[tr, j_] * sgn[j_], 0.8)), 5)] for j_ in top]
             res_cl['topcells'] = [names[j] for j in top[:6]]
             if topE:
                 sc_ = agsc + 1e-6 * Z[:, nd[0]]
@@ -381,6 +383,7 @@ def rapor(out):
                     if mk == 'DN' and 'eq' in v: EQ[k] = {'eşik': r['th'], **v['eq']}
                     if mk == 'KŞ': EQ[k] = {'kural': r['rule']}
                     if mk == 'AĞK': EQ[k] = {'agk': [[n_, *v['agn'][n_]] for n_ in r['rule']]}
+                    if mk == 'ZN' and v.get('znc'): EQ[k] = {'zn': v['znc'], 'th': r['th']}
                     if mk == 'AĞ': EQ[k] = {'ag': v['ag'], 'th': r['th']}
                     if mk == 'DA': EQ[k] = {'da': f'{t}|{cl}', 'th': r['th']}; MOD[f'{t}|{cl}'] = v['da']
                     if mk == 'DNDA' and 'eq' in v:
