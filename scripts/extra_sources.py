@@ -193,6 +193,98 @@ def openfootball(seasons):
             log.append(f"openfootball {s} {lg}: {n}")
     return rows, log
 
+# ---------------------------------------------------------------- 1b. openfootball ülke ligleri (İY dahil, düz metin, ücretsiz)
+OFB = "https://raw.githubusercontent.com/openfootball/{repo}/master/{path}/{season}_{code}.txt"
+# (repo, klasör, dosya kodu, grup adı = football-data ek ligleriyle aynı, "ek" = football-data'da yok, yeni lig)
+OF_LEAGUES = [
+    ("europe", "sweden", "se1", "Sweden · Allsvenskan"), ("europe", "finland", "fi1", "Finland · Veikkausliiga"),
+    ("europe", "switzerland", "ch1", "Switzerland · Super League"), ("europe", "romania", "ro1", "Romania · Superliga"),
+    ("europe", "denmark", "dk1", "Denmark · Superliga"), ("europe", "norway", "no1", "Norway · Eliteserien"),
+    ("europe", "poland", "pl1", "Poland · Ekstraklasa"), ("europe", "russia", "ru1", "Russia · Premier League"),
+    ("europe", "ireland", "ie1", "Ireland · Premier Division"), ("europe", "austria", "at1", "Austria · Bundesliga"),
+    ("world", "north-america/major-league-soccer", "mls", "USA · MLS"), ("world", "north-america/mexico", "mx1", "Mexico · Liga MX"),
+    ("world", "asia/china", "cn1", "China · Super League"), ("world", "asia/japan", "j1", "Japan · J1 League"),
+    ("south-america", "argentina", "ar1", "Argentina · Liga Profesional"), ("south-america", "brazil", "br1", "Brazil · Serie A"),
+    # football-data ek listesinde olmayan, İY'li yeni ligler
+    ("europe", "iceland", "is1", "Iceland · Urvalsdeild"), ("europe", "czech-republic", "cz1", "Czech-Republic · First League"),
+    ("europe", "hungary", "hu1", "Hungary · NB I"), ("europe", "croatia", "hr1", "Croatia · HNL"),
+    ("europe", "serbia", "rs1", "Serbia · SuperLiga"), ("europe", "ukraine", "ua1", "Ukraine · Premier League"),
+    ("europe", "bulgaria", "bg1", "Bulgaria · First League"), ("europe", "cyprus", "cy1", "Cyprus · First Division"),
+    ("world", "pacific/australia", "au1", "Australia · A-League"),
+]
+_OFB_LINE = re.compile(r"^\s*(?:(\d{1,2}[:.]\d{2})\s+)?(.+?)\s+v\s+(.+?)\s+(\d+)-(\d+)(?:\s+\((\d+)-(\d+)\))?")
+_OFB_DAY = re.compile(r"^\s*(?:\w{3}\s+)?(\w{3})\s+(\d{1,2})(?:\s+(\d{4}))?\s*$")
+
+def openfootball_parse(text, season, group):
+    """Tek dosya -> satırlar. İY yalnızca dosyada parantez içinde varsa ve MS ile tutarlıysa yazılır (uydurma yok)."""
+    split = "-" in season
+    y1 = int(season[:4]); y2 = y1 + 1
+    day, tm, rows = None, "", []
+    for line in text.splitlines():
+        m = _OFB_DAY.match(line)
+        if m and m.group(1) in MON:
+            mo = MON[m.group(1)]
+            yr = int(m.group(3)) if m.group(3) else ((y1 if mo >= 7 else y2) if split else y1)
+            day = f"{int(m.group(2)):02d}/{mo:02d}/{yr}"; continue
+        m = _OFB_LINE.match(line)
+        if not (m and day): continue
+        if m.group(1): tm = m.group(1).replace(".", ":")
+        fh, fa = int(m.group(4)), int(m.group(5))
+        hh = ha = None
+        if m.group(6) is not None:
+            a, b = int(m.group(6)), int(m.group(7))
+            if a <= fh and b <= fa: hh, ha = a, b
+        away = re.split(r"\s{2,}|\s@\s", m.group(3))[0].strip()
+        rows.append([day, tm, group, m.group(2).strip(), away, hh, ha, fh, fa])
+    return rows
+
+def match_names(base, new, log, min_votes=3):
+    """Takım adı farkı (Athletico-PR / Athletico Paranaense gibi) için: aynı ülke, ±1 gün, aynı MS skoru olan maçlardan oy topla;
+    bir yeni ad hep aynı eski ada denk geliyorsa o ada çevir. Oy yoksa ad değişmez (uydurma eşleşme yok)."""
+    idx = {}
+    for r in base:
+        d = _d(r[0])
+        if d and r[7] is not None: idx.setdefault((d, r[7], r[8]), []).append(r)
+    votes = {}
+    for r in new:
+        d = _d(r[0])
+        if not d: continue
+        cn = _cty(r[2])
+        cands = [b for o in (0, -1, 1) for b in idx.get((d + datetime.timedelta(days=o), r[7], r[8]), ()) if _cty(b[2]) == cn]
+        if len(cands) > 1:   # aynı gün aynı skor birden çok maç: yalnız adı bir tarafta benzeyen aday sayılır
+            k3, k4 = key(r[3]), key(r[4])
+            cands = [b for b in cands if max(_nsim(k3, key(b[3])), _nsim(k4, key(b[4]))) >= 0.6]
+        if len(cands) != 1: continue
+        b = cands[0]
+        for ncol in (3, 4):
+            v = votes.setdefault((cn, r[ncol]), {}); v[b[ncol]] = v.get(b[ncol], 0) + 1
+    mp = {}
+    for k, v in votes.items():
+        top = max(v, key=v.get); tot = sum(v.values())
+        if v[top] >= min_votes and v[top] >= 0.6 * tot and top != k[1]: mp[k] = top
+    out = []
+    for r in new:
+        r = list(r); cn = _cty(r[2])
+        r[3] = mp.get((cn, r[3]), r[3]); r[4] = mp.get((cn, r[4]), r[4]); out.append(r)
+    log.append(f"takım adı eşleme (maç skoru oyu): {len(mp)} ad çevrildi")
+    return out
+
+def openfootball_leagues(years, log, base=None):
+    today = datetime.date.today()
+    ys = range(today.year - years, today.year + 1)
+    rows = []
+    for repo, path, code, group in OF_LEAGUES:
+        tot = ht = nfile = 0
+        for y in ys:
+            for season in (str(y), f"{y}-{(y + 1) % 100:02d}"):
+                try: text = fetch(OFB.format(repo=repo, path=path, season=season, code=code), timeout=40).decode("utf-8")
+                except Exception: continue
+                r = openfootball_parse(text, season, group); rows += r
+                tot += len(r); ht += sum(1 for x in r if x[5] is not None); nfile += 1
+        log.append(f"openfootball {group}: {nfile} dosya, {tot} maç, {ht} İY'li")
+    if base: rows = match_names(base, rows, log)
+    return rows
+
 # ---------------------------------------------------------------- 2. API-Football (sadece dün)
 API = "https://v3.football.api-sports.io/"
 ARCH = "archive"
