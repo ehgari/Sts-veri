@@ -773,7 +773,7 @@ async function genStats(per,list,quiet,local){let k=per+"|"+settings.dataVer+"|"
  else{G={};genSkipped=true;}
  genSC.clear();genSC.set(k,G);return G;}
 function mergeS(R,G){for(const lk in G){let x=R[lk]||(R[lk]={});for(const b in G[lk])x[b]=G[lk][b];}}
-let statSig="",swKey="";
+let statSig="",swKey="",winsWait=false;
 const sigNow=()=>statKeyOf(F.period,F.win);
 async function computeStats(force,local){
  let sig=sigNow();
@@ -781,7 +781,8 @@ async function computeStats(force,local){
  let r=await getStats(F.period,F.win,force,local);S=r.S;statInfo=r.statInfo;statSig=sig;
  let tok=++swTok,k=settings.dataVer+"|"+GEN.ver+"|"+F.period;if(force||local||swKey!==k){SW.clear();swKey=k;}SW.set(F.win,S);bestCache.clear();finishStats();
  /* ekran bu pencereyle hemen çizilir; diğer pencereler (eksik veride 1E5 gibi) arka planda gelir, gelince ekran tazelenir */
- if(!local)loadWins(tok,force).then(()=>{if(tok===swTok)renderCur();}).catch(e=>{if(!isStop(e))console.warn(e);});
+ winsWait=!local&&WINS.some(x=>!SW.has(x));
+ if(!local)loadWins(tok,force).then(()=>{if(tok===swTok){winsWait=false;renderCur();}}).catch(e=>{if(tok===swTok){winsWait=false;renderCur();}if(!isStop(e))console.warn(e);});
 }
 /* Diğer pencereler (eksik veride 1E5 gibi küçük pencere başarısı için) hesaplanmadan ekran çizilmez: yarım tabloyla yanlış yüzde gösterilmez */
 async function loadWins(tok,force){
@@ -793,12 +794,12 @@ async function loadWins(tok,force){
 function memPut(key,r){memStats.delete(key);memStats.set(key,r);while(memStats.size>16)memStats.delete(memStats.keys().next().value);}
 async function clearStatCache(){memStats.clear();genSC.clear();SCAN=null;bestCache.clear();SW.clear();statSig="";swKey="";settings.scIdx=[];try{await IDB.kclear();}catch(e){}}
 /* Sistem başarısı: filtreden seçilen TÜM biten maçlarda kartta görünen en iyi protokolün (bestFor) tutma oranı. İleri dönem kesintisi ve maç sınırı yok. */
-let sysTok=0,sysCache={};
+let sysTok=0,sysCache=load("STS_SYS_V1",{})||{}; /* hız: sistem başarısı sonucu saklanır, açılışta yeniden hesaplanmaz */
 async function updateSys(){let k=sigNow()+"|"+F.type+"|"+F.leagueOn+"|"+(settings.dataGenerated||"")+"|"+matches.length+"|"+(F.period||""),el=$("sysRow");if(!el)return;
- let tok=++sysTok,L=filteredMatches().filter(isFinished),h=0,n=0,ps=0,k2=k+"|"+L.length+"|"+(L[0]?L[0].id:"")+"|"+(L.length?L[L.length-1].id:"")+"|"+ui.day+"|"+(ui.league||"")+"|"+(ui.exact?1:0);if(sysCache[k2]){el.innerHTML=sysCache[k2];return;}el.textContent="Başarı hesaplanıyor...";
- for(let i=0;i<L.length;i++){let m=L[i],b=exOn()?exactFor(m,1):bestFor(m);if(b){let r=evalType(b,m,b.t);if(r===true)h++;if(r===true||r===false){n++;let pl=pooledFor(m,b);ps+=pl?pl.pct:b.r.pct;}}if(i%25===24){await tick();if(tok!==sysTok)return;}}
+ let tok=++sysTok,L=filteredMatches().filter(isFinished),h=0,n=0,ps=0,k2=k+"|"+L.length+"|"+(L[0]?L[0].id:"")+"|"+(L.length?L[L.length-1].id:"")+"|"+ui.day+"|"+(ui.league||"")+"|"+(ui.exact?1:0);k2+="|"+GEN.ver+"|"+SW.size+"|"+plist.length+"|"+Object.keys(boosts).length;if(sysCache[k2]){el.innerHTML=sysCache[k2];return;}if(winsWait){el.textContent="Başarı hesaplanıyor...";return;}el.textContent="Başarı hesaplanıyor...";
+ for(let i=0;i<L.length;i++){let m=L[i],b=exOn()?exactFor(m,1):bestFor(m);if(b){let r=evalType(b,m,b.t);if(r===true)h++;if(r===true||r===false){n++;let pl=pooledFor(m,b);ps+=pl?pl.pct:b.r.pct;}}if(i%4===3){await tick();if(tok!==sysTok)return;}}
  let t=n?`<b>Sistem başarısı %${(h/n*100).toFixed(1)}</b> <span style="opacity:.7">(${h}/${n} biten maç tuttu · kartların ort. beklentisi %${(ps/n).toFixed(1)} · ${exOn()?"tam isabet için öne çıkan protokol":"kartta gösterilen en iyi protokol"}${ui.capped?" · en yakın 400 maç":""})</span>`:"Sistem başarısı: ölçülecek biten maç yok";
- sysCache[k2]=t;el.innerHTML=t;}
+ sysCache[k2]=t;el.innerHTML=t;try{let ks=Object.keys(sysCache);ks.slice(0,Math.max(0,ks.length-20)).forEach(x=>delete sysCache[x]);localStorage.setItem("STS_SYS_V1",JSON.stringify(sysCache));}catch(e){}}
 function finishStats(){
  $("statAnalyzed").textContent=(statInfo.count||0).toLocaleString("tr-TR");
  let per=PERIODS.find(p=>p[0]===F.period);
@@ -861,8 +862,11 @@ function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">⚡ G
 const selT=t=>t&&t!=="skor"?t:"hfs";
 /* Tümü (tür seçilmemiş): her maçta/protokolde BÜTÜN türler içinden başarısı en yüksek tahmin alınır, sıralama ona göre; kartta türü yazar */
 const isAllT=t=>!t||t==="skor";
-function bestFor(m,t,noSel){
- t=t??F.type;let all=isAllT(t),TS=all?ET_OWN:[selT(t)],L=statLeague(m),best=null,ps=[...predsFor(m).values()];
+/* Hız: maç başına en iyi protokol bir kez hesaplanır (önceden her çizimde ~1400 protokol yeniden taranıyordu). Hesap/liste değişince bestCache.clear() ile silinir. */
+function bestKey(){return statSig+"|"+SW.size+"|"+GEN.ver+"|"+F.leagueOn+"|"+curPage+"|"+(ui.selOnly?1:0)+(ui.favOnly?1:0)+"|"+plist.length+"|"+saved.length;}
+function bestFor(m,t,noSel){t=t??F.type;let k=bestKey()+"|"+m.id+"|"+t+"|"+(noSel?1:0);if(bestCache.has(k))return bestCache.get(k);let r=bestFor0(m,t,noSel);if(bestCache.size>20000)bestCache.clear();bestCache.set(k,r);return r;}
+function bestFor0(m,t,noSel){
+ let all=isAllT(t),TS=all?ET_OWN:[selT(t)],L=statLeague(m),best=null,ps=[...predsFor(m).values()];
  for(const u of TS){let tm=typeMean(u);
   for(const p of ps){if(!signals(p,u))continue;if(!noSel&&!allowed(p.base,u))continue;let r=rateM(p,u,L);if(r.low)continue;
    let e=poolOf(m,p,u),tp=e?e.pct:r.pct,tk=all?(tm.f?tp/(tm.f*100):1)*100:tp,og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost; /* sıralama: TOPLAM başarı (Tümü'nde türün ortalamasına oranı); aynı grupta yeterli maçlı ve yüksek kendi başarısı olan protokol kartta görünür */
@@ -1109,10 +1113,20 @@ function mtCount(b){let n=0;for(const t of MT())if(mtHas(b,t))n++;return n;}
 function afterMulti(){renderTop();if(curPage==="matches")renderMatches();}
 function cardOk(m){if(MT().length&&curPage==="matches"){let b=cardB(m);if(!b||!mtCount(b))return false;}if(SIGNAL_TYPES.has(F.type||"")&&isFinished(m)&&!actualHit(m,F.type))return false;if(exOn()&&isFinished(m)){let b=cardB(m);if(!b||!b.xh)return false;}if(curPage==="matches"&&ui.minPct){let b=cardB(m);if(!b||b.r.pct<ui.minPct)return false;}if(curPage==="matches"&&ui.uyumSel)return !!uyumFor(m);if(curPage==="matches"&&(ui.selOnly||ui.favOnly)&&!bestFor(m))return false;if(ui.hideEks&&isEks(m))return false;if(exOn()||ui.bst){let b=cardB(m);if(!b)return false;if(ui.bst&&!plHas(b.base,b.t))return false;}return true;}
 function shownPct(m,b){let p=pooledFor(m,b);return p?p.pct:b.r.pct;}
+/* Hız: "En iyi N" listesi parça parça (ekran kilitlenmeden) hesaplanır ve sonucu saklanır; aynı ayar/veriyle açılışta hazır gelir. Sıralama aynı. */
+let bulTok=0;const BULKEY="STS_BUL_V1";
 function renderBulletin(){
- let N=settings.bestN||5;if($("bestTitle"))$("bestTitle").textContent="En iyi "+N+" yaklaşan maç";
- let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)&&!isEks(m)).map(m=>{let b=cardB(m);return [m,b&&!eks(b)&&b.r.tot>=MIN_N?shownPct(m,b):0];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]);
- $("bulletin").innerHTML=arr.length?arr.map(matchCard).join(""):'<div class="empty">Tahmin yapılabilen yaklaşan maç yok.</div>';
+ let N=settings.bestN||5,el=$("bulletin");if($("bestTitle"))$("bestTitle").textContent="En iyi "+N+" yaklaşan maç";
+ const draw=arr=>{el.innerHTML=arr.length?arr.map(matchCard).join(""):'<div class="empty">Tahmin yapılabilen yaklaşan maç yok.</div>';};
+ let up=matches.filter(m=>!m._dup&&isUpcoming(m)),key=[bestKey().replace("|"+SW.size+"|","|"),JSON.stringify(F),ui.exact?1:0,ui.hideEks?1:0,N,settings.dataGenerated||"",matches.length,up.length,Object.keys(boosts).length,settings.exK||14].join("~");
+ let all=load(BULKEY,{}),st=all&&all[key];if(st){let ids=new Set(st.ids),arr=up.filter(m=>ids.has(m.id)).sort((a,b)=>st.ids.indexOf(a.id)-st.ids.indexOf(b.id));if(arr.length===st.ids.length){++bulTok;draw(arr);return;}}
+ let tok=++bulTok,pg=curPage,res=[];if(!el.querySelector(".mc"))el.innerHTML='<div class="empty">En iyi maçlar hazırlanıyor...</div>';
+ if(winsWait||!statSig)return; /* diğer pencereler yüklenince (renderCur) hesaplanır: iki kez hesap yok */
+ (async()=>{for(let i=0;i<up.length;i++){let m=up[i];
+   if(cardOk(m)&&!isEks(m)){let b=cardB(m),v=b&&!eks(b)&&b.r.tot>=MIN_N?shownPct(m,b):0;if(v>0)res.push([m,v]);}
+   if(i%2===1){await new Promise(r=>setTimeout(r,0));if(tok!==bulTok)return;if(curPage!==pg){dirty.add("overview");return;}}}
+  let arr=res.sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]);draw(arr);
+  try{let o=load(BULKEY,{});if(!o||Array.isArray(o)||o.k)o={};o[key]={ids:arr.map(m=>m.id),at:Date.now()};let ks=Object.keys(o).sort((a,b)=>o[b].at-o[a].at);ks.slice(12).forEach(k=>delete o[k]);localStorage.setItem(BULKEY,JSON.stringify(o));}catch(e){}})();
 }
 function renderLeagues(){
  let set=new Set(),now=Date.now();
