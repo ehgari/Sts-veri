@@ -25,7 +25,7 @@ function load(htmlPath) {
  get GEN(){return GEN},set GEN(v){GEN=v},get uniqFinished(){return uniqFinished},settings,PERIODS,WINS,FAMS,ET,
  ozFeat,ozScore,genStd,KPDATA,kpEnsure,titDiscover,runAgn,runAlt,titPred,exHit,htDone,WMIN,NF0,mkPred,capP,COMBOS,kFire,kProto,fdPackToMatches,buildAutoAlias,buildIndex,parseAliases,computeStats,statKey,runGen,runAlt,uyumFor,predsFor,bestFor,tab,rd,comb,genPred,rateM,rate,
  upsert,isFinished,tOf,leagueOf,evalType,signals,pairs,buildPreds,actOf,evalFast,addS,keyOf,CK,predsMode,statsAdd,periodList,PRE_VER,normGen,last15,
- computeStats,matchCard,renderAll,renderTop,renderStatic,detailHtml,filterRow,pkDef,fullScan,applyF,clearStatCache,ui,get statInfo(){return statInfo}};`, ctx);
+ computeStats,matchCard,renderAll,renderTop,renderStatic,detailHtml,filterRow,pkDef,applyF,clearStatCache,ui,get statInfo(){return statInfo}};`, ctx);
   ctx.__app.__ctx = ctx;
   return ctx.__app;
 }
