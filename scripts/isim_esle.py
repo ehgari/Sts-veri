@@ -97,8 +97,20 @@ def unify(rows, fdn=None, min_orphan=20, subset=False):
         r[3] = mp.get(r[3], r[3]); r[4] = mp.get(r[4], r[4])
     return mp, ambiguous
 
+WOMEN = re.compile(r"(\.w\.|\.w$|\.w\b|women|wwcq|wworldq|\bw\b)", re.I)
+def tag_women(rows):
+    """Kadın ligi/turnuvası satırlarında takım adına ' (K)' eki: erkek takımla (Guadalajara, Monterrey...) geçmişi karışmasın. Tekrar çalışsa aynı sonuç."""
+    n = 0
+    for r in rows:
+        if r[2] and WOMEN.search(r[2]):
+            for i in (3, 4):
+                if not r[i].endswith(" (K)"): r[i] += " (K)"; n += 1
+    return n
+
 def finalize(rows, fdn=None, log=None):
     """Ad birleştir + aynı gün/aynı takım tekrarlarını tek kayda indir (İY'li olan kalır). rows yerinde değişir."""
+    nw = tag_women(rows)
+    if log is not None: log.append(f"Kadın ligi adı etiketi (K): {nw} ad")
     mp, amb = unify(rows, fdn)
     seen, out, dup = {}, [], 0
     for r in rows:

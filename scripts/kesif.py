@@ -200,7 +200,9 @@ def run(TYPE, out):
         return o
 
     rng = np.random.default_rng(7); OUT = {}; PERM = C.Counter()
+    KCLS = [x for x in os.environ.get('KESIF_CLS', '').split(',') if x]
     for cl in P:
+        if KCLS and cl not in KCLS: continue
         tc = time.time()
         y = Y[cl].astype(int); base = float(y[te].mean())
         X = np.concatenate([P[cl].astype(np.float32), FX], 1)
@@ -361,11 +363,9 @@ def rapor(out):
         d = json.load(open(f)); perm[t] = d['perm']; real[t] = 0; part = []
         for cl, v in d['cls'].items():
             found = False
-            for mk in ('DN', 'DA', 'DNDA', 'ZN', 'KŞ', 'AĞ', 'AĞK'):
-                if mk not in v['M']: continue
-                ok = [r for r in v['M'][mk]['rows'] if r['pass'] and r['hf'] >= 0.3]
-                real[t] += sum(r['pass'] for r in v['M'][mk]['rows'])
-                ok.sort(key=lambda r: -min(r['h1'], r['h2']))
+            ZC = [x for x in os.environ.get('KESIF_ZAYIF', '').split(',') if x]   # örn. IYMS2/1,IYMS1/2,IYMS0/0,IYAU0.5A
+            def emit(mk, ok, weak):
+                nonlocal found
                 for i, r in enumerate(ok[:2], 1):
                     found = True
                     if mk == 'AĞK': ana = code(v['aghub'][0] if v.get('aghub') else r['rule'][0]); det = 'küme: ' + ' & '.join(r['rule']) + ' (hepsi üst %20)'
@@ -377,6 +377,7 @@ def rapor(out):
                         det = (', '.join(f"{c}({w:+.2f})" for w, c in terms[:4]) if mk == 'DN' else
                                f"ilk %{100 * r['q']:g}; ana halkalar: " + ', '.join(c for _, c in terms[:3]))
                         if mk == 'DN': det = f"ilk %{100 * r['q']:g}; " + det
+                    if weak: det = 'ZAYIF (taban üstü şartı geçmedi, kullanıcı önceliği ile eklendi); ' + det
                     k = f"{mk}-{ana}-{tc}{cl}.{i}"
                     part.append(f"| {LBL[t]} {cl} | {k} | %{100 * r['h1']:.0f} / %{100 * r['h2']:.0f} ({r['nh1']}/{r['nh2']}) | %{100 * r['tr']:.0f} | "
                                 f"{r['hf']:.1f} | %{100 * v['base']:.0f} | %{100 * r['kh1']:.0f} / %{100 * r['kh2']:.0f} | {det} |")
@@ -388,6 +389,21 @@ def rapor(out):
                     if mk == 'DA': EQ[k] = {'da': f'{t}|{cl}', 'th': r['th']}; MOD[f'{t}|{cl}'] = v['da']
                     if mk == 'DNDA' and 'eq' in v:
                         EQ[k] = {'da': f'{t}|{cl}', 'dn': v['eq'], 'qdn': v['qdn'], 'qda': v['qda'], 'th': r['th']}; MOD[f'{t}|{cl}'] = v['da']
+            for mk in ('DN', 'DA', 'DNDA', 'ZN', 'KŞ', 'AĞ', 'AĞK'):
+                if mk not in v['M']: continue
+                ok = [r for r in v['M'][mk]['rows'] if r['pass'] and r['hf'] >= 0.3]
+                real[t] += sum(r['pass'] for r in v['M'][mk]['rows'])
+                ok.sort(key=lambda r: -min(r['h1'], r['h2']))
+                emit(mk, ok, False)
+            if not found and (t + cl) in ZC:   # zayıf ama dönemsel: her yöntemden en iyi (iki yarıda ≥8 maç, ≥0.1 maç/hf), ilk 2 yöntem
+                best = []
+                for mk in ('DN', 'DA', 'DNDA', 'ZN', 'KŞ', 'AĞ', 'AĞK'):
+                    if mk not in v['M']: continue
+                    ok = [r for r in v['M'][mk]['rows'] if min(r['nh1'], r['nh2']) >= 8 and r['hf'] >= 0.1 and min(r['h1'], r['h2']) > 0]
+                    ok.sort(key=lambda r: -(min(r['h1'], r['h2']) - v['base']))
+                    if ok: best.append((min(ok[0]['h1'], ok[0]['h2']) - v['base'], mk, ok[:1]))
+                best.sort(key=lambda x: -x[0])
+                for _, mk, ok in best[:3]: emit(mk, ok, True)
             if not found: miss.append(f'{LBL[t]} {cl}')
         L.append(f'\n### {LBL[t]} (test {d["WT"]:.0f} hf, şans kontrolü: gerçek {real[t]} geçiş / karıştırılmış {perm[t]})\n' + hdr)
         L += part or ['| — | bulunamadı | | | | | | |']
