@@ -826,6 +826,7 @@ async function restoreMeasuredStats(per,win,online){
  }
  if(valid(fixed)){
   let gen=GEN.at?await local(generatedName):null;
+  if(online&&GEN.at&&(gen?.gat!==GEN.at||gen?.generated!==fixed.generated))gen=await preGet(generatedName);
 
   if(gen?.ver===PRE_VER&&gen.gat===GEN.at&&gen.generated===fixed.generated&&gen.S)mergeS(fixed.S,gen.S);
   return {S:fixed.S,statInfo:{count:fixed.count,pre:true},cut:fixed.cut};
@@ -859,7 +860,7 @@ async function getStats(per,win,force,local,quiet,cachedOnly){
  if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
   if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
  else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per));if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
- let cut=cutOf(list),r={S:R,statInfo:{count:list.length,pre:!!pre},cut,rid:recIds(list,cut)};memPut(key,r);
+ let cut=cutOf(list),r={S:R,statInfo:{count:Math.max(list.length,pre?.count||0),pre:!!pre},cut,rid:recIds(list,cut)};memPut(key,r);
  if(!local&&!genSkipped)try{await IDB.kset("S|"+key,{jl:packS(R),info:r.statInfo,cut:r.cut,rid:r.rid});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>40){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
  return r;
 }
@@ -891,7 +892,7 @@ async function computeStats(force,local){
  const cachedOnly=!(force||local||globalThis.HEADLESS);
  if(cachedOnly&&sig===statSig&&SW.has(win))return;
  let r=await requestStats(per,win,force,local,!!statSig,cachedOnly);
- if(!r&&cachedOnly&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
+ if((!r||!r.statInfo?.count)&&cachedOnly&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
  if(req!==statsRequest||sig!==sigNow()||curPage==="picks"&&cachedOnly)return;
  const k=settings.dataVer+"|"+GEN.ver+"|"+per;
  if(force||local||swKey!==k){SW.clear();swKey=k;}
@@ -1011,7 +1012,7 @@ const selT=t=>t&&t!=="skor"?t:"hfs";
 /* Tümü (tür seçilmemiş): her maçta/protokolde BÜTÜN türler içinden başarısı en yüksek tahmin alınır, sıralama ona göre; kartta türü yazar */
 const isAllT=t=>!t||t==="skor";
 /* Hız: maç başına en iyi protokol bir kez hesaplanır (önceden her çizimde ~1400 protokol yeniden taranıyordu). Hesap/liste değişince bestCache.clear() ile silinir. */
-function bestKey(){return statSig+"|"+SW.size+"|"+GEN.ver+"|"+F.leagueOn+"|"+curPage+"|"+(ui.selOnly?1:0)+(ui.favOnly?1:0)+"|"+plist.length+"|"+saved.length;}
+function bestKey(){return statSig+"|"+SW.size+"|"+GEN.ver+"|"+F.leagueOn+"|"+curPage+"|"+(ui.selOnly?1:0)+(ui.favOnly?1:0)+"|"+JSON.stringify(plist)+"|"+JSON.stringify(saved);}
 function bestFor(m,t,noSel){t=t??F.type;let k=bestKey()+"|"+m.id+"|"+t+"|"+(noSel?1:0);if(bestCache.has(k))return bestCache.get(k);let r=bestFor0(m,t,noSel);if(bestCache.size>20000)bestCache.clear();bestCache.set(k,r);return r;}
 function bestFor0(m,t,noSel){
  let all=isAllT(t),TS=all?ET:[selT(t)],L=statLeague(m),best=null,ps=[...predsFor(m,undefined,true).values()];
@@ -1380,7 +1381,7 @@ function protoSelHtml(){
  let ps=settings.psel||[],all=[...FAMS,...GENS];
  return `<div class="flbl">Protokol seç ${ps.length?`<span class="muted">(${ps.length})</span>`:""}</div><div class="psel">${all.map(f=>`<button class="chip ${ps.includes(f)?"active":""}" onclick="togglePsel('${f}')">${esc(GN[f]||pn(f+"9").replace(/9/,"n"))}</button>`).join("")}</div>`;
 }
-function togglePsel(f){let ps=settings.psel||[];settings.psel=ps.includes(f)?ps.filter(x=>x!==f):[...ps,f];storeSmall();renderTop();renderProtocols();}
+function togglePsel(f){let ps=filterState("protocols")==="a"?(settings.psel||[]):[];settings.psel=ps.includes(f)?ps.filter(x=>x!==f):[...ps,f];storeSmall();renderTop();renderProtocols();}
 
 /* ---------- Ekranlar ---------- */
 function renderChips(id,items,cur,on){
@@ -1427,7 +1428,7 @@ function renderBackupHint(){
 }
 /* Kart süzgeci (Tam isabet / Güçl. / Eksik gizle): her ekranda aynı */
 /* Çoklu Tür filtresi: seçilen türlerin hepsini içeren tahmin tam renkli, bir kısmını içeren silik, hiçbirini içermeyen gizli */
-const MT=()=>ui.multiT||[];
+const MT=()=>filterState("type")==="a"?(ui.multiT||[]):[];
 const MTN={hs00:"İY skor 0:0",fs00:"MS skor 0:0"};
 function mtHas(b,t){let q=pairs(b,t)||pairs(b,b.t);if(!q)return false;let H=q[0],Fv=q[1],sm=x=>x[0]+x[1];
  if(t==="hs"||t==="hr")return !!H;if(t==="fs"||t==="fr")return !!Fv;if(t==="hfs"||t==="hfr")return !!(H&&Fv);
@@ -1442,7 +1443,7 @@ function cardOk(m){
  if(MT().length&&curPage==="matches"){let b=cardB(m);if(!b||!mtCount(b))return false;}if(SIGNAL_TYPES.has(F.type||"")&&!cardB(m))return false;if(exOn()&&isFinished(m)){let b=cardB(m);if(!b||!b.xh)return false;}if(exOn()&&!isFinished(m)){let b=cardB(m);if(!b||!exStrong(b))return false;}if(curPage==="matches"&&ui.minPct&&filterState("minPct")==="a"){let b=cardB(m);if(!b||shownPct(m,b)<ui.minPct)return false;}if(curPage==="matches"&&ui.uyumSel)return !!uyumFor(m);if(curPage==="matches"&&(ui.selOnly||ui.favOnly)&&!bestFor(m))return false;if(ui.hideEks&&filterState("eks")==="a"&&isEks(m))return false;return true;}
 function shownPct(m,b){let p=pooledFor(m,b);return p?p.pct:b.r.pct;}
 /* Hız: "En iyi N" listesi parça parça (ekran kilitlenmeden) hesaplanır ve sonucu saklanır; aynı ayar/veriyle açılışta hazır gelir. Sıralama aynı. */
-let bulTok=0;const BULKEY="STS_BUL_V6";
+let bulTok=0;const BULKEY="STS_BUL_V7";
 function openMatchesTab(){
  ui.status="up";ui.day="all";ui.shown=40;
  document.querySelector('nav [data-page="matches"]')?.click();
@@ -1456,7 +1457,7 @@ function renderBulletin(){
    `<div class="small">Bu filtrelerle sıralanmış tahmin bulunamadı.</div>`+[...up].sort((a,b)=>tOf(a)-tOf(b)).slice(0,N).map(plainFixture).join(""):
    '<div class="empty">Yaklaşan maç yok.</div>';
  };
- let up=matches.filter(m=>!m._dup&&isUpcoming(m)),key=[bestKey().replace("|"+SW.size+"|","|"),JSON.stringify(F),ui.exact?1:0,ui.hideEks?1:0,N,settings.dataGenerated||"",matches.length,up.length,Object.keys(boosts).length,settings.exK||14].join("~");
+ let up=matches.filter(m=>!m._dup&&isUpcoming(m)),key=[bestKey(),JSON.stringify(F),ui.exact?1:0,ui.hideEks?1:0,N,settings.dataGenerated||"",matches.length,up.length,JSON.stringify(boosts),JSON.stringify(settings.filterStates||{}),up.map(m=>m.id).join(","),settings.exK||14].join("~");
  let all=load(BULKEY,{}),st=all&&all[key];if(st){let ids=new Set(st.ids),arr=up.filter(m=>ids.has(m.id)).sort((a,b)=>st.ids.indexOf(a.id)-st.ids.indexOf(b.id));if(arr.length&&arr.length===st.ids.length){++bulTok;draw(arr);return;}}
  let tok=++bulTok,pg=curPage,res=[];if(!el.querySelector(".mc"))el.innerHTML='<div class="empty">En iyi maçlar hazırlanıyor...</div>';
  if(!statSig){
@@ -1471,7 +1472,7 @@ function renderBulletin(){
  let budget=Date.now(),preview=false;
  for(let i=0;i<up.length;i++){let m=up[i];
    if(cardOk(m)){let b=cardB(m),v=b&&b.r.tot>0?tpu(poolOf(m,b,b.t),b.r,b.t):0;if(v>0)res.push([m,v]);}
-   if(!preview&&res.length>=N){draw([...res].sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]));preview=true;}
+   if(!preview&&res.length>=N){preview=true;}
    if(Date.now()-budget>=12){
     await new Promise(r=>setTimeout(r,0));if(tok!==bulTok)return;
     if(curPage!==pg){dirty.add("overview");return;}budget=Date.now();
@@ -1527,16 +1528,16 @@ function drawMatches(arr){
 const validCode=b=>isGen(b)?GEN.list.some(g=>g.code===b):FAMS.includes(famOf(b))&&WINS.includes(winOf(b));
 function protoRows(){
  let lg=F.protoLeague||null,all=isAllT(F.type),t=selT(F.type),cur=[...FAMS.map(f=>f+F.win),...GEN.list.map(g=>g.code)],list=[...cur],ps=settings.psel||[];
- saved.forEach(b=>{if(!list.includes(b)&&validCode(b))list.push(b);});Object.keys(boosts).forEach(b=>{if(!list.includes(b)&&validCode(b))list.push(b);});
+ saved.forEach(b=>{if(!list.includes(b)&&validCode(b))list.push(b);});plist.forEach(([b])=>{if(!list.includes(b)&&validCode(b))list.push(b);});
  let curS=new Set(cur),ord=new Map(list.map((b,i)=>[b,i]));
- return list.filter(b=>ui.scope==="saved"?saved.includes(b):ui.scope==="boost"?boosts[b]>0:curS.has(b)).filter(b=>!ps.length||ps.includes(famOf(b))||isGen(b)&&ps.includes(b.split("-")[0]))
+ return list.filter(b=>ui.scope==="saved"?saved.includes(b):ui.scope==="boost"?plist.some(e=>e[0]===b):curS.has(b)).filter(b=>!ps.length||ps.includes(famOf(b))||isGen(b)&&ps.includes(b.split("-")[0]))
   .map(b=>{if(exOn()&&isAllT(F.type))return {b,r:rate(b,"skor",lg),t:"skor"};if(!all)return {b,r:rate(b,t,lg),t};let bo=null;for(const u of ET){let r=rate(b,u,lg);if(!r.tot)continue;if(!bo||r.score>bo.r.score||(r.score===bo.r.score&&r.tot>bo.r.tot))bo={b,r,t:u};}return bo||{b,r:rate(b,t,lg),t};}).map(x=>(x.i=ord.get(x.b),x)).sort((x,y)=>exOn()?y.r.hit-x.r.hit||y.r.pct-x.r.pct:y.r.score-x.r.score||y.r.tot-x.r.tot);
 }
 function resetProtocolFilters(){
  ui.scope="all";settings.psel=[];storeSmall();renderTop();renderProtocols();
 }
 function protocolListBar(){
- const tabs=[["boost","⚡ Güçlendirilen",plist.length],["saved","★ Favori",saved.length]];
+ const tabs=[["boost","⚡ Güçlendirilen",new Set(plist.map(e=>e[0])).size],["saved","★ Favori",saved.length]];
  return `<div class="protocol-list-bar">
  ${tabs.map(([k,l,n])=>`<button class="chip ${ui.scope===k?"active":""}" aria-pressed="${ui.scope===k}" onclick="setProtocolScope('${k}')">${l} (${n})</button>`).join("")}
  ${ui.scope!=="all"?`<button class="chip" onclick="plOpen('${ui.scope}')">Düzenle</button>`:""}</div>`;
