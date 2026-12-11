@@ -144,6 +144,30 @@ a{color:var(--acc2)}
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .35s}#splash b{font-size:44px;letter-spacing:6px;color:var(--acc2)}#splash span{font-size:12px;letter-spacing:3px;color:var(--muted)}#splash.off{opacity:0;pointer-events:none}
 #stopBtn{display:none;margin-left:8px;height:20px;font-size:11px;padding:0 8px;vertical-align:middle;color:var(--redt);border-color:var(--redb)}
 .pl-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:4px;font-size:12px}.pl-row small{color:var(--muted);display:block}
+/* kompakt maç kartı + tahmin renkleri: tanım açık sarı, tahmin açık yeşil, yüzde yanında */
+:root{--plbl:#fff3a3;--pval:#a7f3c0}
+:root[data-theme=gun],:root[data-theme=krem]{--plbl:#8a6a00;--pval:#15803d}
+.sg{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.sg+.sg{margin-left:8px}
+.sg .sl{color:var(--plbl);font-weight:700}.sg .sv{color:var(--pval);font-weight:800}.sg .sp{color:var(--pval);font-size:11px;font-weight:600;opacity:.85}
+.pl.mk .pseg{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.opt b{opacity:1!important}
+.pl.mk .pp{color:var(--pval)}
+@media (max-width:520px){
+main{padding:8px}
+.card{padding:9px;margin-bottom:8px;border-radius:12px}
+.mc{padding:6px 9px;margin-bottom:6px;border-radius:11px;contain-intrinsic-size:auto 130px}
+.vs{margin:3px 0;gap:6px}.vs .tn{font-size:13px}.vs .mid{font-size:15px;min-width:50px}
+.pl{padding:3px 7px;margin-top:2px}
+.pnote{margin-top:3px;padding-top:3px}
+.opts{margin-top:4px;padding-top:3px}.olbl{margin-bottom:1px}.opt{padding:2px 7px;margin-top:1px}
+.foot2{margin-top:4px;gap:4px}.foot2 .ib,.foot2 .star{height:24px}.foot2 .more{padding:3px 0}
+.xtag{margin-bottom:1px}
+.pc-card{padding:7px 9px;margin-bottom:5px}.pc-card .bot{margin-top:3px}
+.sec-h{margin:8px 0 4px;padding-top:5px}
+h2{font-size:16px;margin:0 0 6px}h3{margin:0 0 5px}
+.pl .pp small{display:inline;margin-left:4px}
+.mc .meta .tot{font-size:15px}.mc .meta .tot small{display:inline!important;margin-left:4px}
+}
 </style>
 </head>
 <body>
@@ -892,6 +916,11 @@ function tickHtml(r,m){
  return '<span class="tick wait">⏱</span>';
 }
 /* Tahmin edilen değer (yüzdesiz): "İY 0:0 · MS 1:1", "MS 1", "İY 2.5 Üst" ... */
+/* Tahmin metnini parçala: tanım (İY/MS…) açık sarı, tahmin açık yeşil, yanında kendi yüzdesi */
+function segHtml(txt,pcts){return String(txt).split(" · ").map((x,i)=>{let j=x.indexOf(" "),L=j>0?x.slice(0,j):"",V=j>0?x.slice(j+1):x,P=pcts&&pcts[i];
+ return `<span class="sg">${L?`<span class="sl">${esc(L)}</span>`:""}<span class="sv">${esc(V)}</span>${P?`<span class="sp">${P}</span>`:""}</span>`;}).join("");}
+function predSegs(b,t,fnR){let q=PAIRT[t],f=x=>x&&x.tot>0?"%"+x.pct.toFixed(1):"";
+ return segHtml(predTxt(b,t),q?[f(fnR(q[0])),f(fnR(q[1]))]:null);}
 function predTxt(b,t){let P=pairs(b,t)||[null,null],H=P[0],Fv=P[1],sk=x=>x?x[0]+":"+x[1]:"?";
  if(t==="hfs")return "İY "+sk(H)+" · MS "+sk(Fv);if(t==="hs")return "İY "+sk(H);if(t==="fs")return "MS "+sk(Fv);
  if(t==="hr")return "İYS "+s0(H);if(t==="fr")return "MS "+s0(Fv);if(t==="hfr")return "İYS "+s0(H)+" · MS "+s0(Fv);if(t[0]==="r")return "İY/MS "+s0(H)+"/"+s0(Fv);return TYPE_NAME[t];}
@@ -949,10 +978,10 @@ function matchCard(m,o){o=o||{};
   let r=b.r,inf=b.info||{n:b.w||F.win,pi:PERIODS.findIndex(p=>p[0]===F.period),lg:F.leagueOn?"g":"*"};
   let sp=sepTxt(q=>rateM(b,q,statLeague(m)),b.t),pool=pooledFor(m,b),pt_=`<span class="tot${eks(b)||r.weak?" pe":""}" title="TOPLAM başarı: bu maçta aynı sonucu veren ${pool?pool.k:1} protokolün seçili dönemdeki birleşik isabeti (${pool?pool.n:r.nn} maç)">Toplam %${(pool?pool.pct:r.pct).toFixed(1)}<small style="font-size:9px;display:block;opacity:.7">${pool?pool.k:1} protokol</small></span>`;top=pt_;
   let xt=b.uy?`<div class="xtag">Uyum: ${esc(b.uy.name)}</div>`:b.xe&&curPage!=="picks"?(b.xh?`<div class="xtag" style="color:var(--green);border-color:var(--green)">Tam isabet: tuttu</div>`:fin?"":`<div class="xtag">Tam isabet ihtimali</div>`):"";
-  body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><b>${esc(predTxt(b,b.t))}</b><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)">Kendi %${r.pct.toFixed(1)} <small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
+  body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><span class="pseg">${predSegs(b,b.t,q=>rateM(b,q,statLeague(m)))}</span><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)">Kendi %${r.pct.toFixed(1)} <small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
   if(CS.note)note=`<div class="pnote">${esc(pn(b.base))}${saved.includes(b.base)?" ★":""}${r.boost?` <span class="bo">⚡</span>`:""} ${inf.n==="-"||isGen(b.base)?"":" · son "+inf.n} · ${PERIODS[inf.pi][1]} · ${inf.lg==="*"?"Genel":"Grup"}${sp?"":" · "+r.hit+"/"+r.tot+" tutarlı"}${eks(b)?' · <span class="eks">Eksik veri</span>':""}</div>`;
   if(CS.opt){let alt=altOpts(m,b);
-   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${esc(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.tp.toFixed(0)}</i></div>`).join("")}</div>`;}
+   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${segHtml(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.tp.toFixed(0)}</i></div>`).join("")}</div>`;}
  }else if(predsFor(m).size)body=`<div class="small">${ui.selOnly||ui.favOnly?"Seçilen/favori protokollerden tahmin yok":SIGNAL_TYPES.has(F.type)?esc(TYPE_NAME[F.type])+" sinyali yok":"Yeterli geçmiş yok"+(F.leagueOn?" (Genel seçilebilir)":"")}</div>`;
  return `<div class="mc ${live?"st-live":""}${b&&MT().length&&curPage==="matches"&&mtCount(b)<MT().length?" mtp":""}" onclick="openMatch('${esc(id)}')">
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>${top}</div>
