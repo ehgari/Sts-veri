@@ -1,0 +1,602 @@
+0-0 tam matris (donem x son N x ev/dep/tum, 2-4 halka). Taban %6.5. TUTTU = iki yarida da >=2x taban (>=3 mac)
+kural | egitim % (n) | yari1 % (n) | yari2 % (n) | yeni toplam % (n) | /hf | durum
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·u25≥0.80 | 46 (28) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·u25≥0.80 | 46 (28) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·u25≥0.80 | 46 (28) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·u25≥0.80 | 46 (28) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·u25≥0.80 | 46 (28) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·u25≥0.80 | 46 (28) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·6ay·00≥0.13 | 45 (31) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·6ay·00≥0.13 | 45 (31) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·6ay·00≥0.13 | 45 (31) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·2ay·gol≤2.09 | 50 (20) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·2ay·gol≤2.39 | 48 (23) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·00≥0.12 & evEvde·6ay·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 48 (23) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·00≥0.12 & evEvde·1y·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 48 (23) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·gol≤1.90 | 45 (29) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·gol≤1.90 | 45 (29) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·gol≤1.90 | 45 (29) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·gol≤1.90 | 45 (29) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·gol≤1.90 | 45 (29) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·gol≤1.90 | 45 (29) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·6ay·son10·gol≤1.70 | 45 (29) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·6ay·son10·gol≤1.70 | 45 (29) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 & evTüm·4y·son40·u25≥0.68 | 45 (29) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·6ay·son10·u25≥0.80 | 44 (32) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·6ay·son10·gol≤1.90 | 44 (32) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·6ay·son10·u25≥0.80 | 44 (32) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·6ay·son10·gol≤1.90 | 44 (32) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·6ay·gol≤2.19 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·4y·gol≤2.16 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·1y·gol≤2.16 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·6ay·gol≤2.19 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·4y·gol≤2.16 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·1y·gol≤2.16 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·6ay·gol≤2.19 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·4y·gol≤2.16 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·1y·gol≤2.16 | 44 (32) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·1y·son10·u25≥0.80 | 43 (35) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·4y·son10·u25≥0.80 | 43 (35) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·6ay·son10·u25≥0.70 | 43 (35) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·1y·son10·u25≥0.80 | 43 (35) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·4y·son10·u25≥0.80 | 43 (35) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·6ay·son10·u25≥0.70 | 43 (35) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 & lig·2ay·gol≤2.39 | 43 (35) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·10hf·gol≤2.25 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·2ay·gol≤2.24 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·6ay·gol≤2.32 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·6ay·00≥0.11 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·10hf·00≥0.10 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·2ay·00≥0.11 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·6ay·00≥0.09 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 & lig·1ay·gol≤2.04 | 48 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & evTüm·1y·son40·gol≤2.12 | 46 (24) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·10hf·gol≤2.39 | 46 (24) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 & evTüm·1y·son40·u15≥0.43 | 44 (27) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·10hf·00≥0.10 | 43 (30) | 0 (4) | 100 (1) | 20 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·10hf·gol≤2.39 | 43 (30) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.39 | 43 (30) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·10hf·00≥0.10 | 43 (30) | 0 (4) | 100 (1) | 20 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·10hf·gol≤2.39 | 43 (30) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.39 | 43 (30) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·10hf·00≥0.10 | 43 (30) | 0 (4) | 100 (1) | 20 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·10hf·gol≤2.39 | 43 (30) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.39 | 43 (30) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·gol≤1.70 | 43 (30) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·gol≤1.70 | 43 (30) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.70 | 42 (33) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & depDepte·4y·son40·u25≥0.60 | 42 (33) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·4y·00≥0.12 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·2ay·gol≤2.09 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·1y·00≥0.12 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·4y·00≥0.12 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·2ay·gol≤2.09 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·1y·00≥0.12 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·4y·00≥0.12 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·2ay·gol≤2.09 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·1y·00≥0.12 | 42 (33) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·u25≥0.80 | 42 (33) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·gol≤1.90 | 42 (33) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·u25≥0.80 | 42 (33) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·gol≤1.90 | 42 (33) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·1ay·gol≤2.19 | 42 (36) | 25 (4) | nan (0) | 25 (4) | 0.07 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·1ay·gol≤2.19 | 42 (36) | 25 (4) | nan (0) | 25 (4) | 0.07 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·1ay·gol≤2.19 | 42 (36) | 25 (4) | nan (0) | 25 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·u25≥0.70 | 42 (36) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·u25≥0.70 | 42 (36) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u15≥0.45 & evTüm·1y·son40·u25≥0.65 & evTüm·6ay·son20·gol≤2.25 | 41 (39) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & lig·10hf·gol≤2.39 | 40 (40) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & lig·2ay·gol≤2.39 | 40 (40) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & lig·10hf·gol≤2.39 | 40 (40) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & lig·2ay·gol≤2.39 | 40 (40) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·1y·son10·gol≤1.90 | 41 (37) | 0 (5) | 0 (2) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·4y·son10·gol≤1.90 | 41 (37) | 0 (5) | 0 (2) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·1y·son10·gol≤1.90 | 41 (37) | 0 (5) | 0 (2) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·4y·son10·gol≤1.90 | 41 (37) | 0 (5) | 0 (2) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 & evEvde·1y·son10·u25≥0.80 | 41 (37) | 11 (9) | 20 (5) | 14 (14) | 0.24 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 & evEvde·4y·son10·u25≥0.80 | 41 (37) | 11 (9) | 20 (5) | 14 (14) | 0.24 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 & evEvde·1y·son10·u25≥0.80 | 41 (37) | 11 (9) | 20 (5) | 14 (14) | 0.24 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 & evEvde·4y·son10·u25≥0.80 | 41 (37) | 11 (9) | 20 (5) | 14 (14) | 0.24 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & evTüm·6ay·son20·gol≤2.25 | 41 (37) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & evTüm·6ay·son20·gol≤2.25 | 41 (37) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & evTüm·6ay·son20·gol≤2.25 | 41 (37) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 & lig·10hf·gol≤2.39 | 41 (37) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son20·gol≤2.10 | 41 (34) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & lig·10hf·gol≤2.39 | 41 (34) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.39 | 41 (34) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·4y·son10·gol≤1.70 | 41 (34) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·1y·son10·gol≤1.70 | 41 (34) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 & evEvde·6ay·son10·gol≤2.10 | 41 (34) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·4y·son10·gol≤1.70 | 41 (34) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·1y·son10·gol≤1.70 | 41 (34) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 & evEvde·6ay·son10·gol≤2.10 | 41 (34) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·u25≥0.70 | 41 (34) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 & evEvde·4y·son10·gol≤1.70 | 41 (34) | 0 (8) | 25 (4) | 8 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 & evEvde·1y·son10·gol≤1.70 | 41 (34) | 0 (8) | 25 (4) | 8 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 & evEvde·4y·son10·gol≤1.70 | 41 (34) | 0 (8) | 25 (4) | 8 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 & evEvde·1y·son10·gol≤1.70 | 41 (34) | 0 (8) | 25 (4) | 8 (12) | 0.21 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·10hf·gol≤2.09 | 41 (34) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 & lig·4y·00≥0.11 | 41 (34) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·10hf·gol≤2.09 | 41 (34) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 & lig·4y·00≥0.11 | 41 (34) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·10hf·gol≤2.09 | 41 (34) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 & lig·4y·00≥0.11 | 41 (34) | 50 (2) | nan (0) | 50 (2) | 0.03 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 & lig·6ay·gol≤2.32 | 41 (34) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.80 | 42 (31) | 0 (1) | 0 (1) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.90 | 42 (31) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·gol≤1.90 | 42 (31) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·gol≤1.90 | 42 (31) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·u25≥0.80 | 42 (31) | 0 (1) | 0 (1) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·u25≥0.80 | 42 (31) | 0 (1) | 0 (1) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·u25≥0.60 & evEvde·6ay·son10·gol≤1.70 | 42 (31) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.70 | 43 (28) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·gol≤1.70 | 43 (28) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·gol≤1.70 | 43 (28) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·gol≤2.19 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·gol≤2.16 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·gol≤2.16 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.09 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·00≥0.13 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·gol≤2.33 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·gol≤2.33 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·00≥0.13 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·gol≤2.10 | 43 (28) | 0 (2) | 100 (1) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·gol≤2.10 | 43 (28) | 0 (2) | 100 (1) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·gol≤2.19 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·gol≤2.16 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·gol≤2.16 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.09 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·00≥0.13 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·gol≤2.33 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·gol≤2.33 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·00≥0.13 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·gol≤2.10 | 43 (28) | 0 (2) | 100 (1) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·gol≤2.10 | 43 (28) | 0 (2) | 100 (1) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·gol≤2.19 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·gol≤2.16 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·gol≤2.16 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·gol≤2.09 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·00≥0.13 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·gol≤2.33 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·gol≤2.33 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·4y·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·1y·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·2ay·00≥0.13 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & lig·6ay·00≥0.11 | 43 (28) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·gol≤2.10 | 43 (28) | 0 (2) | 100 (1) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·gol≤2.10 | 43 (28) | 0 (2) | 100 (1) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 43 (28) | 11 (9) | nan (0) | 11 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.40 & evEvde·1y·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 43 (28) | 11 (9) | nan (0) | 11 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.80 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.90 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤2.10 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.70 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 | 44 (25) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 | 44 (25) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.80 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.90 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤2.10 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.70 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 | 44 (25) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 | 44 (25) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.80 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.90 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤2.10 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.70 | 44 (25) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 | 44 (25) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 | 44 (25) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 & lig·6ay·gol≤2.45 | 44 (25) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 44 (25) | 20 (10) | nan (0) | 20 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 44 (25) | 20 (10) | nan (0) | 20 (10) | 0.17 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u15≥0.45 & evTüm·1y·son40·u25≥0.65 & depDepte·6ay·son10·u25≥0.80 | 44 (25) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depDepte·4y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 & evTüm·1y·son40·u25≥0.65 & depDepte·6ay·son10·u25≥0.80 | 44 (25) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & depTüm·4y·son90·gol≤2.40 & evTüm·4y·son40·u25≥0.62 | 44 (25) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 & evEvde·6ay·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 44 (25) | 11 (9) | nan (0) | 11 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 & evEvde·1y·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.17 | 44 (25) | 11 (9) | nan (0) | 11 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son20·gol≤1.90 | 45 (22) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 | 40 (35) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 | 41 (32) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 | 41 (32) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·u25≥0.57 | 41 (32) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·4y·son20·00≥0.20 | 38 (42) | 0 (5) | 0 (3) | 0 (8) | 0.14 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evTüm·1y·son20·00≥0.20 | 38 (42) | 0 (5) | 0 (3) | 0 (8) | 0.14 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 | 39 (36) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 | 41 (27) | nan (0) | 0 (1) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son5·gol≤1.40 | 38 (40) | 17 (12) | 20 (5) | 18 (17) | 0.30 | TUTTU
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son5·gol≤1.40 | 38 (40) | 17 (12) | 20 (5) | 18 (17) | 0.30 | TUTTU
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·6ay·son5·00≥0.40 | 38 (40) | 14 (7) | 0 (1) | 12 (8) | 0.14 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·1y·son5·00≥0.40 | 38 (40) | 14 (7) | 0 (1) | 12 (8) | 0.14 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evEvde·4y·son5·00≥0.40 | 38 (40) | 14 (7) | 0 (1) | 12 (8) | 0.14 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u15≥0.45 & evTüm·1y·son40·u25≥0.65 | 36 (44) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·10hf·gol≤2.09 | 34 (67) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·10hf·gol≤2.09 | 34 (67) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·10hf·gol≤2.09 | 34 (67) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·2ay·gol≤2.09 | 34 (65) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·2ay·gol≤2.09 | 34 (65) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·2ay·gol≤2.09 | 34 (65) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 | 36 (45) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 | 36 (45) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·u25≥0.60 | 36 (42) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·gol≤2.40 | 38 (32) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·gol≤2.40 | 38 (32) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·gol≤2.40 | 38 (32) | 0 (4) | 50 (2) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·00≥0.12 & evEvde·6ay·son5·gol≤1.40 | 38 (32) | 12 (8) | 0 (2) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·00≥0.12 & evEvde·1y·son5·gol≤1.40 | 38 (32) | 12 (8) | 0 (2) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·4y·son90·00≥0.12 | 41 (22) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·4y·son90·00≥0.12 | 41 (22) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·4y·son90·00≥0.12 | 41 (22) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evTüm·1ay·son5·gol≤1.40 & evTüm·4y·son40·00≥0.15 | 39 (23) | 67 (3) | 33 (3) | 50 (6) | 0.10 | TUTTU
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·1y·son20·u25≥0.75 | 34 (44) | nan (0) | 0 (1) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.70 | 33 (48) | 0 (6) | 0 (2) | 0 (8) | 0.14 | tutmadı
+depDepte·4y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 & evTüm·1y·son40·u25≥0.65 | 35 (34) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depDepte·4y·son40·u15≥0.38 | 40 (20) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depDepte·4y·son40·u15≥0.38 | 40 (20) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depDepte·4y·son40·u15≥0.38 | 40 (20) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·gol≤2.24 | 35 (31) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.61 | 35 (31) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 & evTüm·1y·son40·u25≥0.65 | 35 (31) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & depTüm·4y·son90·gol≤2.40 | 35 (31) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+evTüm·1y·son40·00≥0.17 & evTüm·1ay·son5·gol≤1.40 & depTüm·4y·son40·gol≤2.35 | 38 (24) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·10hf·gol≤2.25 | 31 (85) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·10hf·gol≤2.25 | 31 (85) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·10hf·gol≤2.25 | 31 (85) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·gol≤2.35 | 33 (42) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son5·gol≤1.40 | 33 (42) | 9 (11) | 20 (5) | 12 (16) | 0.28 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.40 & evEvde·1y·son5·gol≤1.40 | 33 (42) | 9 (11) | 20 (5) | 12 (16) | 0.28 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·4y·son10·gol≤1.70 | 32 (60) | 0 (12) | 9 (11) | 4 (23) | 0.40 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·1y·son10·gol≤1.70 | 32 (60) | 0 (12) | 9 (11) | 4 (23) | 0.40 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·2ay·00≥0.13 | 31 (78) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·2ay·00≥0.13 | 31 (78) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·2ay·00≥0.13 | 31 (78) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·4y·gol≤2.16 | 31 (75) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·1y·gol≤2.16 | 31 (75) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·4y·gol≤2.16 | 31 (75) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·1y·gol≤2.16 | 31 (75) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·4y·gol≤2.16 | 31 (75) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·1y·gol≤2.16 | 31 (75) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evTüm·4y·son90·u25≥0.61 | 36 (28) | 0 (6) | nan (0) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·10hf·00≥0.13 | 30 (79) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·10hf·00≥0.13 | 30 (79) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·10hf·00≥0.13 | 30 (79) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·2ay·gol≤2.24 | 30 (83) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·2ay·gol≤2.24 | 30 (83) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·2ay·gol≤2.24 | 30 (83) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·00≥0.17 | 38 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evTüm·1ay·son5·gol≤1.40 & evTüm·1y·son40·00≥0.15 | 38 (21) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evTüm·4y·son90·u25≥0.66 | 38 (21) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·gol≤1.90 & depTüm·1y·son40·00≥0.17 & depDepte·1y·son20·u25≥0.75 | 34 (32) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evEvde·1y·son10·u25≥0.80 | 30 (98) | 0 (5) | 20 (5) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evEvde·4y·son10·u25≥0.80 | 30 (98) | 0 (5) | 20 (5) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evEvde·1y·son10·u25≥0.80 | 30 (98) | 0 (5) | 20 (5) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evEvde·4y·son10·u25≥0.80 | 30 (98) | 0 (5) | 20 (5) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evEvde·1y·son10·u25≥0.80 | 30 (98) | 0 (5) | 20 (5) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evEvde·4y·son10·u25≥0.80 | 30 (98) | 0 (5) | 20 (5) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u25≥0.57 | 32 (47) | 0 (9) | 0 (1) | 0 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·gol≤2.40 | 32 (47) | 0 (9) | nan (0) | 0 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·u25≥0.62 | 32 (47) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·u25≥0.62 | 33 (36) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·u25≥0.61 | 33 (36) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·u25≥0.61 | 33 (36) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 & evTüm·1y·son40·gol≤2.12 | 31 (62) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 & evTüm·1y·son40·gol≤2.12 | 31 (62) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·4y·son5·00≥0.40 & evTüm·1y·son40·gol≤2.12 | 31 (62) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·1ay·gol≤2.04 | 31 (51) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·1ay·gol≤2.04 | 31 (51) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·1ay·gol≤2.04 | 31 (51) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 | 29 (92) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 | 29 (92) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evEvde·6ay·son10·u25≥0.80 | 31 (55) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evEvde·6ay·son10·u25≥0.80 | 31 (55) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evEvde·6ay·son10·u25≥0.80 | 31 (55) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & depTüm·4y·son90·u25≥0.57 | 34 (29) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evEvde·6ay·son10·u25≥0.70 | 30 (70) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evEvde·6ay·son10·u25≥0.70 | 30 (70) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evEvde·6ay·son10·u25≥0.70 | 30 (70) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 & lig·1ay·gol≤2.19 | 32 (44) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·u25≥0.60 | 31 (59) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u15≥0.45 & evTüm·4y·son40·u25≥0.62 | 31 (59) | 33 (3) | nan (0) | 33 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depDepte·4y·son40·gol≤2.35 | 33 (33) | 0 (4) | 33 (3) | 14 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depDepte·4y·son40·gol≤2.35 | 33 (33) | 0 (4) | 33 (3) | 14 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depDepte·4y·son40·gol≤2.35 | 33 (33) | 0 (4) | 33 (3) | 14 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 & evEvde·6ay·son5·gol≤1.40 | 33 (33) | 10 (10) | 0 (1) | 9 (11) | 0.19 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 & evEvde·1y·son5·gol≤1.40 | 33 (33) | 10 (10) | 0 (1) | 9 (11) | 0.19 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 & evTüm·1y·son40·u25≥0.65 | 30 (63) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 & evTüm·1y·son40·u25≥0.65 | 30 (63) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·4y·son5·00≥0.40 & evTüm·1y·son40·u25≥0.65 | 30 (63) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evTüm·4y·son20·00≥0.20 | 29 (93) | 0 (1) | 0 (2) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evTüm·1y·son20·00≥0.20 | 29 (93) | 0 (1) | 0 (2) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evTüm·4y·son20·00≥0.20 | 29 (93) | 0 (1) | 0 (2) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evTüm·1y·son20·00≥0.20 | 29 (93) | 0 (1) | 0 (2) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evTüm·4y·son20·00≥0.20 | 29 (93) | 0 (1) | 0 (2) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evTüm·1y·son20·00≥0.20 | 29 (93) | 0 (1) | 0 (2) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·2ay·gol≤2.39 | 29 (97) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·2ay·gol≤2.39 | 29 (97) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·2ay·gol≤2.39 | 29 (97) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 | 29 (97) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 | 29 (97) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·6ay·gol≤2.19 | 29 (82) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·6ay·gol≤2.19 | 29 (82) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·6ay·gol≤2.19 | 29 (82) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evEvde·6ay·son10·u15≥0.40 | 30 (67) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evEvde·6ay·son10·u15≥0.40 | 30 (67) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evEvde·6ay·son10·u15≥0.40 | 30 (67) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.40 & evEvde·6ay·son10·gol≤1.70 | 31 (52) | 0 (6) | 0 (2) | 0 (8) | 0.14 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depDepte·4y·son40·u25≥0.60 | 32 (37) | 0 (3) | 100 (1) | 25 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depDepte·4y·son40·u25≥0.60 | 32 (37) | 0 (3) | 100 (1) | 25 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depDepte·4y·son40·u25≥0.60 | 32 (37) | 0 (3) | 100 (1) | 25 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 & evTüm·4y·son20·00≥0.20 | 32 (37) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 & evTüm·1y·son20·00≥0.20 | 32 (37) | 0 (4) | 0 (1) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·4y·son40·u25≥0.62 & evEvde·6ay·son5·gol≤1.40 | 32 (37) | 12 (8) | 100 (1) | 22 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·4y·son40·u25≥0.62 & evEvde·1y·son5·gol≤1.40 | 32 (37) | 12 (8) | 100 (1) | 22 (9) | 0.16 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·10hf·son10·gol≤1.70 & depTüm·1y·son40·u15≥0.43 | 36 (22) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 & depDepte·4y·son40·gol≤2.03 | 36 (22) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & evTüm·4y·son90·gol≤2.12 | 36 (22) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & depTüm·1y·son40·gol≤2.42 | 30 (71) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & depTüm·1y·son40·gol≤2.42 | 30 (71) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & depTüm·1y·son40·gol≤2.42 | 30 (71) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·gol≤1.90 | 30 (60) | 11 (9) | 0 (4) | 8 (13) | 0.23 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u15≥0.45 & evTüm·1y·son40·u25≥0.60 | 30 (60) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·6ay·00≥0.13 | 29 (79) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·6ay·00≥0.13 | 29 (79) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·6ay·00≥0.13 | 29 (79) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·10hf·gol≤2.39 | 29 (98) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·10hf·gol≤2.39 | 29 (98) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·10hf·gol≤2.39 | 29 (98) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·u15≥0.34 | 35 (26) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evTüm·1y·son40·00≥0.17 & evTüm·1ay·son5·gol≤1.40 & evEvde·4y·son20·u25≥0.65 | 35 (26) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 & depDepte·4y·son40·u25≥0.60 | 35 (26) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u25≥0.75 & evEvde·4y·son10·gol≤1.70 | 28 (117) | 0 (10) | 0 (1) | 0 (11) | 0.19 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u25≥0.75 & evEvde·1y·son10·gol≤1.70 | 28 (117) | 0 (10) | 0 (1) | 0 (11) | 0.19 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·4y·gol≤2.33 | 29 (87) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·1y·gol≤2.33 | 29 (87) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·4y·gol≤2.33 | 29 (87) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·1y·gol≤2.33 | 29 (87) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·4y·gol≤2.33 | 29 (87) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·1y·gol≤2.33 | 29 (87) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 & evEvde·6ay·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 & evEvde·1y·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 & evEvde·4y·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 & evEvde·6ay·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 & evEvde·1y·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 & evEvde·4y·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·6ay·son10·u25≥0.80 & evEvde·6ay·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·6ay·son10·u25≥0.80 & evEvde·1y·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·6ay·son10·u25≥0.80 & evEvde·4y·son5·00≥0.40 | 29 (87) | 17 (6) | nan (0) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·4y·00≥0.12 | 29 (68) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & lig·1y·00≥0.12 | 29 (68) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·4y·00≥0.12 | 29 (68) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & lig·1y·00≥0.12 | 29 (68) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·4y·00≥0.12 | 29 (68) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & lig·1y·00≥0.12 | 29 (68) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+lig·2ay·gol≤2.09 & depDepte·1y·son20·00≥0.20 & depDepte·1y·son20·u25≥0.75 | 29 (68) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·00≥0.12 | 33 (30) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.61 & evEvde·6ay·son5·gol≤1.40 | 33 (30) | 11 (9) | 0 (1) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.61 & evEvde·1y·son5·gol≤1.40 | 33 (30) | 11 (9) | 0 (1) | 10 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evEvde·6ay·son10·gol≤2.10 | 29 (72) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evEvde·6ay·son10·gol≤2.10 | 29 (72) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evEvde·6ay·son10·gol≤2.10 | 29 (72) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·gol≤1.90 & evEvde·6ay·son5·00≥0.40 | 29 (76) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·gol≤1.90 & evEvde·1y·son5·00≥0.40 | 29 (76) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·gol≤1.90 & evEvde·4y·son5·00≥0.40 | 29 (76) | 0 (5) | nan (0) | 0 (5) | 0.09 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 & evTüm·1y·son40·u25≥0.60 | 29 (76) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 & evTüm·1y·son40·u25≥0.60 | 29 (76) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·4y·son5·00≥0.40 & evTüm·1y·son40·u25≥0.60 | 29 (76) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 & depTüm·4y·son90·00≥0.12 | 32 (34) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 & depTüm·4y·son90·00≥0.12 | 32 (34) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 & evTüm·6ay·son20·00≥0.20 | 30 (57) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 & evTüm·6ay·son20·00≥0.20 | 30 (57) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 & evTüm·6ay·son20·00≥0.20 | 30 (57) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 & depDepte·4y·son40·gol≤2.35 | 30 (57) | 0 (9) | nan (0) | 0 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 & depTüm·4y·son90·gol≤2.24 | 32 (38) | 0 (8) | nan (0) | 0 (8) | 0.14 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 & evEvde·6ay·son10·u25≥0.80 | 29 (65) | 14 (7) | 0 (3) | 10 (10) | 0.17 | tutmadı
+depDepte·4y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 & evTüm·1y·son40·u25≥0.60 | 31 (42) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 & evEvde·1y·son10·u25≥0.80 | 29 (69) | 20 (10) | 50 (2) | 25 (12) | 0.21 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 & evEvde·4y·son10·u25≥0.80 | 29 (69) | 20 (10) | 50 (2) | 25 (12) | 0.21 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 & evEvde·1y·son10·u25≥0.80 | 29 (69) | 20 (10) | 50 (2) | 25 (12) | 0.21 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 & evEvde·4y·son10·u25≥0.80 | 29 (69) | 20 (10) | 50 (2) | 25 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·6ay·son5·00≥0.40 | 26 (127) | 0 (7) | 20 (5) | 8 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·1y·son5·00≥0.40 | 26 (127) | 0 (7) | 20 (5) | 8 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evEvde·4y·son5·00≥0.40 | 26 (127) | 0 (7) | 20 (5) | 8 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·6ay·son20·00≥0.20 | 23 (107) | 0 (6) | 0 (1) | 0 (7) | 0.12 | tutmadı
+evEvde·1y·son20·gol≤1.90 & depTüm·1y·son40·00≥0.15 | 23 (140) | 0 (2) | 0 (3) | 0 (5) | 0.09 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·gol≤1.90 | 22 (203) | 0 (15) | nan (0) | 0 (15) | 0.26 | tutmadı
+evEvde·1y·son20·gol≤1.90 & depTüm·4y·son40·00≥0.15 | 22 (166) | 0 (6) | 0 (5) | 0 (11) | 0.19 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.57 | 23 (105) | 9 (22) | 10 (21) | 9 (43) | 0.75 | tutmadı
+evTüm·1y·son40·00≥0.17 & evTüm·1ay·son5·gol≤1.40 | 25 (44) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·u25≥0.75 | 22 (181) | 17 (12) | 0 (1) | 15 (13) | 0.23 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u25≥0.75 | 22 (192) | 14 (14) | 0 (1) | 13 (15) | 0.26 | tutmadı
+evEvde·1y·son20·gol≤1.90 & depTüm·1y·son40·00≥0.17 | 22 (80) | nan (0) | 0 (1) | 0 (1) | 0.02 | tutmadı
+evTüm·1y·son40·u25≥0.70 & depTüm·1y·son40·00≥0.17 | 22 (95) | nan (0) | nan (0) | nan (0) | 0.00 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·gol≤1.90 | 21 (193) | 0 (12) | nan (0) | 0 (12) | 0.21 | tutmadı
+evEvde·1y·son20·u25≥0.75 & lig·10hf·00≥0.13 | 21 (233) | 14 (14) | 0 (7) | 10 (21) | 0.36 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·10hf·son10·gol≤1.70 | 23 (71) | 50 (4) | nan (0) | 50 (4) | 0.07 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.24 | 22 (81) | 7 (15) | 12 (8) | 9 (23) | 0.40 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·4y·son20·00≥0.20 | 21 (190) | 0 (9) | 0 (7) | 0 (16) | 0.28 | tutmadı
+evEvde·1y·son20·u25≥0.75 & evTüm·1y·son20·00≥0.20 | 21 (190) | 0 (9) | 0 (7) | 0 (16) | 0.28 | tutmadı
+evTüm·1y·son40·gol≤1.98 & evEvde·6ay·son5·00≥0.40 | 21 (136) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evTüm·1y·son40·gol≤1.98 & evEvde·1y·son5·00≥0.40 | 21 (136) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evTüm·1y·son40·gol≤1.98 & evEvde·4y·son5·00≥0.40 | 21 (136) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·gol≤1.90 & evEvde·6ay·son5·00≥0.40 | 21 (146) | 13 (23) | 12 (8) | 13 (31) | 0.54 | tutmadı
+evEvde·1y·son20·gol≤1.90 & evEvde·1y·son5·00≥0.40 | 21 (146) | 13 (23) | 12 (8) | 13 (31) | 0.54 | tutmadı
+evEvde·1y·son20·gol≤1.90 & evEvde·4y·son5·00≥0.40 | 21 (146) | 13 (23) | 12 (8) | 13 (31) | 0.54 | tutmadı
+lig·1ay·gol≤2.04 & evEvde·1y·son20·u25≥0.75 | 21 (146) | 22 (9) | 0 (1) | 20 (10) | 0.17 | tutmadı
+lig·2ay·gol≤2.09 & depDepte·1y·son20·00≥0.20 | 21 (197) | 25 (16) | nan (0) | 25 (16) | 0.28 | tutmadı
+evEvde·1y·son20·gol≤1.90 & lig·2ay·00≥0.13 | 21 (227) | 0 (15) | 0 (4) | 0 (19) | 0.33 | tutmadı
+depDepte·1y·son20·00≥0.20 & lig·2ay·00≥0.13 | 21 (262) | 22 (23) | 0 (3) | 19 (26) | 0.45 | tutmadı
+evEvde·1y·son20·gol≤1.90 & depDepte·4y·son40·u25≥0.62 | 21 (103) | 13 (15) | 22 (9) | 17 (24) | 0.42 | TUTTU
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 | 21 (98) | 33 (6) | 0 (2) | 25 (8) | 0.14 | tutmadı
+lig·10hf·gol≤2.09 & evTüm·1y·son40·u15≥0.43 | 21 (239) | 0 (10) | nan (0) | 0 (10) | 0.17 | tutmadı
+evEvde·1y·son20·u25≥0.75 & lig·2ay·00≥0.13 | 21 (224) | 15 (13) | 0 (6) | 11 (19) | 0.33 | tutmadı
+lig·6ay·00≥0.13 & evEvde·1y·son20·u25≥0.75 | 21 (214) | 14 (14) | 0 (3) | 12 (17) | 0.30 | tutmadı
+depTüm·1y·son40·u15≥0.43 & evEvde·6ay·son5·00≥0.40 | 22 (63) | 50 (2) | 33 (3) | 40 (5) | 0.09 | tutmadı
+depTüm·1y·son40·u15≥0.43 & evEvde·1y·son5·00≥0.40 | 22 (63) | 50 (2) | 33 (3) | 40 (5) | 0.09 | tutmadı
+depTüm·1y·son40·u15≥0.43 & evEvde·4y·son5·00≥0.40 | 22 (63) | 50 (2) | 33 (3) | 40 (5) | 0.09 | tutmadı
+evTüm·4y·son40·u25≥0.68 & depTüm·10hf·son10·gol≤1.70 | 22 (58) | 20 (5) | 50 (2) | 29 (7) | 0.12 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·6ay·son5·00≥0.40 | 21 (164) | 23 (31) | 31 (16) | 26 (47) | 0.82 | TUTTU
+lig·6ay·00≥0.13 & evEvde·1y·son20·gol≤1.90 | 20 (235) | 0 (15) | 0 (3) | 0 (18) | 0.31 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·gol≤2.40 | 21 (109) | 5 (19) | 11 (19) | 8 (38) | 0.66 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·1y·son5·00≥0.40 | 21 (165) | 23 (31) | 29 (17) | 25 (48) | 0.83 | TUTTU
+evEvde·1y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 | 21 (160) | 0 (17) | 0 (1) | 0 (18) | 0.31 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·00≥0.12 | 21 (84) | 8 (12) | 0 (10) | 5 (22) | 0.38 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·gol≤2.05 | 20 (313) | 16 (38) | 0 (1) | 15 (39) | 0.68 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u15≥0.45 | 20 (247) | 7 (15) | nan (0) | 7 (15) | 0.26 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evEvde·4y·son5·00≥0.40 | 20 (166) | 23 (31) | 29 (17) | 25 (48) | 0.83 | TUTTU
+depTüm·4y·son90·gol≤2.24 & evEvde·6ay·son10·u25≥0.80 | 21 (110) | 9 (22) | 29 (7) | 14 (29) | 0.50 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 | 20 (330) | 20 (15) | 17 (6) | 19 (21) | 0.36 | TUTTU
+lig·10hf·gol≤2.09 & evEvde·6ay·son10·gol≤1.70 | 20 (315) | 15 (13) | nan (0) | 15 (13) | 0.23 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son20·u25≥0.70 | 20 (290) | 7 (28) | 0 (1) | 7 (29) | 0.50 | tutmadı
+depTüm·4y·son90·gol≤2.12 & evEvde·1y·son20·u25≥0.75 | 22 (49) | 8 (12) | 20 (5) | 12 (17) | 0.30 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.66 | 22 (49) | 9 (11) | 0 (4) | 7 (15) | 0.26 | tutmadı
+evEvde·1y·son20·gol≤1.90 & evTüm·6ay·son20·00≥0.20 | 21 (116) | 8 (13) | 0 (1) | 7 (14) | 0.24 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depDepte·6ay·son10·u15≥0.50 | 20 (188) | 0 (9) | nan (0) | 0 (9) | 0.16 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.80 | 20 (327) | 20 (15) | 17 (6) | 19 (21) | 0.36 | TUTTU
+evEvde·1y·son20·gol≤1.90 & lig·10hf·00≥0.13 | 20 (240) | 0 (17) | 0 (6) | 0 (23) | 0.40 | tutmadı
+depDepte·4y·son20·00≥0.20 & depTüm·6ay·son20·u25≥0.75 | 20 (127) | 21 (14) | 20 (5) | 21 (19) | 0.33 | TUTTU
+lig·4y·gol≤2.16 & evEvde·6ay·son10·gol≤2.10 | 20 (614) | 20 (35) | 6 (16) | 16 (51) | 0.89 | tutmadı
+lig·2ay·gol≤2.09 & evTüm·1y·son40·u15≥0.43 | 20 (231) | 0 (8) | nan (0) | 0 (8) | 0.14 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·6ay·son10·gol≤2.10 | 19 (595) | 20 (35) | 0 (7) | 17 (42) | 0.73 | tutmadı
+lig·2ay·00≥0.13 & evTüm·1y·son40·u15≥0.43 | 20 (268) | 7 (15) | 0 (2) | 6 (17) | 0.30 | tutmadı
+lig·10hf·gol≤2.09 & depDepte·1y·son20·00≥0.20 | 20 (206) | 24 (17) | nan (0) | 24 (17) | 0.30 | tutmadı
+evEvde·4y·son20·u25≥0.70 & depTüm·10hf·son10·gol≤1.70 | 21 (76) | 29 (7) | 0 (3) | 20 (10) | 0.17 | tutmadı
+depDepte·1y·son20·00≥0.20 & depTüm·6ay·son20·u15≥0.45 | 20 (149) | 13 (15) | 0 (2) | 12 (17) | 0.30 | tutmadı
+lig·10hf·gol≤2.09 & evTüm·1y·son40·u25≥0.65 | 20 (410) | 9 (11) | nan (0) | 9 (11) | 0.19 | tutmadı
+evTüm·1y·son40·gol≤1.98 & lig·2ay·00≥0.13 | 20 (290) | 20 (15) | 0 (1) | 19 (16) | 0.28 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·4y·son40·00≥0.15 | 20 (337) | 0 (8) | 0 (2) | 0 (10) | 0.17 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·6ay·son10·gol≤1.70 | 20 (217) | 29 (7) | nan (0) | 29 (7) | 0.12 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·4y·son10·gol≤1.70 | 20 (217) | 29 (7) | nan (0) | 29 (7) | 0.12 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·1y·son10·gol≤1.70 | 20 (217) | 29 (7) | nan (0) | 29 (7) | 0.12 | tutmadı
+depTüm·1y·son40·00≥0.15 & evEvde·1y·son20·u25≥0.70 | 20 (217) | 0 (5) | 0 (5) | 0 (10) | 0.17 | tutmadı
+lig·10hf·gol≤2.25 & evEvde·1y·son20·u25≥0.75 | 20 (264) | 14 (14) | 0 (6) | 10 (20) | 0.35 | tutmadı
+depTüm·1y·son40·00≥0.17 & evEvde·1y·son20·u25≥0.70 | 20 (118) | 0 (2) | 0 (2) | 0 (4) | 0.07 | tutmadı
+evEvde·1y·son20·gol≤1.90 & lig·10hf·gol≤2.25 | 20 (280) | 0 (15) | 0 (5) | 0 (20) | 0.35 | tutmadı
+lig·6ay·gol≤2.19 & evEvde·6ay·son10·u25≥0.80 | 20 (348) | 20 (15) | 17 (6) | 19 (21) | 0.36 | TUTTU
+lig·6ay·gol≤2.19 & evEvde·1y·son20·gol≤1.90 | 20 (254) | 0 (15) | 0 (4) | 0 (19) | 0.33 | tutmadı
+depTüm·4y·son90·00≥0.14 & depTüm·1y·son40·u15≥0.43 | 20 (113) | 6 (32) | nan (0) | 6 (32) | 0.56 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·u25≥0.70 | 20 (281) | 8 (25) | 0 (1) | 8 (26) | 0.45 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son10·gol≤1.70 | 20 (323) | 15 (13) | 17 (6) | 16 (19) | 0.33 | TUTTU
+evTüm·1y·son40·u15≥0.43 & lig·2ay·00≥0.15 | 20 (150) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·gol≤2.10 | 19 (607) | 20 (35) | 6 (16) | 16 (51) | 0.89 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·1y·son40·00≥0.15 | 20 (292) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & lig·1ay·00≥0.16 | 21 (82) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u25≥0.61 | 21 (82) | 7 (14) | 12 (8) | 9 (22) | 0.38 | tutmadı
+evEvde·1y·son20·u25≥0.70 & depTüm·10hf·son10·gol≤1.70 | 21 (61) | 50 (4) | 0 (2) | 33 (6) | 0.10 | tutmadı
+lig·6ay·00≥0.13 & evEvde·1y·son20·u25≥0.70 | 19 (324) | 7 (28) | 0 (5) | 6 (33) | 0.57 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·gol≤1.70 | 19 (319) | 15 (13) | 17 (6) | 16 (19) | 0.33 | TUTTU
+depDepte·1y·son20·00≥0.20 & lig·1ay·00≥0.14 | 20 (198) | 20 (15) | 0 (2) | 18 (17) | 0.30 | tutmadı
+depTüm·1y·son40·00≥0.17 & evTüm·1y·son40·u25≥0.65 | 20 (177) | 0 (1) | 0 (1) | 0 (2) | 0.03 | tutmadı
+depTüm·1y·son40·u15≥0.43 & evEvde·6ay·son10·u15≥0.50 | 20 (98) | 20 (5) | 0 (1) | 17 (6) | 0.10 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son90·u15≥0.34 | 21 (77) | 15 (20) | 8 (12) | 12 (32) | 0.56 | tutmadı
+evTüm·1y·son40·u25≥0.65 & depTüm·6ay·son20·00≥0.20 | 20 (135) | 0 (7) | nan (0) | 0 (7) | 0.12 | tutmadı
+lig·10hf·gol≤2.09 & evTüm·1y·son40·gol≤1.98 | 19 (267) | 20 (15) | nan (0) | 20 (15) | 0.26 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·gol≤2.05 | 19 (304) | 17 (35) | 0 (1) | 17 (36) | 0.63 | tutmadı
+depTüm·6ay·son20·gol≤1.85 & depDepte·4y·son20·00≥0.20 | 20 (178) | 20 (15) | 0 (3) | 17 (18) | 0.31 | tutmadı
+lig·6ay·gol≤2.19 & evEvde·1y·son20·u25≥0.75 | 19 (231) | 14 (14) | 0 (5) | 11 (19) | 0.33 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·1y·son20·u25≥0.70 | 20 (141) | 0 (4) | 0 (6) | 0 (10) | 0.17 | tutmadı
+evTüm·1y·son40·u25≥0.70 & depTüm·4y·son40·u15≥0.38 | 19 (226) | 17 (6) | 0 (1) | 14 (7) | 0.12 | tutmadı
+lig·2ay·gol≤2.09 & evTüm·1y·son40·gol≤1.98 | 19 (258) | 23 (13) | nan (0) | 23 (13) | 0.23 | tutmadı
+evEvde·1y·son20·u25≥0.75 & lig·2ay·gol≤2.24 | 19 (258) | 15 (13) | 0 (5) | 11 (18) | 0.31 | tutmadı
+evTüm·1y·son40·gol≤2.12 & depTüm·10hf·son10·gol≤1.70 | 21 (67) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evTüm·1y·son40·u25≥0.70 & depTüm·1y·son40·00≥0.15 | 20 (168) | 0 (2) | 0 (1) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·gol≤1.90 & lig·2ay·gol≤2.24 | 19 (269) | 0 (13) | 0 (4) | 0 (17) | 0.30 | tutmadı
+lig·2ay·gol≤2.09 & evTüm·1y·son40·u25≥0.65 | 19 (397) | 11 (9) | nan (0) | 11 (9) | 0.16 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·1y·son40·00≥0.15 | 20 (131) | 0 (1) | 0 (3) | 0 (4) | 0.07 | tutmadı
+evTüm·1y·son40·u25≥0.70 & depTüm·4y·son40·00≥0.15 | 19 (195) | 0 (3) | 0 (1) | 0 (4) | 0.07 | tutmadı
+lig·6ay·gol≤2.19 & evEvde·6ay·son10·gol≤1.70 | 19 (339) | 15 (13) | 17 (6) | 16 (19) | 0.33 | TUTTU
+lig·10hf·gol≤2.09 & evEvde·4y·son20·gol≤1.90 | 19 (419) | 14 (98) | 14 (28) | 14 (126) | 2.19 | TUTTU
+lig·4y·gol≤2.16 & evEvde·6ay·son10·u15≥0.50 | 19 (398) | 11 (18) | 12 (8) | 12 (26) | 0.45 | tutmadı
+evTüm·1y·son40·gol≤1.98 & depDepte·1y·son20·00≥0.20 | 20 (110) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evTüm·6ay·son20·u25≥0.75 & evTüm·1y·son40·00≥0.17 | 20 (94) | 17 (6) | 0 (1) | 14 (7) | 0.12 | tutmadı
+depTüm·4y·son40·u15≥0.40 & evTüm·1ay·son5·gol≤1.40 | 22 (46) | 29 (7) | 40 (5) | 33 (12) | 0.21 | TUTTU
+lig·6ay·gol≤2.19 & evTüm·1y·son40·u15≥0.43 | 19 (297) | 0 (10) | nan (0) | 0 (10) | 0.17 | tutmadı
+lig·4y·00≥0.12 & evEvde·6ay·son10·gol≤2.10 | 19 (607) | 20 (35) | 6 (16) | 16 (51) | 0.89 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·6ay·son10·u15≥0.50 | 19 (388) | 11 (18) | 0 (2) | 10 (20) | 0.35 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·6ay·son10·u25≥0.80 | 19 (324) | 20 (15) | 0 (1) | 19 (16) | 0.28 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·6ay·son10·gol≤1.70 | 19 (309) | 17 (12) | nan (0) | 17 (12) | 0.21 | tutmadı
+evEvde·1y·son20·gol≤1.90 & lig·6ay·00≥0.11 | 19 (277) | 0 (15) | 0 (5) | 0 (20) | 0.35 | tutmadı
+depDepte·1y·son20·00≥0.20 & lig·10hf·00≥0.13 | 19 (277) | 22 (23) | 0 (3) | 19 (26) | 0.45 | tutmadı
+evEvde·1y·son20·u25≥0.75 & lig·2ay·00≥0.15 | 20 (127) | 0 (5) | 0 (1) | 0 (6) | 0.10 | tutmadı
+lig·10hf·gol≤2.25 & evTüm·1y·son40·u15≥0.43 | 19 (326) | 0 (10) | 0 (1) | 0 (11) | 0.19 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·1y·son20·u15≥0.45 | 19 (240) | 8 (12) | nan (0) | 8 (12) | 0.21 | tutmadı
+evTüm·1y·son40·u25≥0.70 & depTüm·1y·son40·u15≥0.38 | 19 (197) | 25 (4) | nan (0) | 25 (4) | 0.07 | tutmadı
+evEvde·6ay·son10·gol≤1.70 & lig·1ay·00≥0.16 | 19 (154) | 14 (14) | 0 (1) | 13 (15) | 0.26 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son10·u25≥0.70 | 19 (574) | 17 (36) | 14 (14) | 16 (50) | 0.87 | TUTTU
+lig·2ay·gol≤2.09 & evEvde·6ay·son10·gol≤2.10 | 19 (580) | 21 (33) | 0 (6) | 18 (39) | 0.68 | tutmadı
+evEvde·4y·son20·gol≤1.90 & depTüm·10hf·son10·gol≤1.70 | 21 (52) | 17 (6) | 0 (4) | 10 (10) | 0.17 | tutmadı
+depTüm·1y·son40·00≥0.15 & evEvde·1y·son20·u15≥0.45 | 19 (187) | 0 (8) | 10 (10) | 6 (18) | 0.31 | tutmadı
+depDepte·1y·son20·00≥0.20 & lig·2ay·00≥0.15 | 19 (144) | 14 (7) | 0 (1) | 12 (8) | 0.14 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depTüm·4y·son40·00≥0.15 | 19 (155) | 0 (5) | 0 (6) | 0 (11) | 0.19 | tutmadı
+lig·6ay·gol≤2.19 & depDepte·1y·son20·00≥0.20 | 19 (247) | 24 (17) | nan (0) | 24 (17) | 0.30 | tutmadı
+evTüm·1y·son40·gol≤1.98 & depDepte·4y·son20·00≥0.20 | 20 (128) | 29 (7) | nan (0) | 29 (7) | 0.12 | tutmadı
+lig·2ay·gol≤2.09 & evEvde·6ay·son10·u25≥0.80 | 19 (318) | 20 (15) | 0 (1) | 19 (16) | 0.28 | tutmadı
+depTüm·4y·son40·00≥0.15 & evEvde·1y·son20·u15≥0.45 | 19 (215) | 8 (13) | 8 (13) | 8 (26) | 0.45 | tutmadı
+evTüm·6ay·son20·gol≤2.05 & depDepte·4y·son20·00≥0.20 | 19 (199) | 15 (20) | 33 (6) | 19 (26) | 0.45 | TUTTU
+lig·1y·00≥0.12 & evEvde·1y·son20·u25≥0.75 | 19 (210) | 14 (14) | 0 (6) | 10 (20) | 0.35 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·4y·son40·u25≥0.62 | 20 (96) | 7 (15) | 20 (10) | 12 (25) | 0.43 | tutmadı
+evTüm·1y·son40·gol≤1.98 & depTüm·4y·son40·u15≥0.40 | 19 (194) | 18 (11) | nan (0) | 18 (11) | 0.19 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·6ay·son10·u25≥0.70 | 19 (564) | 17 (36) | 0 (4) | 15 (40) | 0.69 | tutmadı
+evTüm·1y·son40·gol≤1.98 & depTüm·1y·son40·00≥0.17 | 20 (107) | 0 (2) | nan (0) | 0 (2) | 0.03 | tutmadı
+evTüm·1y·son40·gol≤1.98 & lig·10hf·gol≤2.25 | 19 (363) | 20 (15) | nan (0) | 20 (15) | 0.26 | tutmadı
+depTüm·4y·son40·00≥0.15 & evEvde·1y·son20·u25≥0.70 | 19 (265) | 0 (16) | 0 (10) | 0 (26) | 0.45 | tutmadı
+evEvde·4y·son20·gol≤1.90 & depTüm·1y·son40·00≥0.15 | 19 (200) | 0 (8) | 0 (5) | 0 (13) | 0.23 | tutmadı
+evEvde·1y·son20·u25≥0.75 & depDepte·1y·son20·00≥0.20 | 20 (80) | 0 (1) | 0 (4) | 0 (5) | 0.09 | tutmadı
+lig·2ay·gol≤2.24 & evTüm·1y·son40·u15≥0.43 | 19 (315) | 0 (8) | 0 (1) | 0 (9) | 0.16 | tutmadı
+depTüm·1y·son40·00≥0.15 & evEvde·6ay·son5·00≥0.40 | 20 (102) | 50 (6) | 0 (4) | 30 (10) | 0.17 | tutmadı
+depTüm·1y·son40·00≥0.15 & evEvde·1y·son5·00≥0.40 | 20 (102) | 50 (6) | 0 (4) | 30 (10) | 0.17 | tutmadı
+depTüm·1y·son40·00≥0.15 & evEvde·4y·son5·00≥0.40 | 20 (102) | 50 (6) | 0 (4) | 30 (10) | 0.17 | tutmadı
+evTüm·1y·son40·gol≤1.98 & depTüm·4y·son40·u15≥0.38 | 19 (255) | 18 (11) | 0 (1) | 17 (12) | 0.21 | tutmadı
+evTüm·1y·son40·gol≤1.98 & depTüm·4y·son40·00≥0.15 | 19 (206) | 29 (7) | 0 (1) | 25 (8) | 0.14 | tutmadı
+depDepte·1y·son20·00≥0.20 & lig·2ay·gol≤2.24 | 19 (299) | 24 (17) | 0 (1) | 22 (18) | 0.31 | tutmadı
+lig·6ay·gol≤2.19 & evEvde·6ay·son10·gol≤2.10 | 18 (660) | 20 (35) | 6 (16) | 16 (51) | 0.89 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·u15≥0.50 | 19 (392) | 11 (18) | 12 (8) | 12 (26) | 0.45 | tutmadı
+evTüm·6ay·son20·u15≥0.45 & evEvde·4y·son40·atamama≥0.38 | 19 (124) | 9 (32) | 0 (5) | 8 (37) | 0.64 | tutmadı
+lig·10hf·00≥0.15 & evEvde·6ay·son10·gol≤1.70 | 19 (217) | 10 (20) | 0 (3) | 9 (23) | 0.40 | tutmadı
+lig·6ay·gol≤2.19 & evEvde·1y·son20·u25≥0.70 | 19 (354) | 7 (28) | 0 (6) | 6 (34) | 0.59 | tutmadı
+lig·1y·gol≤2.16 & evEvde·6ay·son10·u25≥0.70 | 19 (562) | 17 (36) | 14 (14) | 16 (50) | 0.87 | TUTTU
+lig·2ay·gol≤2.09 & evTüm·1y·son40·u25≥0.70 | 19 (250) | 0 (3) | nan (0) | 0 (3) | 0.05 | tutmadı
+evEvde·1y·son20·gol≤1.90 & lig·10hf·00≥0.15 | 19 (146) | 0 (9) | nan (0) | 0 (9) | 0.16 | tutmadı
+lig·10hf·00≥0.15 & evTüm·1y·son40·u15≥0.43 | 19 (157) | 0 (6) | 0 (2) | 0 (8) | 0.14 | tutmadı
+lig·4y·gol≤2.16 & evEvde·6ay·son5·00≥0.40 | 19 (294) | 23 (43) | 19 (21) | 22 (64) | 1.11 | TUTTU
+lig·4y·gol≤2.16 & evEvde·1y·son5·00≥0.40 | 19 (294) | 23 (43) | 19 (21) | 22 (64) | 1.11 | TUTTU
+lig·4y·gol≤2.16 & evEvde·4y·son5·00≥0.40 | 19 (294) | 23 (43) | 19 (21) | 22 (64) | 1.11 | TUTTU
+lig·10hf·gol≤2.09 & evEvde·4y·son20·u15≥0.45 | 19 (431) | 16 (91) | 12 (17) | 16 (108) | 1.88 | tutmadı
+evTüm·6ay·son20·u25≥0.70 & depDepte·4y·son20·00≥0.20 | 19 (179) | 20 (10) | 14 (7) | 18 (17) | 0.30 | TUTTU
+lig·6ay·gol≤2.19 & evEvde·6ay·son5·00≥0.40 | 19 (316) | 23 (43) | 17 (23) | 21 (66) | 1.15 | TUTTU
+lig·1y·00≥0.12 & evEvde·1y·son20·gol≤1.90 | 19 (234) | 0 (15) | 0 (5) | 0 (20) | 0.35 | tutmadı
+evTüm·6ay·son20·gol≤1.85 & depDepte·4y·son20·00≥0.20 | 19 (108) | 25 (4) | 0 (3) | 14 (7) | 0.12 | tutmadı
+lig·4y·00≥0.12 & evEvde·6ay·son10·u15≥0.50 | 19 (388) | 11 (18) | 12 (8) | 12 (26) | 0.45 | tutmadı
+evTüm·1y·son40·00≥0.17 & evEvde·1y·son10·u25≥0.80 | 19 (196) | 8 (12) | 0 (1) | 8 (13) | 0.23 | tutmadı
+evTüm·1y·son40·00≥0.17 & evEvde·4y·son10·u25≥0.80 | 19 (196) | 8 (12) | 0 (1) | 8 (13) | 0.23 | tutmadı
+evEvde·4y·son20·u25≥0.70 & evTüm·6ay·son20·00≥0.20 | 19 (251) | 3 (31) | 0 (5) | 3 (36) | 0.63 | tutmadı
+evTüm·1y·son40·u25≥0.70 & lig·10hf·00≥0.13 | 19 (284) | 0 (4) | 0 (2) | 0 (6) | 0.10 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·6ay·son5·00≥0.40 | 19 (306) | 23 (43) | 15 (13) | 21 (56) | 0.97 | TUTTU
+lig·10hf·gol≤2.25 & depDepte·1y·son20·00≥0.20 | 19 (312) | 24 (17) | 0 (1) | 22 (18) | 0.31 | tutmadı
+lig·1ay·gol≤2.04 & evEvde·6ay·son10·gol≤1.70 | 19 (257) | 9 (11) | nan (0) | 9 (11) | 0.19 | tutmadı
+depDepte·1y·son20·00≥0.20 & evEvde·4y·son20·u25≥0.70 | 19 (180) | 0 (12) | 0 (7) | 0 (19) | 0.33 | tutmadı
+evEvde·1y·son20·gol≤1.90 & lig·1ay·gol≤2.04 | 19 (158) | 0 (8) | nan (0) | 0 (8) | 0.14 | tutmadı
+lig·1ay·gol≤2.04 & depDepte·1y·son20·00≥0.20 | 19 (158) | 20 (15) | nan (0) | 20 (15) | 0.26 | tutmadı
+lig·10hf·00≥0.15 & depDepte·1y·son20·00≥0.20 | 19 (158) | 25 (8) | 0 (1) | 22 (9) | 0.16 | tutmadı
+lig·1ay·gol≤2.04 & evEvde·6ay·son10·gol≤2.10 | 18 (483) | 17 (36) | 0 (6) | 14 (42) | 0.73 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·6ay·son10·gol≤1.90 | 18 (461) | 18 (22) | 0 (1) | 17 (23) | 0.40 | tutmadı
+lig·6ay·gol≤2.19 & evTüm·1y·son40·gol≤1.98 | 19 (329) | 20 (15) | nan (0) | 20 (15) | 0.26 | tutmadı
+depTüm·1y·son40·00≥0.17 & evEvde·1y·son20·u15≥0.45 | 19 (103) | 0 (1) | 0 (3) | 0 (4) | 0.07 | tutmadı
+lig·10hf·gol≤2.09 & evEvde·1y·son5·00≥0.40 | 19 (307) | 23 (43) | 15 (13) | 21 (56) | 0.97 | TUTTU
+lig·10hf·gol≤2.09 & evEvde·4y·son5·00≥0.40 | 19 (307) | 23 (43) | 15 (13) | 21 (56) | 0.97 | TUTTU
+evEvde·1y·son20·u25≥0.75 & lig·6ay·00≥0.11 | 19 (263) | 14 (14) | 0 (6) | 10 (20) | 0.35 | tutmadı
+lig·4y·00≥0.12 & evEvde·6ay·son10·u25≥0.80 | 19 (324) | 20 (15) | 17 (6) | 19 (21) | 0.36 | TUTTU
+evEvde·4y·son20·gol≤1.90 & lig·10hf·gol≤2.25 | 18 (556) | 15 (102) | 10 (67) | 13 (169) | 2.94 | tutmadı
+evEvde·1y·son20·u25≥0.75 & lig·1ay·00≥0.14 | 19 (164) | 18 (11) | 0 (9) | 10 (20) | 0.35 | tutmadı
+lig·10hf·00≥0.13 & evTüm·1y·son40·u15≥0.43 | 19 (280) | 13 (15) | 0 (3) | 11 (18) | 0.31 | tutmadı
+evEvde·6ay·son10·u25≥0.80 & lig·1ay·00≥0.16 | 19 (164) | 8 (12) | 0 (2) | 7 (14) | 0.24 | tutmadı
+lig·10hf·gol≤2.09 & evTüm·1y·son40·u25≥0.70 | 19 (258) | 0 (4) | nan (0) | 0 (4) | 0.07 | tutmadı
+lig·1y·gol≤2.16 & evEvde·1y·son20·u25≥0.75 | 19 (247) | 14 (14) | 0 (7) | 10 (21) | 0.36 | tutmadı
+evTüm·1y·son40·u25≥0.70 & evEvde·6ay·son5·00≥0.40 | 19 (142) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evTüm·1y·son40·u25≥0.70 & evEvde·1y·son5·00≥0.40 | 19 (142) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+evTüm·1y·son40·u25≥0.70 & evEvde·4y·son5·00≥0.40 | 19 (142) | 0 (1) | nan (0) | 0 (1) | 0.02 | tutmadı
+lig·6ay·gol≤2.19 & evEvde·1y·son5·00≥0.40 | 18 (319) | 23 (43) | 17 (23) | 21 (66) | 1.15 | TUTTU
+lig·6ay·gol≤2.19 & evEvde·4y·son5·00≥0.40 | 18 (319) | 23 (43) | 17 (23) | 21 (66) | 1.15 | TUTTU

@@ -1,0 +1,46 @@
+{
+ "MS05A": {
+  "denenen": 19,
+  "gecen": 0,
+  "zincirler": [],
+  "uyum": [
+   {
+    "sinif": 1,
+    "uyum": 0.8,
+    "egitim": NaN,
+    "y1": NaN,
+    "y2": NaN,
+    "hf": 0.0,
+    "taban": 6.5
+   },
+   {
+    "sinif": 1,
+    "uyum": 0.9,
+    "egitim": NaN,
+    "y1": NaN,
+    "y2": NaN,
+    "hf": 0.0,
+    "taban": 6.5
+   },
+   {
+    "sinif": 1,
+    "uyum": 0.95,
+    "egitim": NaN,
+    "y1": NaN,
+    "y2": NaN,
+    "hf": 0.0,
+    "taban": 6.5
+   },
+   {
+    "sinif": 1,
+    "uyum": 1.0,
+    "egitim": NaN,
+    "y1": NaN,
+    "y2": NaN,
+    "hf": 0.0,
+    "taban": 6.5
+   }
+  ],
+  "test_hafta": 57.1
+ }
+}
