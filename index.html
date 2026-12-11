@@ -113,11 +113,9 @@ a{color:var(--acc2)}
 .hint{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;border-color:var(--acc)}
 .det{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;cursor:default}.det .chips{margin:6px 0}
 .foot{display:flex;justify-content:space-between;align-items:center}.more{font-size:10px;color:var(--acc2)}
-.pk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:start;border-radius:9px;padding:8px;margin-top:6px;font-size:13px;background:var(--panel2);border-left:3px solid transparent}
-.pk-row.on{border-left-color:var(--acc);background:var(--tint2,var(--panel2))}
-.pk-row .pt,.pkf{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
-.pk-row .pkt{color:var(--green);font-weight:800;text-align:right}
-.pk-row .ib{justify-self:end}.pkgh{cursor:pointer}.pkgh .vs{margin:6px 0}.mc .pkgh .meta{flex-wrap:wrap}.mc .pkgh .meta .lg{white-space:normal;overflow-wrap:anywhere}
+.pkf{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.pkgh{cursor:pointer}.pkgh .vs{margin:6px 0}.mc .pkgh .meta{flex-wrap:wrap}.mc .pkgh .meta .lg{white-space:normal;overflow-wrap:anywhere}
+.pick-card{margin:8px 0 0;cursor:default}.pick-card.pick-active{border-color:var(--acc)}
 .pkm{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:12px 12px 90px}.pkm .pkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pk-act{display:block;width:100%;text-align:left;font-size:12px;margin-bottom:8px}
 .mrow{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center;background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:4px;font-size:12px}
@@ -1460,12 +1458,30 @@ function pickRes(q,m){
 }
 function pickTick(q,m){let r=pickRes(q,m);return r===null||r===undefined?"":tickHtml(r,m);}
 function pkSc(q){return q.tot!=null?q.tot:q.pct!=null?q.pct:-1;}
+function savedCardDetail(q){
+ const card=q.card||{};
+ const opts=Array.isArray(card.options)?card.options:[];
+ return `<div class="det">
+ <div class="pnote">${esc(q.code||pn(q.b||""))}${q.f?" · "+esc(q.f):""}</div>
+ ${card.sample?`<div class="small">${esc(card.sample)} maç tuttu</div>`:""}
+ ${opts.length?`<div class="opts"><div class="olbl">${card.score?"Uyumlu tahminler":"Olası seçenekler"}</div>${opts.map(o=>`<div class="opt"><b>${segHtml(o.txt)}</b><span>${esc(o.code)}</span><i>%${(+o.pct).toFixed(1)}</i></div>`).join("")}</div>`:""}
+ </div>`;
+}
+function pkDetailToggle(k){
+ const q=psel[k];if(!q)return;
+ ui.pkDetail=ui.pkDetail===q?null:q;
+ renderPicks();
+}
 function pkRow(q,k,m){
- return `<div class="pk-row ${q.on?"on":""}" onclick="pickOn(${k})">
- <span><span class="pt">${esc(tgtName(q.t))}</span><span class="pseg">${q.txt?segHtml(q.txt):""}</span>${pickTick(q,m)}</span>
- <span class="pkt">${q.tot!=null?"Toplam %"+(+q.tot).toFixed(1):""}</span>
- <span class="pkf">${q.pct!=null?"Kendi %"+(+q.pct).toFixed(1)+" · ":""}${esc(q.code||pn(q.b||""))}${q.f?" · "+esc(q.f):""}</span>
- <button class="ib" aria-label="Seçimi kaldır" onclick="event.stopPropagation();pickDel(${k})">✕</button></div>`;
+ const open=ui.pkDetail===q;
+ return `<div class="mc pick-card ${q.on?"pick-active":""}">
+ <div class="meta"><span class="lg">${esc(tgtName(q.t))}</span>${q.tot!=null?`<span class="tot" title="Toplam başarı">% ${(+q.tot).toFixed(1)}</span>`:""}</div>
+ ${q.card?.score?`<div class="pl mk"><span class="pseg">${segHtml(q.card.score)}</span></div>`:""}
+ <div class="pl mk"><span class="pseg">${q.txt?segHtml(q.txt):""}</span>${q.pct!=null?`<span class="pp" title="Kendi başarısı">%${(+q.pct).toFixed(1)}</span>`:""}${pickTick(q,m)}</div>
+ <div class="foot2"><button class="ib${q.on?" on":""}" onclick="pickOn(${k})">${q.on?"Aktif":"Pasif"}</button>
+ <button class="ib more" aria-expanded="${open}" onclick="pkDetailToggle(${k})">${open?"▲ Kapat":"▼ Kart detayı"}</button>
+ <button class="star on" aria-label="Seçimi kaldır" onclick="pickDel(${k})">★</button></div>
+ ${open?savedCardDetail(q):""}</div>`;
 }
 function pickGroup(m){
  let id=fixtureId(m),rows=psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id).sort((a,b)=>pkSc(b[0])-pkSc(a[0])||(b[0].pct??-1)-(a[0].pct??-1));
@@ -1522,7 +1538,10 @@ function pickIdx(id){let m=findMatch(id),c=pkCtx(m);if(!c)return -1;return psel.
 function togglePick(id){let m=findMatch(id),c=pkCtx(m);if(!c){toast("Bu maçta seçilecek tahmin yok");return;}
  let i=psel.findIndex(q=>pkSig(q.id,q.b,q.t,q.f)===pkSig(id,c.b.base,c.b.t,c.f));
  if(i>=0){psel.splice(i,1);toast("Seçim çıkarıldı");}
- else{let b=c.b,[ht,ft]=pairs(b,b.t)||[];let pred={ht:ht?{h:ht[0],a:ht[1]}:null,ft:ft?{h:ft[0],a:ft[1]}:null,mr:true};psel.push({id,t:b.t,b:b.base,code:b.cons?b.base:pn(b.base),pred,txt:predTxt(b,b.t),pct:c.pct,tot:c.tot,n:c.n,f:c.f,on:false,at:Date.now()});toast("★ Seçildi: "+tgtName(b.t)+" · "+predTxt(b,b.t));}
+ else{let b=c.b,[ht,ft]=pairs(b,b.t)||[];let pred={ht:ht?{h:ht[0],a:ht[1]}:null,ft:ft?{h:ft[0],a:ft[1]}:null,mr:true};const options=b.cons?b.cons.result.rows.map(a=>({txt:a.txt,code:pn(a.base),pct:a.r.pct})):
+   (cardShow().opt?altOpts(m,b).map(a=>({txt:predTxt(a.p,a.t),code:pn(a.p.base),pct:a.r.pct})):[]);
+  const card={score:b.cons?predTxt(b,"hfs"):"",sample:b.r.nn?b.r.nh+"/"+b.r.nn:"",options};
+  psel.push({id,card,t:b.t,b:b.base,code:b.cons?b.base:pn(b.base),pred,txt:predTxt(b,b.t),pct:c.pct,tot:c.tot,n:c.n,f:c.f,on:false,at:Date.now()});toast("★ Seçildi: "+tgtName(b.t)+" · "+predTxt(b,b.t));}
  syncPicks();renderCur();}
 function pickOn(k){let q=psel[k];if(!q)return;q.on=!q.on;syncPicks();renderPicks();}
 function pickDel(k){psel.splice(k,1);syncPicks();renderCur();}
