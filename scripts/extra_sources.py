@@ -472,7 +472,7 @@ def espn_days(log, days=10):
             log.append(f"ESPN gün {d}: HATA {e}"); continue
         by = {}
         for ev in j.get("events", []):
-            m = re.search(r"/league/([^/\"?]+)", " ".join(l.get("href", "") for l in ev.get("links", [])))
+            m = re.search(r"/league/([^/\"?\s]+)", " ".join(l.get("href", "") for l in ev.get("links", [])))
             by.setdefault(m.group(1) if m else "diger", []).append(ev)
         for slug, evs in by.items():
             got = espn_parse({"leagues": [{"name": slug}], "events": evs}, slug)
@@ -493,7 +493,7 @@ def espn_rows(log):
             d, t = utc_to_row_date(x["date"])
             if not d: continue
             ht = x.get("ht") or [None, None]; n_ht += ht[0] is not None
-            rows.append([d, t, x["g"], x["h"], x["a"], ht[0], ht[1], x["ft"][0], x["ft"][1]])
+            rows.append([d, t, x["g"].replace(" https:", "").strip(), x["h"], x["a"], ht[0], ht[1], x["ft"][0], x["ft"][1]])
     log.append(f"ESPN arşiv: {len(rows)} maç ({n_ht} İY'li)")
     return rows
 

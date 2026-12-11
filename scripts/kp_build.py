@@ -3,12 +3,15 @@ Kullanım: python3 scripts/kp_build.py   (scripts/kp/ klasöründeki kaynaklar; 
 import json, re, glob, os
 D = os.path.join(os.path.dirname(__file__), 'kp'); IDX = os.path.join(os.path.dirname(__file__), '..', 'index.html')
 P = []
-LBL = [('MS skor ', 'MSskor'), ('İY skor ', 'IYskor'), ('İY/MS ', 'IYMS'), ('İY A/Ü ', 'IYAU'), ('MS A/Ü ', 'MSAU'), ('İYS ', 'IYS'), ('MS ', 'MS')]
+LBL = [('İY+MS skor ', 'IYMSskor'), ('MS skor ', 'MSskor'), ('İY skor ', 'IYskor'), ('İY/MS ', 'IYMS'), ('İY A/Ü ', 'IYAU'), ('MS A/Ü ', 'MSAU'), ('İYS ', 'IYS'), ('MS ', 'MS')]
 den = json.load(open(f'{D}/kesif_denklem.json'))
 MOD = json.load(open(f'{D}/kesif_modeller.json')) if os.path.exists(f'{D}/kesif_modeller.json') else {}
+if os.path.exists(f'{D}/zayif_denklem.json'):   # zayıf ama dönemsel ürünler (kullanıcı önceliği: 2/1, 1/2, İY/MS 0/0, İY 0.5 Alt); kesif.py KESIF_ZAYIF
+    den.update(json.load(open(f'{D}/zayif_denklem.json')))
+    MOD.update(json.load(open(f'{D}/zayif_modeller.json')))
 USED = set()
 rows = {}
-for l in open(f'{D}/kesif_sonuc.md', encoding='utf8'):
+for l in [*open(f'{D}/kesif_sonuc.md', encoding='utf8'), *(open(f'{D}/zayif_sonuc.md', encoding='utf8') if os.path.exists(f'{D}/zayif_sonuc.md') else [])]:
     c = [x.strip() for x in l.strip().strip('|').split('|')]
     if len(c) >= 7 and c[1] in den: rows[c[1]] = c
 def num(s): return [float(x) for x in re.findall(r'[\d.]+', s)]

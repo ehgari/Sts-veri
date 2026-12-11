@@ -87,3 +87,17 @@ Bekleyenler: DEVIR.md §5 (öncelik: telefonda sıfır ağır hesap, zayıf tür
 ## Arşiv (proje silinse de kaybolmasın)
 - `arsiv/proje-dosyalari/` — eski proje klasörü (analiz betikleri, tutarlılık/matris test çıktıları, taslaklar, eski github betikleri). Kök dizindeki canlı kodla aynı olmayan her şey burada.
 - `arsiv/hafiza/` — proje hafıza notlarının birebir kopyası (MEMORY.md dizin; kurallar, protokol tanımları, bulgular, bekleyenler, veri kaynakları). Yeni oturum önce `arsiv/hafiza/MEMORY.md` ve `bekleyenler.md` sonunu okumalı.
+
+## 7. Güncelleme (2026-12-11, PR: #35-#38 birleşik + zayıf dönüşüm ürünleri)
+- **2/1, 1/2, İY/MS 0/0, İY 0.5 Alt ürünleri EKLENDİ** (kullanıcı önceliği; "taban üstü değil" diye elenmez). Kaynak `scripts/kp/zayif_*` (kesif.py `KESIF_ZAYIF` + `KESIF_CLS`), `kp_build.py` bunları KPDATA'ya katar; kodda "ZAYIF" yazar, uygulamada "zayıf" görünür. Veri sayısı (35.882 İY'li maç): 2/1 = 1012, 1/2 = 826, 0/0 = 5319 ("veri yok" iddiası yanlıştı).
+- Geriye dönük test: `node scripts/geriye_test.js sts-data.json "IYMS:2/1,IYMS:1/2,IYMS:X/X,IYAU:0.5A" cikti.md hepsi`. Sızıntısız (KP_CUT 2025-11-06 sonrası).
+- Filtre denetimi: `node scripts/filtre_denetim.js sts-data.json` (25 tür, 0 hata).
+- Çoklu Tür filtresi: Tür penceresi → "Çoklu seçim…"; hepsi tam renk, bir kısmı silik (.mtp), hiçbiri gizli. Maç Havuzu'nda.
+- Kadın ligi: `isim_esle.tag_women` takım adına " (K)" ekler (Guadalajara/Monterrey karışmaz); veri Action'ı çalışınca geçerli.
+- İY verisi olmayan ligler (İsveç, Finlandiya, İsviçre, Romanya): bu ligler için İY verisi veride YOK (doğrulandı); yeni ücretsiz İY kaynağı ARANMADI, eksik duruyor. Bu liglerde İY/MS ve İY türleri üretilemez.
+
+## 8. Güncelleme (tür kapsamı, PR: bu dal)
+- Keşif artık HER sınıf için ürün verir: `KESIF_ZAYIF=ALL` (taban üstü olmasa da dönemsel en iyi; "zayıf" etiketi). Yeni tür: **İY+MS skor** (`IYMSskor`, 20 sınıf, örn. 0-0/0-0). Ürün sayısı 154 → 284; tüm 75 sınıfın en az 1 ürünü var (MS skor 0-0 hariç hepsi 1+ keşif ürünü).
+- Tür/sınıf başına sızıntısız tablo: `docs/TUR_KAPSAM.md` (n, isabet, taban). KP_CUT 2025-11-09 (eğitim sonu).
+- Çalıştırma: `.github/workflows/tur.yml` (main'e birleşince Actions'tan elle; yerelde `python3 scripts/kesif.py build/run/rapor`, scikit-learn==1.5.2). Sonra `python3 scripts/kp_build.py`.
+- Yapılmayanlar: toplam başarı formülü karşılaştırması, ana üreteç sürekli tarama/artımlı, yeni etken kombinasyonu üreten üreteç. %90 MS/İY: sızıntısız testte yalnız belirli alt kümelerde çıktı (tabloya bak), genel olarak çıkmadı.

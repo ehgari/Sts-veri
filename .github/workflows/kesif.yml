@@ -48,6 +48,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "o_*", path: kx, merge-multiple: true }
       - run: python scripts/kesif.py rapor kx
+        env:
+          KESIF_ZAYIF: "IYMS2/1,IYMS1/2,IYMSX/X,IYAU0.5A"   # zayıf ama dönemsel ürünler de eklenir (kullanıcı önceliği)
       - uses: actions/upload-artifact@v4
         with: { name: kesif_sonuc, path: "kx/kesif_*", retention-days: 90 }
       - name: Sonucu kesif dalina yaz
