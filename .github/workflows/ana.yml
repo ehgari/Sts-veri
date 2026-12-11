@@ -2,8 +2,12 @@ name: Ana uretec (dongu + kapsam)
 on:
   workflow_dispatch:
     inputs:
-      tam: { description: "1 = once tum urecleri de calistir (agir)", default: "0" }
-      tur: { description: "En fazla tur", default: "6" }
+      tam:
+        description: "1 = once tum urecleri de calistir (agir)"
+        default: "0"
+      tur:
+        description: "En fazla tur"
+        default: "6"
 permissions:
   contents: write
 concurrency:
@@ -16,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with:
+          node-version: "20"
       - name: Veri dalindan al
         run: |
           git fetch --depth=1 origin data
