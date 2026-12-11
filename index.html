@@ -762,8 +762,8 @@ async function clearStatCache(){memStats.clear();genSC.clear();SCAN=null;bestCac
 let sysTok=0,sysCache={};
 async function updateSys(){let k=sigNow()+"|"+F.type+"|"+F.leagueOn+"|"+(settings.dataGenerated||"")+"|"+matches.length+"|"+(F.period||""),el=$("sysRow");if(!el)return;
  let tok=++sysTok,L=filteredMatches().filter(isFinished),h=0,n=0,ps=0,k2=k+"|"+L.length+"|"+(L[0]?L[0].id:"")+"|"+(L.length?L[L.length-1].id:"")+"|"+ui.day+"|"+(ui.league||"")+"|"+(ui.exact?1:0);if(sysCache[k2]){el.innerHTML=sysCache[k2];return;}el.textContent="Başarı hesaplanıyor...";
- for(let i=0;i<L.length;i++){let m=L[i],b=bestFor(m);if(b){let r=evalType(b,m,b.t);if(r===true)h++;if(r===true||r===false){n++;let pl=pooledFor(m,b);ps+=pl?pl.pct:b.r.pct;}}if(i%25===24){await tick();if(tok!==sysTok)return;}}
- let t=n?`<b>Sistem başarısı %${(h/n*100).toFixed(1)}</b> <span style="opacity:.7">(${h}/${n} biten maç tuttu · kartların ort. beklentisi %${(ps/n).toFixed(1)} · kartta gösterilen en iyi protokol${ui.capped?" · en yakın 400 maç":""})</span>`:"Sistem başarısı: ölçülecek biten maç yok";
+ for(let i=0;i<L.length;i++){let m=L[i],b=exOn()?exactFor(m,1):bestFor(m);if(b){let r=evalType(b,m,b.t);if(r===true)h++;if(r===true||r===false){n++;let pl=pooledFor(m,b);ps+=pl?pl.pct:b.r.pct;}}if(i%25===24){await tick();if(tok!==sysTok)return;}}
+ let t=n?`<b>Sistem başarısı %${(h/n*100).toFixed(1)}</b> <span style="opacity:.7">(${h}/${n} biten maç tuttu · kartların ort. beklentisi %${(ps/n).toFixed(1)} · ${exOn()?"tam isabet için öne çıkan protokol":"kartta gösterilen en iyi protokol"}${ui.capped?" · en yakın 400 maç":""})</span>`:"Sistem başarısı: ölçülecek biten maç yok";
  sysCache[k2]=t;el.innerHTML=t;}
 function finishStats(){setTimeout(()=>{updateSys().catch(()=>{});},50);
  $("statAnalyzed").textContent=(statInfo.count||0).toLocaleString("tr-TR");
@@ -829,7 +829,7 @@ function bestFor(m,t,noSel){
 }
 const exCache=new Map();
 /* Tam isabet: biten maçta o maçı TAM tutan herhangi bir protokol (en üstteki olmak zorunda değil); bekleyen/canlı maçta en yüksek başarılı protokolün tam skoru (ihtimal) */
-function exactFor(m){let k=String(m.id);if(exCache.has(k))return exCache.get(k);let TS=F.type==="hs"?["hs"]:F.type==="fs"?["fs"]:["fs","hs"],L=statLeague(m),fin=isFinished(m),best=null;
+function exactFor(m,pre){let k=(pre?"p":"")+String(m.id);if(exCache.has(k))return exCache.get(k);let TS=F.type==="hs"?["hs"]:F.type==="fs"?["fs"]:["fs","hs"],L=statLeague(m),fin=!pre&&isFinished(m),best=null;
  for(const p of predsFor(m).values())for(const u of TS){let P=pairs(p,u);if(!P||!(u==="hs"?P[0]:P[1]))continue;if(!allowed(p.base,u))continue;let r=rateM(p,u,L);if(r.low)continue;if(fin&&evalType(p,m,u)!==true)continue;
   if(!best||r.score>best.r.score||(r.score===best.r.score&&r.tot>best.r.tot))best={...p,r,t:u,xh:fin,xe:1};}
  /* 16.1: bekleyen/canlı maçta "Tam isabet ihtimali" sadece GÜÇLÜ ise: en az K temel protokol (1-9 + X/L/Ş seti, üreteç değil) aynı skoru vermeli.
