@@ -3,7 +3,7 @@ Kullanım: python3 scripts/kp_build.py   (scripts/kp/ klasöründeki kaynaklar; 
 import json, re, glob, os
 D = os.path.join(os.path.dirname(__file__), 'kp'); IDX = os.path.join(os.path.dirname(__file__), '..', 'index.html')
 P = []
-LBL = [('MS skor ', 'MSskor'), ('İY skor ', 'IYskor'), ('İY/MS ', 'IYMS'), ('İY A/Ü ', 'IYAU'), ('MS A/Ü ', 'MSAU'), ('İYS ', 'IYS'), ('MS ', 'MS')]
+LBL = [('İY+MS skor ', 'IYMSskor'), ('MS skor ', 'MSskor'), ('İY skor ', 'IYskor'), ('İY/MS ', 'IYMS'), ('İY A/Ü ', 'IYAU'), ('MS A/Ü ', 'MSAU'), ('İYS ', 'IYS'), ('MS ', 'MS')]
 den = json.load(open(f'{D}/kesif_denklem.json'))
 MOD = json.load(open(f'{D}/kesif_modeller.json')) if os.path.exists(f'{D}/kesif_modeller.json') else {}
 if os.path.exists(f'{D}/zayif_denklem.json'):   # zayıf ama dönemsel ürünler (kullanıcı önceliği: 2/1, 1/2, İY/MS 0/0, İY 0.5 Alt); kesif.py KESIF_ZAYIF

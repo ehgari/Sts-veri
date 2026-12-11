@@ -95,3 +95,9 @@ Bekleyenler: DEVIR.md §5 (öncelik: telefonda sıfır ağır hesap, zayıf tür
 - Çoklu Tür filtresi: Tür penceresi → "Çoklu seçim…"; hepsi tam renk, bir kısmı silik (.mtp), hiçbiri gizli. Maç Havuzu'nda.
 - Kadın ligi: `isim_esle.tag_women` takım adına " (K)" ekler (Guadalajara/Monterrey karışmaz); veri Action'ı çalışınca geçerli.
 - İY verisi olmayan ligler (İsveç, Finlandiya, İsviçre, Romanya): bu ligler için İY verisi veride YOK (doğrulandı); yeni ücretsiz İY kaynağı ARANMADI, eksik duruyor. Bu liglerde İY/MS ve İY türleri üretilemez.
+
+## 8. Güncelleme (tür kapsamı, PR: bu dal)
+- Keşif artık HER sınıf için ürün verir: `KESIF_ZAYIF=ALL` (taban üstü olmasa da dönemsel en iyi; "zayıf" etiketi). Yeni tür: **İY+MS skor** (`IYMSskor`, 20 sınıf, örn. 0-0/0-0). Ürün sayısı 154 → 284; tüm 75 sınıfın en az 1 ürünü var (MS skor 0-0 hariç hepsi 1+ keşif ürünü).
+- Tür/sınıf başına sızıntısız tablo: `docs/TUR_KAPSAM.md` (n, isabet, taban). KP_CUT 2025-11-09 (eğitim sonu).
+- Çalıştırma: `.github/workflows/tur.yml` (main'e birleşince Actions'tan elle; yerelde `python3 scripts/kesif.py build/run/rapor`, scikit-learn==1.5.2). Sonra `python3 scripts/kp_build.py`.
+- Yapılmayanlar: toplam başarı formülü karşılaştırması, ana üreteç sürekli tarama/artımlı, yeni etken kombinasyonu üreten üreteç. %90 MS/İY: sızıntısız testte yalnız belirli alt kümelerde çıktı (tabloya bak), genel olarak çıkmadı.
