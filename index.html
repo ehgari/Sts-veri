@@ -783,6 +783,33 @@ function lazyS(jl){const S={};for(const lk in jl){const raw=jl[lk],fix=v=>{Objec
   Object.defineProperty(S,lk,{enumerable:true,configurable:true,get(){return fix(JSON.parse(raw));},set:fix});}
  Object.defineProperty(S,"__raw",{value:jl,enumerable:false});return S;}
 function packS(S){const raw=S.__raw||{},o={};for(const lk of Object.keys(S)){let d=Object.getOwnPropertyDescriptor(S,lk);o[lk]=d.get&&raw[lk]!=null?raw[lk]:JSON.stringify(S[lk]);}return o;}
+/* A missing versioned cache must not hide already measured matches. */
+async function restoreMeasuredStats(per,win,online){
+ const name="S-"+per+"-"+win,generatedName="G-"+per;
+ const local=async key=>{try{return await IDB.pget(key);}catch(e){return null;}};
+ const valid=p=>p?.ver===PRE_VER&&p.S&&Number.isFinite(p.count)&&p.count>0;
+ let fixed=await local(name);
+ if(!valid(fixed)&&online)fixed=await preGet(name);
+ if(valid(fixed)){
+  let gen=GEN.at?await local(generatedName):null;
+  if(online&&GEN.at&&gen?.gat!==GEN.at)gen=await preGet(generatedName);
+  if(gen?.ver===PRE_VER&&gen.gat===GEN.at&&gen.generated===fixed.generated&&gen.S)mergeS(fixed.S,gen.S);
+  return {S:fixed.S,statInfo:{count:fixed.count,pre:true},cut:fixed.cut};
+ }
+ const suffix="|"+per+"|"+win;
+ const previous=(settings.scIdx||[]).filter(k=>k.endsWith(suffix)&&k.startsWith("p17|"+PRE_VER+"|")).reverse();
+ for(const key of previous){
+  let cached;try{cached=await IDB.kget("S|"+key);}catch(e){continue;}
+  if(!cached?.info?.count||(!cached.jl&&!cached.j))continue;
+  const Sx=cached.jl?lazyS(cached.jl):JSON.parse(cached.j);
+  for(const league of Object.keys(Sx)){
+   const rows=Sx[league];
+   for(const protocol of Object.keys(rows))if(isGen(protocol))delete rows[protocol];
+  }
+  return {S:Sx,statInfo:cached.info,cut:cached.cut};
+ }
+ return null;
+}
 async function getStats(per,win,force,local,quiet,cachedOnly){
  let key=statKeyOf(per,win);
  let c=null;if(!force){c=memStats.get(key)||null;if(!c){try{let k=await IDB.kget("S|"+key);if(k&&k.cut!=null&&(k.jl||k.j)){c={S:k.jl?lazyS(k.jl):JSON.parse(k.j),statInfo:k.info,cut:k.cut,rid:k.rid};if(!k.jl)IDB.kset("S|"+key,{jl:packS(c.S),info:c.statInfo,cut:c.cut,rid:c.rid}).catch(()=>{});}}catch(e){}}}
@@ -829,7 +856,8 @@ async function computeStats(force,local){
  const per=F.period,win=F.win,sig=sigNow(),req=++statsRequest;
  const cachedOnly=!(force||local||globalThis.HEADLESS);
  if(cachedOnly&&sig===statSig&&SW.has(win))return;
- const r=await requestStats(per,win,force,local,!!statSig,cachedOnly);
+ let r=await requestStats(per,win,force,local,!!statSig,cachedOnly);
+ if(!r&&cachedOnly&&matches.length&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
  if(req!==statsRequest||sig!==sigNow()||curPage==="picks"&&cachedOnly)return;
  const k=settings.dataVer+"|"+GEN.ver+"|"+per;
  if(force||local||swKey!==k){SW.clear();swKey=k;}
@@ -856,6 +884,7 @@ async function loadWins(tok,per,win,force,cachedOnly){
   if(tok!==swTok)return;
   if(SW.has(x))continue;
   let r=await requestStats(per,x,force,false,true,cachedOnly);
+  if(!r&&cachedOnly&&matches.length)r=await restoreMeasuredStats(per,x,false);
   if(tok!==swTok)return;
   if(r)SW.set(x,r.S);
  }
