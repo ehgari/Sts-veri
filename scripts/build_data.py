@@ -90,6 +90,7 @@ def main():
         except Exception as e: log.append(f"ESPN gün HATA {e}")
         add("ESPN", lambda: X.espn_rows(log))
         add("football-data ek ligler", lambda: X.fd_new(4, log))
+        add("openfootball ülke ligleri (İY)", lambda: X.openfootball_leagues(4, log, rows))
         try:
             import isim_esle; isim_esle.finalize(rows, FD_NAMES, log)
         except Exception as e: log.append(f"Ad birleştirme HATA {e}")
