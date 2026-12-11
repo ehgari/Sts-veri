@@ -247,11 +247,9 @@ h2{font-size:16px;margin:0 0 6px}h3{margin:0 0 5px}
   <div id="histStatus" class="small" style="margin-top:8px"></div>
  </div>
  <div class="card">
-  <h3>Tarama</h3>
-  <div class="steps">Tüm başarı hesapları ve üreteçler bu telefonda baştan yapılır (internet gerekmez). Veri çoksa uzun sürebilir.</div>
-  <div class="row"><button class="btn btn-acc" id="btnScan" onclick="askScan(0)">Tara</button><button class="btn btn-red" id="btnStop2" onclick="stopJob()" style="display:none">■ Durdur</button></div>
-  <div id="scanStatus" class="small" style="margin-top:8px"></div>
-  <div id="genBox" style="margin-top:8px"></div>
+  <h3>Hesap</h3>
+  <div class="small" id="calcStatus"></div>
+  <button id="btnRecalc" class="btn btn-acc" onclick="recalcNow()">Hesapla / Yenile</button>
  </div>
  <div class="card">
   <h3>Yedek</h3>
@@ -316,7 +314,7 @@ function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";c
 function setBusy(txt,p){$("busyText").textContent=txt;$("busyBar").style.width=(p==null?0:Math.round(p*100))+"%";}
 let stopReq=false;
 const tick=()=>new Promise((r,j)=>setTimeout(()=>stopReq?j(new Error("DURDURULDU")):r(),0));
-function jobUI(){let on=!!(genBusy||busy);if($("stopBtn"))$("stopBtn").style.display=on?"inline-flex":"none";if($("btnStop2"))$("btnStop2").style.display=on?"inline-flex":"none";}
+function jobUI(){let on=!!(genBusy||busy);if($("stopBtn"))$("stopBtn").style.display=on?"inline-flex":"none";if($("btnRecalc"))$("btnRecalc").disabled=on;}
 function stopJob(){if(!(genBusy||busy))return;stopReq=true;toast("Durduruluyor...");}
 const isStop=e=>e&&e.message==="DURDURULDU";
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -817,7 +815,7 @@ async function loadWins(tok,per,win,force){
   if(tok!==swTok)return;
   SW.set(x,r.S);
  }
- deltaOK=false;settings.calcAt=Date.now();storeSmall();renderPrefs();
+ deltaOK=false;settings.calcAt=Date.now();storeSmall();renderCalcStatus();
 }
 function memPut(key,r){memStats.delete(key);memStats.set(key,r);while(memStats.size>16)memStats.delete(memStats.keys().next().value);}
 async function clearStatCache(){++swTok;++statsRequest;pendingStats.clear();winsWait=false;memStats.clear();genSC.clear();SCAN=null;bestCache.clear();SW.clear();statSig="";swKey="";settings.scIdx=[];try{await IDB.kclear();}catch(e){}}
@@ -829,6 +827,7 @@ async function updateSys(){let k=sigNow()+"|"+F.type+"|"+F.leagueOn+"|"+(setting
  let t=n?`<b>Sistem başarısı %${(h/n*100).toFixed(1)}</b> <span style="opacity:.7">(${h}/${n} biten maç tuttu · kartların ort. beklentisi %${(ps/n).toFixed(1)} · ${exOn()?"tam isabet için öne çıkan protokol":"kartta gösterilen en iyi protokol"}${ui.capped?" · en yakın 400 maç":""})</span>`:"Sistem başarısı: ölçülecek biten maç yok";
  sysCache[k2]=t;el.innerHTML=t;try{let ks=Object.keys(sysCache);ks.slice(0,Math.max(0,ks.length-20)).forEach(x=>delete sysCache[x]);localStorage.setItem("STS_SYS_V2",JSON.stringify(sysCache));}catch(e){}}
 function finishStats(){
+ renderCalcStatus();
  $("statAnalyzed").textContent=(statInfo.count||0).toLocaleString("tr-TR");
  let per=PERIODS.find(p=>p[0]===F.period);
  setBusy(matches.length.toLocaleString("tr-TR")+" maç · son "+F.win+" maç · "+(per?per[1]:"")+(settings.lastUpdate?" · API: "+settings.lastUpdate:""),0);
@@ -1293,7 +1292,6 @@ function renderCur(){FPAGES.forEach(p=>dirty.add(p));renderPage(viewPage);}
 function renderStatNote(){let el=$("statNote");if(!el)return;let per=(PERIODS.find(p=>p[0]===F.period)||PERIODS[0])[1],dup=matches.filter(m=>m._dup).length,pend=matches.filter(m=>!m._dup&&!isFinished(m)).length;
  el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = yalnız son ${per} içinde biten ${(statInfo.count||0).toLocaleString("tr-TR")} maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).`;}
 function renderAll(){
- renderGenBox();
  $("statTotal").textContent=matches.length.toLocaleString("tr-TR");
  $("statUpcoming").textContent=matches.filter(m=>!m._dup&&isUpcoming(m)).length.toLocaleString("tr-TR");
  $("statFollowed").textContent=picks.length;
@@ -1419,10 +1417,6 @@ function renderProtocols(){
   (ui.uyOpen?`<div class="small">Aynı protokolün iki penceresi seçtiğin türde (MS skor, İY skor, İYS, MS 1X2, İY/MS, üst/alt, dönüşler) aynı sonucu veriyorsa yakalar (ör. EKDK son 5 = son 8; uluslararası ligde 4 ve 6). Kaydedince Maç Havuzu'nda filtre olur.</div><div class="row"><select id="uyP">${FAMS.map((f,p)=>`<option value="${p}">${esc(pn(f+"9").replace(/9$/,""))}</option>`).join("")}</select><select id="uyT">${UYT.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select><select id="uyA">${WINS.map(w=>`<option ${w===5?"selected":""}>${w}</option>`).join("")}</select><select id="uyB">${WINS.map(w=>`<option ${w===8?"selected":""}>${w}</option>`).join("")}</select></div><div class="row" style="flex-wrap:nowrap"><input id="uyN" placeholder="Ad (isteğe bağlı)"><button class="btn btn-acc" style="flex:0 0 90px" onclick="uyumAdd()">Kaydet</button></div>`+uyumRules().map(r=>`<div class="pl-row"><span><b>${esc(r.name)}</b><small>${esc(pn(FAMS[r.p]+"9").replace(/9$/,""))} · son ${r.a} = son ${r.b} · ${esc(TYPE_NAME[r.t||"fs"]||"MS skor")}</small></span><button class="ib" onclick="uyumDel('${r.id}')">✕</button></div>`).join(""):"")+`</div>`;
  $("protocolList").innerHTML=`<button class="btn" style="margin-bottom:8px" onclick="plOpen()">⚡ Seçilen protokoller (${plist.length}) · ★ Favori (${saved.length})</button>`+uyH+body;
 }
-function renderGenBox(){if(!$("genBox"))return;
- let cnt=GENS.map(g=>[GN[g]||g,GEN.list.filter(x=>x.g===g).length]);
- $("genBox").innerHTML=`<div class="gbox"><span><b>Üreteçler</b> · ${cnt.map(([g,n])=>`${g} ${n}`).join(" · ")}<br><span class="muted">${genBusy?"Çalışıyor...":GEN.at?"Son üretim: "+formatDateTime(new Date(GEN.at).toISOString())+(GEN.last?" · "+esc(gnTxt(GEN.last)):""):"Henüz üretilmedi"}</span></span>${genBusy||busy?`<button class="ib" onclick="stopJob()">■ Durdur</button>`:`<button class="ib" onclick="askScan()">Üret</button>`}</div>`;
-}
 /* GitHub'ın her gün ürettiği protokoller (gen.json): telefondakinden yeniyse alınır, çevrimdışı saklanır */
 /* Sonuç: "new" (yeni liste alındı), "same" (telefondaki zaten GitHub'ın son listesi), "fail" (ulaşılamadı). GitHub listesi her zaman önceliklidir */
 async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||navigator.onLine===false)return "fail";let u=(settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"gen.json";
@@ -1430,22 +1424,6 @@ async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||naviga
  if(GEN.src==="gh"&&GEN.at===j.at&&(GEN.rn==null||GEN.rn===j.list.length))return "same"; /* hız: telefona eklenen KP ürünleri yüzünden sayı hep farklı çıkıp her açılışta baştan tarama yapılıyordu */
  normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,rn:j.list.length,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh",std:j.std};genStd(GEN);
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
-/* Tara: internet varsa GitHub'ın günlük taramasını (ürünler + hazır başarılar) indirir, saniyeler sürer. İnternet yoksa her şey telefonda baştan taranır */
-function askScan(){if(genBusy||busy)return toast("Zaten çalışıyor");if(!confirm("Tarama / üretim başlasın mı? Uzun sürebilir; istersen ■ Durdur ile bırakabilirsin."))return;scanNow();}
-async function scanNow(){
- if(genBusy||busy)return toast("Zaten çalışıyor");stopReq=false;
- let g=await genFromGitHub(true);
- if(g!=="fail"){busy=true;jobUI();let t0=Date.now();try{await clearStatCache();await computeStats(true);renderAll();if($("scanStatus"))$("scanStatus").textContent="GitHub'dan alındı ("+Math.round((Date.now()-t0)/1000)+" sn) · üretilmiş "+GEN.list.length+" · "+(GEN.last||"");toast("Güncel: üretilmiş "+GEN.list.length);}catch(e){if(isStop(e)){if($("scanStatus"))$("scanStatus").textContent="Durduruldu.";toast("Durduruldu");}else throw e;}finally{busy=false;stopReq=false;jobUI();renderGenBox();}return;}
- await fullScan();
-}
-/* Veri ekranı "Tara": her şey bu telefonda baştan (hazır hesap kullanılmadan, internetsiz) */
-async function fullScan(){
- if(genBusy||busy)return toast("Zaten çalışıyor");stopReq=false;busy=true;jobUI();$("btnScan").disabled=true;$("scanStatus").textContent="Taranıyor...";let t0=Date.now();
- try{await clearStatCache();await computeStats(true,true);await runGen(true);await computeStats(true,true);renderAll();
-  $("scanStatus").textContent="Bitti ("+Math.round((Date.now()-t0)/1000)+" sn) · "+(statInfo.count||0).toLocaleString("tr-TR")+" maç ölçüldü · "+(GEN.last||"");}
- catch(e){$("scanStatus").textContent=isStop(e)?"Durduruldu.":"Hata: "+e.message;if(isStop(e))toast("Durduruldu");}
- finally{busy=false;stopReq=false;jobUI();$("btnScan").disabled=false;try{renderAll();}catch(e){}}
-}
 function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
 /* Seçimlerim (16.x): her seçim, yapıldığı andaki filtre/tür/protokolle AYRI kayıt. Maç başına açılır-kapanır grup; içindeki seçimler başarıya göre sıralı. Tarama yok: kayıttaki değerler gösterilir, sonuç maç bitince bir kez işaretlenir */
 function pickRes(q,m){
@@ -2141,7 +2119,7 @@ async function runAgn(eff,opts){
  return {added,cov,sys,rows:N,test:N-iVa};
 }
 async function runGen(manual){
- if(genBusy)return;genBusy=true;GEN.list=GEN.list.filter(g=>!(g.alt||g.uya));jobUI();renderGenBox();let added=[];if(kpEnsure(GEN.list))GEN.ver=(GEN.ver||1)+1;
+ if(genBusy)return;genBusy=true;GEN.list=GEN.list.filter(g=>!(g.alt||g.uya));jobUI();let added=[];if(kpEnsure(GEN.list))GEN.ver=(GEN.ver||1)+1;
  try{
   setBusy("Üreteçler: veri hazırlanıyor...",.02);await tick();
   let cut=Date.now()-1461*864e5,rows=[];
@@ -2221,13 +2199,13 @@ async function runGen(manual){
   predCache.clear();bestCache.clear();
   if(manual||added.length)toast(added.length?"Yeni protokol: "+added.length:"Yeni protokol yok");
  }catch(e){if(isStop(e)){GEN.last="durduruldu (eklenenler korundu: "+added.length+")";toast("Üretim durduruldu");}else{toast("Üreteç hatası: "+e.message);GEN.at=Date.now();GEN.last="hata: "+e.message;}if(added.length){GEN.ver=(GEN.ver||1)+1;GEN.src="local";}try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(_){}}
- finally{genBusy=false;stopReq=false;jobUI();durCache=new Map();if(globalThis.HEADLESS)return;if(added.length)await refresh();else{renderGenBox();finishStats();}}
+ finally{genBusy=false;stopReq=false;jobUI();durCache=new Map();if(globalThis.HEADLESS)return;if(added.length)await refresh();else finishStats();}
 }
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  b.classList.add("active");$(b.dataset.page).classList.add("active");let pg=b.dataset.page;viewPage=pg;window.scrollTo(0,0);
- if(!FT[pg]){if(pg==="prefs")renderPrefs();return;}
+ if(!FT[pg]){if(pg==="prefs")renderPrefs();if(pg==="settings")renderCalcStatus();return;}
  let sw=pg!==curPage;if(sw){(ui.exP||(ui.exP={}))[curPage]=ui.exact;ui.exact=pg in ui.exP?ui.exP[pg]:!!(settings.fdef||{}).exact;curPage=pg;F=FT[pg];}
  renderTop();
  if(pg!=="picks"&&statSig!==sigNow()){refresh().catch(e=>{if(!isStop(e))toast(e.message);});return;} /* sadece pencere/dönem farklıysa yeniden hesap; yoksa kayıtlı sonuç kullanılır */
@@ -2251,13 +2229,24 @@ async function afterDataChange(changed,full){
  settings.dataVer=(settings.dataVer||1)+1;storeSmall();
  deltaOK=true;await prepare(!!full);
 }
-/* Ayarlar > Hesapla / Yenile: kayıtlı hesabı silip hazır dosyadan + yeni maçlardan baştan kurar (elle; açılışta otomatik yapılmaz) */
+function renderCalcStatus(){
+ const el=$("calcStatus");if(!el)return;
+ const count=(statInfo?.count||0).toLocaleString("tr-TR");
+ const at=settings.calcAt?formatDateTime(new Date(settings.calcAt).toISOString()):"Henüz hesaplanmadı";
+ el.textContent=`Son hesap: ${at} · ${count} biten maç`;
+}
 async function recalcNow(){
  if(busy||genBusy)return toast("Zaten çalışıyor");
  if(!confirm("Hesap baştan yenilensin mi? Telefonda 30-80 sn sürebilir."))return;
- try{await genFromGitHub(true);}catch(e){}
- await clearStatCache();deltaOK=true;settings.dataVer=(settings.dataVer||1)+1;storeSmall();
- await prepare(true);toast("Hesap yenilendi");renderPrefs();
+ busy=true;stopReq=false;jobUI();
+ try{
+  await genFromGitHub(true);
+  await clearStatCache();
+  deltaOK=true;settings.dataVer=(settings.dataVer||1)+1;
+  await prepare(true);
+  toast("Hesap yenilendi");
+ }catch(e){toast(isStop(e)?"Durduruldu":e.message);}
+ finally{busy=false;stopReq=false;jobUI();renderCalcStatus();}
 }
 function clean(m){let o={};for(const k in m)if(k[0]!=="_")o[k]=m[k];return o;}
 async function prepare(force){
@@ -2541,7 +2530,6 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  el.innerHTML=`<div class="card"><h3>Tema</h3><div class="themes">${THEMES.map(t=>`<button class="th ${t[0]===th?"on":""}" onclick="setPref('theme','${t[0]}')"><i style="background:linear-gradient(90deg,${t[2]} 60%,${t[3]} 60%)"></i>${t[1]}</button>`).join("")}</div>
   <div class="small">Açılış ekranı, üst/alt çubuk ve ikon rengi temaya uyar. Ana ekrandaki ikon ve açılış ekranı, uygulamayı ana ekrana yeniden ekleyince yenilenir (telefon izin verdiği ölçüde).</div>
   ${row("Yazı boyutu","",seg("fz",[90,100,115,130],settings.fz||100,v=>v===100?"Normal":v<100?"Küçük":v===115?"Büyük":"Çok büyük"))}</div>
- <div class="card"><h3>Hesap</h3><div class="small">Başarı hesabı telefonda kayıtlıdır; açılışta yeniden hesaplanmaz. Yeni maçlar günde 1 kez veya Dün/Bugün/Yarın çekilince eklenir.</div>${row("Son hesap","Dönemdeki biten maç: "+(statInfo&&statInfo.count!=null?statInfo.count:"-"),`<b>${settings.calcAt?formatDateTime(new Date(settings.calcAt).toISOString()):"henüz yok"}</b>`)}<button class="btn btn-acc" onclick="recalcNow()">Hesapla / Yenile</button></div>
  <div class="card"><h3>Paylaş</h3><button class="btn btn-acc" onclick="shareApp()">Uygulama linkini paylaş</button></div>
  <div class="card"><h3>Filtreler (aç/gizle)</h3>${FL.map(([k,l])=>row(l,"",sw(!h[k],`togPref('fhide','${k}',false)`))).join("")}<div class="flbl">Başlangıçta açık olsun</div>
   ${row("Tam isabet","",sw(!!fd.exact,"togPref('fdef','exact',false)"))}${row("⚡ Seçilen","",sw(!!fd.bst,"togPref('fdef','bst',false)"))}${row("Eksik gizle","",sw(fd.hideEks!==false,"togPref('fdef','hideEks',true)"))}${row("Maç Havuzu filtre paneli","",sw(!!fd.ofOpen,"togPref('fdef','ofOpen',false)"))}</div>
@@ -2571,8 +2559,7 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  migrateCodes();
  await genP; /* üretilmiş protokoller GitHub'dan, hesaptan ÖNCE (çift hesap yok) */
  await prepare(false);showAutoInfo();
- /* Üreteçler: haftada bir kendiliğinden tarar (Veri ekranındaki "Tara" ile elle de) */
- /* Telefonda kendiliğinden ağır tarama yapılmaz (bitmiyordu): ürünler her gün GitHub'dan gelir; internetsizken Veri > Tara */
+ /* Telefonda kendiliğinden ağır tarama yapılmaz (bitmiyordu): ürünler her gün GitHub'dan gelir */
  /* Çevrimdışı açılış + verinin tarayıcı tarafından silinmemesi için kalıcı depolama */
  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
