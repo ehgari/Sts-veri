@@ -702,18 +702,29 @@ async function preGet(name){
 }
 /* Seçili dönem için her pencerenin (3-9) başarı tablosu: veri eksik maçta protokol, mevcut en büyük penceresiyle (ör. 1E5) gösterilir */
 const SW=new Map();let swTok=0;
-function statKeyOf(per,win){return "p16|"+settings.dataVer+"|"+GEN.ver+"|"+per+"|"+win;}
+/* 16.5: kalıcı hesap anahtarında veri sürümü YOK: yeni maç gelince baştan hesaplanmaz, sadece yeni maçlar eklenir (fark) */
+function statKeyOf(per,win){return "p17|"+PRE_VER+"|"+GEN.ver+"|"+per+"|"+win;}
+let deltaOK=false; /* true iken kayıtlı hesaba yeni biten maçlar eklenir: ilk seferde, günde 1, veri/dün-bugün-yarın çekilince, elle yenileyince */
+const DAYMS=864e5;
+const cutOf=list=>list.length?Math.max(...list.slice(-50).map(tOf)):0;
+const recIds=(list,cut)=>list.filter(m=>tOf(m)>cut-2*DAYMS).map(m=>String(m.id));
+function diffList(list,c){let s=new Set(c.rid||[]);return list.filter(m=>tOf(m)>c.cut||(tOf(m)>c.cut-2*DAYMS&&!s.has(String(m.id))));}
 async function getStats(per,win,force,local,quiet){
  let key=statKeyOf(per,win);
- if(!force&&memStats.has(key))return memStats.get(key);
- let cached=null;if(!force){try{cached=await IDB.kget("S|"+key);}catch(e){}}
- if(cached){let r={S:cached.S,statInfo:cached.info};memPut(key,r);return r;}
- let list=periodList(per),R,pre=local?null:await preGet("S-"+per+"-"+win);
+ let c=null;if(!force){c=memStats.get(key)||null;if(!c){try{let k=await IDB.kget("S|"+key);if(k&&k.cut!=null&&k.j)c={S:JSON.parse(k.j),statInfo:k.info,cut:k.cut,rid:k.rid};}catch(e){}}}
+ if(c){ /* kayıtlı hesap kullanılır; fark sadece izinliyse (ilk/günlük/elle/veri çekimi) eklenir */
+  if(deltaOK&&!local){let list=periodList(per),nw=diffList(list,c);
+   if(nw.length){await statsAdd(c.S,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
+    if(GEN.list.length)await statsAdd(c.S,nw,WMAX,"gen",true,null,fwdCut(per));
+    c.cut=Math.max(c.cut,cutOf(list));c.rid=recIds(list,c.cut);c.statInfo={count:list.length,pre:true};
+    try{await IDB.kset("S|"+key,{j:JSON.stringify(c.S),info:c.statInfo,cut:c.cut,rid:c.rid});}catch(e){}}}
+  memPut(key,c);return c;}
+ genSkipped=false;let list=periodList(per),R,pre=local?null:await preGet("S-"+per+"-"+win);
  if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
   if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
  else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per));if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
- let r={S:R,statInfo:{count:list.length,pre:!!pre}};memPut(key,r);
- try{await IDB.kset("S|"+key,{S:R,info:r.statInfo});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>16){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
+ let cut=cutOf(list),r={S:R,statInfo:{count:list.length,pre:!!pre},cut,rid:recIds(list,cut)};memPut(key,r);
+ if(!local&&!genSkipped)try{await IDB.kset("S|"+key,{j:JSON.stringify(R),info:r.statInfo,cut:r.cut,rid:r.rid});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>40){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
  return r;
 }
 /* Üretilmiş protokollerin başarısı pencereden bağımsız: dönem başına bir kez hesaplanır, her pencere tablosuna eklenir */
@@ -743,6 +754,7 @@ async function loadWins(tok,force){
  let order=[...WINS].sort((a,b)=>Math.abs(a-F.win)-Math.abs(b-F.win)),done=0;
  for(const x of order){if(tok!==swTok)return;if(SW.has(x)){done++;continue;}setBusy("Diğer pencereler hazırlanıyor ("+(done+1)+"/"+WINS.length+")...",done/WINS.length);await tick();let r=await getStats(F.period,x,force,false,true);if(tok!==swTok)return;SW.set(x,r.S);done++;}
  bestCache.clear();finishStats();
+ if(tok===swTok){deltaOK=false;settings.calcAt=Date.now();storeSmall();try{renderPrefs();}catch(e){}}
 }
 function memPut(key,r){memStats.delete(key);memStats.set(key,r);while(memStats.size>16)memStats.delete(memStats.keys().next().value);}
 async function clearStatCache(){memStats.clear();genSC.clear();SCAN=null;bestCache.clear();SW.clear();statSig="";swKey="";settings.scIdx=[];try{await IDB.kclear();}catch(e){}}
@@ -1837,12 +1849,21 @@ function upsert(list){
  list.forEach(x=>{let k=String(x.id);let old=map.get(k);if(!old)yeni++;else if(old.htHome!=null&&x.htHome==null&&!["NS","TBD","PST","CANC"].includes(x.status)){x.htHome=old.htHome;x.htAway=old.htAway;}map.set(k,x);});
  matches=[...map.values()];return yeni;
 }
-async function afterDataChange(changed){
+async function afterDataChange(changed,full){
  matches.forEach(m=>{delete m._t;delete m._hk;delete m._ak;delete m._dup;});
- setBusy("Kaydediliyor...",0.05);await tick();await clearStatCache();
+ setBusy("Kaydediliyor...",0.05);await tick();
+ if(full)await clearStatCache();else{memStats.clear();genSC.clear();SCAN=null;bestCache.clear();SW.clear();statSig="";swKey="";} /* kayıtlı hesap korunur, sadece yeni maçlar eklenir */
  if(changed&&changed.length)await IDB.put(changed.map(clean));
  settings.dataVer=(settings.dataVer||1)+1;storeSmall();
- await prepare(true);
+ deltaOK=true;await prepare(!!full);
+}
+/* Ayarlar > Hesapla / Yenile: kayıtlı hesabı silip hazır dosyadan + yeni maçlardan baştan kurar (elle; açılışta otomatik yapılmaz) */
+async function recalcNow(){
+ if(busy||genBusy)return toast("Zaten çalışıyor");
+ if(!confirm("Hesap baştan yenilensin mi? Telefonda 30-80 sn sürebilir."))return;
+ try{await genFromGitHub(true);}catch(e){}
+ await clearStatCache();deltaOK=true;settings.dataVer=(settings.dataVer||1)+1;storeSmall();
+ await prepare(true);toast("Hesap yenilendi");renderPrefs();
 }
 function clean(m){let o={};for(const k in m)if(k[0]!=="_")o[k]=m[k];return o;}
 async function prepare(force){
@@ -1965,7 +1986,7 @@ async function importFiles(e){
  if(backup){await restoreBackup(backup);log.push("Yedek geri yüklendi");}
  let yeni=upsert(all);
  $("histStatus").innerHTML=log.map(esc).join("<br>")+"<br><b>Yeni: "+yeni.toLocaleString("tr-TR")+" · Toplam: "+matches.length.toLocaleString("tr-TR")+"</b>";
- await afterDataChange(all);toast("Yüklendi: +"+yeni);
+ await afterDataChange(all,true);toast("Yüklendi: +"+yeni);
 }
 
 /* ---------- ESPN (API dışı, ücretsiz): geçmiş boşluk günleri ve ±3/±7 gün ---------- */
@@ -2126,6 +2147,7 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  el.innerHTML=`<div class="card"><h3>Tema</h3><div class="themes">${THEMES.map(t=>`<button class="th ${t[0]===th?"on":""}" onclick="setPref('theme','${t[0]}')"><i style="background:linear-gradient(90deg,${t[2]} 60%,${t[3]} 60%)"></i>${t[1]}</button>`).join("")}</div>
   <div class="small">Açılış ekranı, üst/alt çubuk ve ikon rengi temaya uyar. Ana ekrandaki ikon ve açılış ekranı, uygulamayı ana ekrana yeniden ekleyince yenilenir (telefon izin verdiği ölçüde).</div>
   ${row("Yazı boyutu","",seg("fz",[90,100,115,130],settings.fz||100,v=>v===100?"Normal":v<100?"Küçük":v===115?"Büyük":"Çok büyük"))}</div>
+ <div class="card"><h3>Hesap</h3><div class="small">Başarı hesabı telefonda kayıtlıdır; açılışta yeniden hesaplanmaz. Yeni maçlar günde 1 kez veya Dün/Bugün/Yarın çekilince eklenir.</div>${row("Son hesap","Dönemdeki biten maç: "+(statInfo&&statInfo.count!=null?statInfo.count:"-"),`<b>${settings.calcAt?formatDateTime(new Date(settings.calcAt).toISOString()):"henüz yok"}</b>`)}<button class="btn btn-acc" onclick="recalcNow()">Hesapla / Yenile</button></div>
  <div class="card"><h3>Paylaş</h3><button class="btn btn-acc" onclick="shareApp()">Uygulama linkini paylaş</button></div>
  <div class="card"><h3>Filtreler (aç/gizle)</h3>${FL.map(([k,l])=>row(l,"",sw(!h[k],`togPref('fhide','${k}',false)`))).join("")}<div class="flbl">Başlangıçta açık olsun</div>
   ${row("Tam isabet","",sw(!!fd.exact,"togPref('fdef','exact',false)"))}${row("⚡ Seçilen","",sw(!!fd.bst,"togPref('fdef','bst',false)"))}${row("Eksik gizle","",sw(fd.hideEks!==false,"togPref('fdef','hideEks',true)"))}${row("Maç Havuzu filtre paneli","",sw(!!fd.ofOpen,"togPref('fdef','ofOpen',false)"))}</div>
@@ -2148,7 +2170,8 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  if((!settings.dataUrl||settings.dataUrl===OLD_DATA_URL)&&DEFAULT_DATA_URL)settings.dataUrl=DEFAULT_DATA_URL;
  $("dataUrl").value=settings.dataUrl||"";showAutoInfo();
  let changed=await autoUpdate(false);
- if(changed){settings.dataVer++;storeSmall();}
+ if(changed){settings.dataVer++;storeSmall();deltaOK=true;} /* günlük veri geldi: sadece yeni maçlar eklenir */
+ if(Date.now()-(settings.calcAt||0)>DAYMS)deltaOK=true; /* günde 1 kez fark */
  migrateCodes();
  await genP; /* üretilmiş protokoller GitHub'dan, hesaptan ÖNCE (çift hesap yok) */
  await prepare(false);showAutoInfo();
