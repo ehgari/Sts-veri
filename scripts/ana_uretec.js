@@ -3,6 +3,7 @@
    (üyeler ana/alt/UY/önceki AĞN ürünleri). Zayıf türlere (kapsamı az / ileri lift'i düşük) daha çok tohum ve derinlik verilir.
    Tür bazında DURMA: yeni tur o türde ileri test lift'ini veya pozitif ürün sayısını artırmıyorsa o tür biter. Elenen yok (silinmez).
    Kullanım: node scripts/ana_uretec.js sts-data.json gen.json kapsam [maxTur=6] [tam=0|1] [kalibrasyon.json]
+   Bağlı üreteç tanımı: DÖN (scripts/donusum_uretec.js, donusum.yml): İY/MS 2/1, 1/2, 0/0 ve İY 0.5 Alt için maç öncesi İY/2.Y etkenleriyle yürüyen ileri test; testte taban üstü kanıt yoksa ürün olarak EKLENMEZ (donusum/rapor.md).
    Kalibrasyon (ÖZ üretecinden): ürün sıralaması = taban + k·(eğitim yüzdesi − taban), k ileri testten ölçülür (ham yüzde iyimser). */
 "use strict";
 const fs = require("fs"), path = require("path");
