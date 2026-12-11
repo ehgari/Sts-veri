@@ -1033,9 +1033,10 @@ function mtHas(b,t){let q=pairs(b,t)||pairs(b,b.t);if(!q)return false;let H=q[0]
 function mtCount(b){let n=0;for(const t of MT())if(mtHas(b,t))n++;return n;}
 function afterMulti(){renderTop();if(curPage==="matches")renderMatches();}
 function cardOk(m){if(MT().length&&curPage==="matches"){let b=cardB(m);if(!b||!mtCount(b))return false;}if(SIGNAL_TYPES.has(F.type||"")&&isFinished(m)&&!actualHit(m,F.type))return false;if(exOn()&&isFinished(m)){let b=cardB(m);if(!b||!b.xh)return false;}if(curPage==="matches"&&ui.minPct){let b=cardB(m);if(!b||b.r.pct<ui.minPct)return false;}if(curPage==="matches"&&ui.uyumSel)return !!uyumFor(m);if(curPage==="matches"&&(ui.selOnly||ui.favOnly)&&!bestFor(m))return false;if(ui.hideEks&&isEks(m))return false;if(exOn()||ui.bst){let b=cardB(m);if(!b)return false;if(ui.bst&&!plHas(b.base,b.t))return false;}return true;}
+function shownPct(m,b){let p=pooledFor(m,b);return p?p.pct:b.r.pct;}
 function renderBulletin(){
  let N=settings.bestN||5;if($("bestTitle"))$("bestTitle").textContent="En iyi "+N+" yaklaşan maç";
- let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)&&!isEks(m)).map(m=>{let b=cardB(m);return [m,b&&!eks(b)&&b.r.tot>=MIN_N?b.r.score:0];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]);
+ let arr=matches.filter(m=>!m._dup&&isUpcoming(m)&&cardOk(m)&&!isEks(m)).map(m=>{let b=cardB(m);return [m,b&&!eks(b)&&b.r.tot>=MIN_N?shownPct(m,b):0];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]);
  $("bulletin").innerHTML=arr.length?arr.map(matchCard).join(""):'<div class="empty">Tahmin yapılabilen yaklaşan maç yok.</div>';
 }
 function renderLeagues(){
