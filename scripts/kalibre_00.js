@@ -1,5 +1,5 @@
-const {load}=require('/home/user/r/scripts/headless.js');const fs=require('fs');
-const A=load('/home/user/r/index.html');const d=JSON.parse(fs.readFileSync('/tmp/sts-data.json','utf8'));
+const {load}=require('./headless.js');const fs=require('fs');
+const A=load(__dirname+'/../index.html');const d=JSON.parse(fs.readFileSync(process.argv[2]||'sts-data.json','utf8'));
 A.matches=A.fdPackToMatches(d);A.parseAliases();A.buildAutoAlias();A.buildIndex();
 const CUT=Date.UTC(2025,10,6);
 const ctx=A.__ctx;const ev=s=>ctx.eval?0:0;

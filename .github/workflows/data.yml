@@ -20,7 +20,7 @@ jobs:
         with: { node-version: "20" }
       - name: Önceki arşivi al (data dalı)
         run: |
-          if git fetch --depth=1 origin data; then git checkout FETCH_HEAD -- archive; git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"; else echo "data dalı henüz yok, ilk çalışma"; fi
+          if git fetch --depth=1 origin data; then git checkout FETCH_HEAD -- archive; git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"; for d in komb ozellik kapsam; do git checkout FETCH_HEAD -- $d || echo "$d yok"; done; else echo "data dalı henüz yok, ilk çalışma"; fi
       - name: Veriyi topla
         run: python scripts/build_data.py
         env:
@@ -34,6 +34,7 @@ jobs:
       - name: data dalına yayınla (tek commit; depo şişmez)
         run: |
           mkdir -p /tmp/out && cp -r sts-data.json sts-recent.json coverage.txt archive pre /tmp/out/ && (cp gen.json /tmp/out/ || true)
+          for d in komb ozellik kapsam; do [ -d "$d" ] && cp -r "$d" /tmp/out/ || true; done   # KOMB durumu ve ÖZ kalibrasyonu data dalından silinmesin
           cd /tmp/out
           git init -q -b data
           git config user.name "sts-bot" && git config user.email "sts-bot@users.noreply.github.com"
