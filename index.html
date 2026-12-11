@@ -145,13 +145,16 @@ a{color:var(--acc2)}
 #stopBtn{display:none;margin-left:8px;height:20px;font-size:11px;padding:0 8px;vertical-align:middle;color:var(--redt);border-color:var(--redb)}
 .pl-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:4px;font-size:12px}.pl-row small{color:var(--muted);display:block}
 /* kompakt maç kartı + tahmin renkleri: tanım açık sarı, tahmin açık yeşil, yüzde yanında */
-:root{--plbl:#fff3a3;--pval:#a7f3c0}
-:root[data-theme=gun],:root[data-theme=krem]{--plbl:#8a6a00;--pval:#15803d}
+:root{--plbl:#f3e7a6;--pval:#f3e7a6}
+:root[data-theme=gun],:root[data-theme=krem]{--plbl:#7a5f00;--pval:#7a5f00}
 .sg{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.sg+.sg{margin-left:8px}
-.sg .sl{color:var(--plbl);font-weight:700}.sg .sv{color:var(--pval);font-weight:800}.sg .sp{color:var(--pval);font-size:11px;font-weight:600;opacity:.85}
+.sg .sl{color:var(--plbl);font-weight:600;opacity:.8}.sg .sv{color:var(--pval);font-weight:800}.sg .sp{color:var(--pval);font-size:11px;font-weight:600;opacity:.8}
 .pl.mk .pseg{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .opt b{opacity:1!important}
-.pl.mk .pp{color:var(--pval)}
+.pl.mk .pp{color:var(--pval);opacity:.85}.pl.mk .pp small,.mrow.dm .nn{color:var(--muted);opacity:.8;font-weight:500}
+.opt i{color:var(--pval)!important;opacity:.85}
+.mrow.dm{grid-template-columns:18px minmax(0,1fr) auto;padding:5px 8px;gap:1px 8px}.mrow.dm .pb{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mrow.dm .dl{grid-column:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.mrow.dm .ib{grid-row:span 2;height:26px;padding:0 8px}.mrow.dm .rk{grid-row:span 2}.mrow.dm .nn{font-size:10px}
 @media (max-width:520px){
 main{padding:8px}
 .card{padding:9px;margin-bottom:8px;border-radius:12px}
@@ -869,7 +872,7 @@ function bestFor0(m,t,noSel){
  let all=isAllT(t),TS=all?ET_OWN:[selT(t)],L=statLeague(m),best=null,ps=[...predsFor(m).values()];
  for(const u of TS){let tm=typeMean(u);
   for(const p of ps){if(!signals(p,u))continue;if(!noSel&&!allowed(p.base,u))continue;let r=rateM(p,u,L);if(r.low)continue;
-   let e=poolOf(m,p,u),tp=e?e.pct:r.pct,tk=all?(tm.f?tp/(tm.f*100):1)*100:tp,og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost; /* sıralama: TOPLAM başarı (Tümü'nde türün ortalamasına oranı); aynı grupta yeterli maçlı ve yüksek kendi başarısı olan protokol kartta görünür */
+   let e=poolOf(m,p,u),tp=e?e.pct:r.pct,tk=tp,og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost; /* sıralama: TOPLAM başarı (Tümü'nde türün ortalamasına oranı); aynı grupta yeterli maçlı ve yüksek kendi başarısı olan protokol kartta görünür */
    if(!best||tk>best.tk+1e-9||(Math.abs(tk-best.tk)<=1e-9&&(og>best.og||(og===best.og&&r.tot>best.r.tot))))best={...p,r,t:u,tk,og,tp,tk_:e?e.k:1};}}
  return best;
 }
@@ -969,6 +972,8 @@ function outOk(P,t,aH,aF){let [H,Fv]=P,e=(x,y)=>!!x&&x[0]===y[0]&&x[1]===y[1];
  if(LN[t]){let [pt,l,u]=LN[t],a=pt==="h"?aH:aF,ta=a[0]+a[1];return u?ta>l:ta<l;}
  if(t[0]==="r")return s0(aH)+s0(aF)===t.slice(1);return true;}
 const partOf=t=>t==="hs"||t==="hr"||t==="h25"||(LN[t]&&LN[t][0]==="h")?"h":t==="hfs"||t==="hfr"||t[0]==="r"?"hf":"f";
+/* Tam isabet ihtimali: kendi başarısının Wilson %95 alt sınırı, türün ortalama başarısının (taban) en az 2 katı olmalı */
+function exStrong(b){let r=b.r,n=r.nn||r.tot||0;if(!n)return false;let p=r.pct/100,z=1.96,z2=z*z,lb=(p+z2/(2*n)-z*Math.sqrt(p*(1-p)/n+z2/(4*n*n)))/(1+z2/n),tm=typeMean(b.t).f||.1;return lb>=2*tm;}
 function altOpts(m,b){let N=settings.optN||3,Pm=pairs(b,b.t);if(!Pm)return [];
  let mo=ALT_OUTS.filter(o=>outOk(Pm,b.t,o[0],o[1]));if(!mo.length)return [];
  let mp=partOf(b.t),mk=b.t+"|"+(CK[b.t]?keyOf(b,b.t):"1"),L=statLeague(m),best=new Map();
@@ -977,7 +982,7 @@ function altOpts(m,b){let N=settings.optN||3,Pm=pairs(b,b.t);if(!Pm)return [];
   let og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost,c=best.get(k);if(!c||og>c.og)best.set(k,{p,u,r,og});}
  let out=[];
  for(const [k,c] of best){let P=pairs(c.p,c.u);if(!P||!mo.some(o=>outOk(P,c.u,o[0],o[1])))continue;let e=poolOf(m,c.p,c.u);out.push({p:c.p,t:c.u,r:c.r,tp:e?e.pct:c.r.pct});}
- return out.sort((x,y)=>y.tp-x.tp||y.r.pct-x.r.pct||y.r.tot-x.r.tot).slice(0,N);}
+ return out.sort((x,y)=>y.r.pct-x.r.pct||y.r.tot-x.r.tot).slice(0,N);} /* olası seçenekler: KENDİ başarısına göre */
 function matchCard(m,o){o=o||{};
  let id=fixtureId(m),fin=isFinished(m),live=isStarted(m),CS=cardShow();
  let ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
@@ -986,12 +991,12 @@ function matchCard(m,o){o=o||{};
  if(b){
   on=plHas(b.base,b.t);
   let r=b.r,inf=b.info||{n:b.w||F.win,pi:PERIODS.findIndex(p=>p[0]===F.period),lg:F.leagueOn?"g":"*"};
-  let sp=sepTxt(q=>rateM(b,q,statLeague(m)),b.t),pool=pooledFor(m,b),pt_=`<span class="tot${eks(b)||r.weak?" pe":""}" title="TOPLAM başarı: bu maçta aynı sonucu veren ${pool?pool.k:1} protokolün seçili dönemdeki birleşik isabeti (${pool?pool.n:r.nn} maç)">Toplam %${(pool?pool.pct:r.pct).toFixed(1)}<small style="font-size:9px;display:block;opacity:.7">${pool?pool.k:1} protokol</small></span>`;top=pt_;
-  let xt=b.uy?`<div class="xtag">Uyum: ${esc(b.uy.name)}</div>`:b.xe&&curPage!=="picks"?(b.xh?`<div class="xtag" style="color:var(--green);border-color:var(--green)">Tam isabet: tuttu</div>`:fin?"":`<div class="xtag">Tam isabet ihtimali</div>`):"";
-  body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><span class="pseg">${predSegs(b,b.t,q=>rateM(b,q,statLeague(m)))}</span><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)">Kendi %${r.pct.toFixed(1)} <small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
+  let sp=sepTxt(q=>rateM(b,q,statLeague(m)),b.t),pool=pooledFor(m,b),pt_=`<span class="tot${eks(b)||r.weak?" pe":""}" title="TOPLAM başarı: bu maçta aynı sonucu veren ${pool?pool.k:1} protokolün seçili dönemdeki birleşik isabeti (${pool?pool.n:r.nn} maç)">%${(pool?pool.pct:r.pct).toFixed(1)}</span>`;top=pt_;
+  let xt=b.uy?`<div class="xtag">Uyum: ${esc(b.uy.name)}</div>`:b.xe&&curPage!=="picks"?(b.xh?`<div class="xtag" style="color:var(--green);border-color:var(--green)">Tam isabet: tuttu</div>`:fin||!exStrong(b)?"":`<div class="xtag">Tam isabet ihtimali</div>`):"";
+  body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><span class="pseg">${predSegs(b,b.t,q=>rateM(b,q,statLeague(m)))}</span><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)">%${r.pct.toFixed(1)} <small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
   if(CS.note)note=`<div class="pnote">${esc(pn(b.base))}${saved.includes(b.base)?" ★":""}${r.boost?` <span class="bo">⚡</span>`:""} ${inf.n==="-"||isGen(b.base)?"":" · son "+inf.n} · ${PERIODS[inf.pi][1]} · ${inf.lg==="*"?"Genel":"Grup"}${sp?"":" · "+r.hit+"/"+r.tot+" tutarlı"}${eks(b)?' · <span class="eks">Eksik veri</span>':""}</div>`;
   if(CS.opt){let alt=altOpts(m,b);
-   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${segHtml(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.tp.toFixed(0)}</i></div>`).join("")}</div>`;}
+   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${segHtml(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.r.pct.toFixed(0)}</i></div>`).join("")}</div>`;}
  }else if(predsFor(m).size)body=`<div class="small">${ui.selOnly||ui.favOnly?"Seçilen/favori protokollerden tahmin yok":SIGNAL_TYPES.has(F.type)?esc(TYPE_NAME[F.type])+" sinyali yok":"Yeterli geçmiş yok"+(F.leagueOn?" (Genel seçilebilir)":"")}</div>`;
  return `<div class="mc ${live?"st-live":""}${b&&MT().length&&curPage==="matches"&&mtCount(b)<MT().length?" mtp":""}" onclick="openMatch('${esc(id)}')">
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>${top}</div>
@@ -1026,7 +1031,7 @@ function leagueSel(){let d=dr();return pkBtn("pleague",d.protoLeague||"Tüm ligl
 let PK=null;
 function afterDraft(){renderTop();if(ui.openMatch)rdet();}
 function pkDef(kind){
- const d=dr(),D=(k,v)=>{dset(k,v);afterDraft();};
+ const d=dr(),D=(k,v)=>{dset(k,v);afterDraft();applyF();}; /* seçim hemen uygulanır */
  if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["","Tümü"],["__multi",MT().length?"Çoklu seçim ("+MT().length+")":"Çoklu seçim…"]]],["Sonuç",TYPES.slice(0,3)],["Skor",TYPES.slice(15,18)],["Üst / Alt",UAL],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>{if(v==="__multi")return pkOpen("multi");ui.multiT=[];D("type",v);}};
  if(kind==="multi")return {title:"Çoklu tür: hepsi tam renk, bir kısmı silik",cur:null,cols:3,multi:true,groups:[["",[["__clr","Seçimi temizle"]]],["Sonuç",TYPES.slice(0,3)],["Skor",[...TYPES.slice(15,18),["hs00",MTN.hs00],["fs00",MTN.fs00]]],["Üst / Alt",UAL],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>{if(v==="__clr")ui.multiT=[];else{let a=MT().slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);ui.multiT=a;}afterMulti();}};
  if(kind==="win")return {title:"Son kaç maç",cur:d.win,cols:4,groups:[["",WINS.map(n=>[n,"Son "+n])]],set:v=>D("win",v)};
@@ -1269,17 +1274,16 @@ function pbHtml(b,pre){return `<span class="pb" onclick="ui.desc=ui.desc==='${b}
 function descRow(b){return ui.desc===b?`<span class="hn">${esc(describe(b))}</span>`:"";}
 function curRows(m,t){let L=statLeague(m),all=isAllT(t),TS=all?ET:[selT(t)],out=[];
  for(const p of predsFor(m).values()){let bo=null;
-  for(const u of TS){if(!signals(p,u))continue;if(!allowed(p.base,u))continue;let r=rateM(p,u,L),e=poolOf(m,p,u),tp=e?e.pct:r.pct,tm=typeMean(u),tk=(r.low?-1000:0)+(all?(tm.f?tp/(tm.f*100):1)*100:tp),og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost;
+  for(const u of TS){if(!signals(p,u))continue;if(!allowed(p.base,u))continue;let r=rateM(p,u,L),e=poolOf(m,p,u),tp=e?e.pct:r.pct,tm=typeMean(u),tk=(r.low?-1000:0)+tp,og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost;
    if(!bo||tk>bo.tk||(tk===bo.tk&&(og>bo.og||(og===bo.og&&r.tot>bo.r.tot))))bo={p,r,t:u,tk,og,tp,k:e?e.k:1};}
   if(bo)out.push(bo);}
  return out.sort((a,b)=>b.tp-a.tp||(a.r.low?1:0)-(b.r.low?1:0)||b.og-a.og||b.r.tot-a.r.tot);} /* sıralama: TOPLAM başarı (görünen), eşitlikte KENDİ başarısı */
 function detailHtml(m){
  let cb=cardB(m),t=cb?cb.t:F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1]; /* liste kartın türüyle sınırlı: ilk satır = kartın protokolü */
  let head=`<div class="det" onclick="event.stopPropagation()">`; /* filtre sadece üstteki açılır panelde */
- let list=curRows(m,t).slice(0,LIST_N),all=isAllT(t);
+ let list=curRows(m,t).sort((a,b)=>(a.r.low?1:0)-(b.r.low?1:0)||b.r.pct-a.r.pct||b.r.tot-a.r.tot).slice(0,LIST_N),all=isAllT(t); /* maç altı liste: KENDİ başarısına göre */
  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
-  ${list.length?list.map(({p,r,t,tp,k},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span><b>${esc(predTxt(p,t))}</b>${tickHtml(evalType(p,m,t),m)}</span>
-   <span class="pp">Toplam %${tp.toFixed(1)}<small>${k} protokol</small><small>Kendi %${r.pct.toFixed(1)} · ${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}</small>${r.low||r.ng<MIN_N?' <span class="lowtag">az veri</span>':""}</span><button class="ib${r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(p.base)}','${t}')">⚡${plHas(p.base,t)?"✓":""}</button>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
+  ${list.length?list.map(({p,r,t,tp,k},i)=>`<div class="mrow dm"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span class="dl">${predSegs(p,t,q=>rateM(p,q,L))}<span class="sg"><span class="sp" style="font-size:12px">%${r.pct.toFixed(1)}</span></span>${tickHtml(evalType(p,m,t),m)}<span class="nn">${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}</span>${r.low||r.ng<MIN_N?' <span class="lowtag">az veri</span>':""}</span><button class="ib${r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(p.base)}','${t}')">⚡${plHas(p.base,t)?"✓":""}</button>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
  </div>`;
 }
 function findMatch(id){return matches.find(m=>fixtureId(m)===id)}
@@ -1316,7 +1320,7 @@ function infoOpen(){let el=$("plModal");if(!el)return;
  el.innerHTML=`<div class="pkh"><b>ⓘ Kod ve başarı tanımları (sabit sistem)</b><button class="chip" onclick="infoClose()">✕ Kapat</button></div><div class="desc" style="font-size:13px;line-height:1.5">
  ${H("1. Başarı oranları ve sıralama (her sekmede aynı)")}
  <table>${row("Kendi başarısı","Tek protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti. Kartta <i>Kendi %X · tutan/maç</i> yazar. İleri test (dönemin son yarısı) yeterliyse (≥"+MIN_N+" maç) o, yoksa tüm dönem; az maçta türün ortalamasına büzülür, böylece 5 maçta %50 ile 200 maçta %19 aynı ölçüyle kıyaslanır. Maç sayısı hep yanında yazar; "+MIN_N+" maçtan azsa 'az veri'.")}
- ${row("Toplam başarısı","O maçta AYNI sonucu veren tüm protokollerin birleşik isabeti (sağ üst, <i>Toplam %X · N protokol</i>). Tek protokol varsa toplam = kendi başarısı.")}
+ ${row("Toplam başarısı","O maçta AYNI sonucu veren tüm protokollerin birleşik isabeti (sağ üstteki yeşil %X). Tek protokol varsa toplam = kendi başarısı.")}
  ${row("Sıralama","Toplam başarıya göredir (kartlar, En iyi 5, Maç Havuzu, Seçimlerim, maç detayındaki protokol listesi). Eşitlikte kendi başarısı, sonra maç sayısı. Tür=Tümü'nde türün ortalamasına oran (lift). Protokol sekmesinde maç olmadığı için kendi başarısına göre sıralanır; "+MIN_N+" maçtan azı en alta düşer ve 'en iyi' özetlerine girmez.")}</table>
  ${H("2. Veri alanları (16)")}
  <p>Son 10 maç. Harfler: <b>E</b> ev takımı · <b>D</b> deplasman takımı · <b>A</b> aralarındaki maçlar; <b>K</b> kendi konumu (ev evde, dep depte) · <b>Z</b> zıt konum · <b>G</b> genel; sonuna <b>T</b> = sadece aynı turnuva.</p>
