@@ -27,7 +27,7 @@ jobs:
           git fetch --depth=1 origin data
           git checkout FETCH_HEAD -- sts-data.json sts-recent.json gen.json coverage.txt archive pre || true
           git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"
-      - name: OZ uretec (her tur x her sonuc: tum pozitif maclardan denklem + kalibrasyon)
+      - name: "OZ uretec (her tur x her sonuc: tum pozitif maclardan denklem + kalibrasyon)"
         run: node --max-old-space-size=6000 scripts/ozellik_uretec.js sts-data.json gen.json ozellik | tee oz.log
       - name: Ana uretec (kalibrasyonla siralar, AGN dongusu)
         run: node --max-old-space-size=6000 scripts/ana_uretec.js sts-data.json gen.json kapsam "${{ inputs.tur }}" "${{ inputs.tam }}" ozellik/kalibrasyon.json | tee ana.log
