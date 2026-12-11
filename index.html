@@ -258,7 +258,7 @@ const ui={since:"",day:"today",status:"up",sort:"success",scope:"all",shown:40,d
 /* 14.0: veri ve hazır hesaplar "data" dalında (her gün tek commit; depo şişmez). Eski adres yedek olarak denenir. */
 const DEFAULT_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/data/sts-data.json",OLD_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/main/sts-data.json";
 const PERIODS=[["10w","10 hafta",70],["1y","1 yıl",365],["2y","2 yıl",730],["4y","4 yıl",1461]];
-const FDEF={win:9,period:"2y",leagueOn:false,type:"",protoLeague:"",best:false},FPAGES=["overview","matches","protocols","picks"];let FT=settings.FT||{};FPAGES.forEach(pg=>FT[pg]=Object.assign({},FDEF,FT[pg]||{}));let curPage="overview",F=FT.overview;
+const FDEF={win:9,period:"2y",leagueOn:true,type:"",protoLeague:"",best:false},FPAGES=["overview","matches","protocols","picks"];let FT=settings.FT||{};FPAGES.forEach(pg=>FT[pg]=Object.assign({},FDEF,FT[pg]||{}));let curPage="overview",F=FT.overview;
 if(!settings.firstRun)settings.firstRun=Date.now();
 /* 13.0: yeni protokol seti (1-9 sabit + üreteçler), pencere 3-9 (varsayılan 9) */
 if(!settings.v13){settings.v13=1;FPAGES.forEach(pg=>{FT[pg].win=9;FT[pg].best=false;});settings.FT=FT;
@@ -272,6 +272,7 @@ FPAGES.forEach(pg=>FT[pg].best=false);
 if(!settings.v14){settings.v14=1;FPAGES.forEach(pg=>FT[pg].type="");settings.FT=FT;}
 /* 14.2: varsayılanlar (Tür Tümü, Son 9, 2 yıl, Genel) bir kez uygulanır */
 if(!settings.v142){settings.v142=1;FPAGES.forEach(pg=>Object.assign(FT[pg],{type:"",win:9,period:"2y",leagueOn:false}));settings.FT=FT;}
+if(!settings.v164){settings.v164=1;FPAGES.forEach(pg=>FT[pg].leagueOn=true);settings.FT=FT;}
 if(!settings.apiRange)settings.apiRange="1";
 if(!settings.dataVer)settings.dataVer=1;
 
@@ -449,10 +450,10 @@ function before(list,m,n,leagueOnly){
 /* ---------- Protokoller: 1-9 sabit, pencere 3-9 (en az 3 maç) ---------- */
 const FAMS0=["1E","2D","3ET","4TD","5ED","6ETD","71EO2D","83TO4D","9EOD"],FAMS=[...FAMS0,"X1E","X2D","X3ET","X4TD","X5ED","X6ETD","X71EX2D","X83TX4D","X9EOD","X9EXD","LEKDK","LEKTDKT","LAK","LAKT","LHEP","ŞEKDK","ŞEKTDKT","ŞHEP"],NF0=19,WMIN=3,WMAX=9,WINS=[3,4,5,6,7,8,9],SCL=2520,LIST_N0=9;
 let LIST_N=settings.listN||LIST_N0;const COMBOS=[];FAMS.forEach((f,p)=>WINS.forEach(x=>COMBOS.push({p,x,code:f+x})));
-const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN","ÖZ"];
-const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN","ÖZ"]);
+const GENS=["TİT","TİTD","10FLT","XFLT","LFLT","ŞFLT","11ENO6","11ENX6","11ENL6","11ENŞ6","12UYO","12UYX","13KRM","DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN","ÖZ","KOMB"];
+const KGEN=new Set(["DN","DA","DNDA","AĞ","AĞK","KŞ","ZN","UY","AĞN","ÖZ","KOMB"]);
 const calcOf=p=>p<9?"O":p<19?"X":p<24?"L":"Ş";
-const isGen=b=>/-\d+$/.test(b)||/^(DNDA|DN|DA|AĞK|AĞ|KŞ|ZN|UY)-/.test(b)||String(b).includes("+");
+const isGen=b=>/-\d+$/.test(b)||/^(DNDA|DN|DA|AĞK|AĞ|KŞ|ZN|UY|KOMB)-/.test(b)||String(b).includes("+");
 /* 15.0 yeni kod standardı (GÖRÜNEN ad; içeride eski kodlar kalır, kayıtlı ★/⚡/seçimler bozulmaz).
    Ana protokol = hesap harfi + sayı + veri alanı: O7EK, X7EKDK. Üreteç ürünü = ÜRETEÇ-anaprotokol-TÜR.no (çok halkada sadece ana halka) */
 const FDO={"1E":"EK","2D":"DK","3ET":"EKT","4TD":"DKT","5ED":"AK","6ETD":"AKT","71EO2D":"EKDK","83TO4D":"EKTDKT","9EOD":"HEP","X1E":"EK","X2D":"DK","X3ET":"EKT","X4TD":"DKT","X5ED":"AK","X6ETD":"AKT","X71EX2D":"EKDK","X83TX4D":"EKTDKT","X9EOD":"HEPO","X9EXD":"HEP","LEKDK":"EKDK","LEKTDKT":"EKTDKT","LAK":"AK","LAKT":"AKT","LHEP":"HEP","ŞEKDK":"EKDK","ŞEKTDKT":"EKTDKT","ŞHEP":"HEP"};
@@ -786,11 +787,15 @@ function typeMean(t){let Sx=S;if(!Sx)return {tr:.1,f:.1};let M=meanCache.get(Sx)
  if(M[t])return M[t];let ts=(!t||t==="skor")?["hs","fs"]:[t],h=0,n=0,fh=0,fn=0,o=Sx["*"]||{};
  for(const b in o)for(const u of ts){let c=o[b][u];if(!c||c[1]<MIN_N)continue;h+=c[0]-(c[2]||0);n+=c[1]-(c[3]||0);fh+=c[2]||0;fn+=c[3]||0;}
  return M[t]={tr:n?h/n:.1,f:fn?fh/fn:(n?h/n:.1)};}
-function shr(pr,t,lg){let Sb=SOf(pr.base),u=cntOf(Sb,lg,pr.base,t),p0=u[1]?u[0]/u[1]:0,k=CK[t]?keyOf(pr,t):"",c=k?cntOf(Sb,lg,pr.base,t+"|"+k):u;
+/* Başarı kestirimi (doğrulanmış formül, docs/BASARI_FORMUL.md): Grup modunda lig sayımı, genel (tüm lig) kestirime LB=30 örnekle büzülür; Genel modda tüm geçmiş + büzme(20). Sıralama (sel) ve gösterilen yüzde (pf) aynı kestirimden gelir. */
+const LB=30;
+function shr(pr,t,lg){let G=lg?shr(pr,t,null):null,R=shr0(pr,t,lg);if(!G)return R;
+ R.p=(R.p0n+LB*G.p)/(R.p0d+LB);R.ptr=(R.ptrn+LB*G.ptr)/(R.ptrd+LB);R.pf=(R.pfn+LB*G.pf)/(R.pfd+LB);R.ut=G.ut;R.utr=G.utr;R.ufn=G.ufn;return R;}
+function shr0(pr,t,lg){let Sb=SOf(pr.base),u=cntOf(Sb,lg,pr.base,t),p0=u[1]?u[0]/u[1]:0,k=CK[t]?keyOf(pr,t):"",c=k?cntOf(Sb,lg,pr.base,t+"|"+k):u;
  let p=(c[0]+KSH*p0)/(c[1]+KSH);
  /* eğitim (ilk yarı) ve ileri (son yarı) ayrı: seçim eğitimle, gösterilen yüzde ileri testle */
  let ut_=u[1]-u[3],p0t=ut_?(u[0]-u[2])/ut_:0,ptr=((c[0]-c[2])+KSH*p0t)/((c[1]-c[3])+KSH),p0f=u[3]?u[2]/u[3]:p0,pf=(c[2]+KSH*p0f)/(c[3]+KSH);
- return {p,ptr,pf,hit:c[0],tot:c[1],ut:u[1],utr:ut_,fn:c[3],ufn:u[3],fh:c[2]};}
+ return {p0n:c[0]+KSH*p0,p0d:c[1]+KSH,ptrn:(c[0]-c[2])+KSH*p0t,ptrd:(c[1]-c[3])+KSH,pfn:c[2]+KSH*p0f,pfd:c[3]+KSH,p,ptr,pf,hit:c[0],tot:c[1],ut:u[1],utr:ut_,fn:c[3],ufn:u[3],fh:c[2]};}
 function rateM(pr,t,lg){
  let pct,hit,tot,ut,sel,tmT,tmF,fn;
  if(!t||t==="skor"){let a=shr(pr,"hs",lg),b=shr(pr,"fs",lg);ut=a.ut+b.ut;let w=ut?1/ut:0,mix=(x,y)=>ut?(x*a.ut+y*b.ut)*w:0;
@@ -1239,6 +1244,7 @@ function infoOpen(){let el=$("plModal");if(!el)return;
  ${row("DN / DA / DNDA","ağırlıklı denklem / ağaç / ikisi")}
  ${row("AĞ / AĞK / AĞN","birlikte doğru sonuç veren etkenlerden ağ kurar; ortak halka ana, varyantlar alt protokol")}
  ${row("KŞ","0-0 koşul kuralları")}
+ ${row("KOMB","etken kombinasyonu: etkenleri 1-2-3'lü kesişimlere genişletir, eğitim dışı dönemde doğrular (1 etken = ana, 2-3 etken = alt protokol)")}
  ${row("ZN","dönem kesişimi / zincirler")}
  ${row("ÖZ","her tür için tüm pozitif maçlardan lojistik denklem")}
  ${row("TİT / TİTD","tam isabet takibi")}
@@ -1610,11 +1616,11 @@ function kZ(k,cl){const P=s=>s==="1"?{h:1,a:0,os:9}:s==="2"?{h:0,a:1,os:9}:{h:0,
  if(k==="IYskor"||k==="MSskor"){let [a,b]=cl.split("-").map(Number),q={h:a,a:b,os:9};return k==="IYskor"?["hs",{ht:q}]:["fs",{ft:q}];}
  let line=parseFloat(cl),over=cl.endsWith("Ü"),q={h:over?Math.ceil(line):0,a:0,os:9},io=k==="IYAU",t=io?{"0.5Ü":"i05u","0.5A":"i05a","1.5Ü":"i15u","1.5A":"i15a","2.5Ü":"h25","2.5A":"i25a"}[cl]:{"0.5Ü":"m05u","0.5A":"u05","1.5Ü":"m15u","1.5A":"m15a","2.5Ü":"m25u","2.5A":"m25a","3.5Ü":"o35","3.5A":"m35a","4.5Ü":"m45u","4.5A":"m45a"}[cl];
  return [t,io?{ht:q}:{ft:q}];}
-function kpPred(g,cx){let p=KPMAP.get(g.code);if(!p)return null;
+function kpPred(g,cx){let p=KPMAP.get(g.code)||g.kb;if(!p)return null;
  if(tOf(cx.m)<=KP_CUT)return null; /* kuruldukları dönemde (eğitim) tahmin gösterilmez: hem hız hem sızıntı */
  if(!kFire(cx,p))return null;let [t,z]=kZ(p.k,p.cl);
  let pr={mr:0,base:g.code,zOnly:true,z:{[t]:z},ek:false,w:9};if(p.k==="MSskor"&&p.cl==="0-0")pr.z.u05=z;if(z.ht)pr.ht=z.ht;if(z.ft)pr.ft=z.ft;return pr;}
-function kpDesc(g){let p=KPMAP.get(g.code);if(!p)return g.code;let e=p.e,s=p.st,tn={MS:"MS",IYS:"İY sonucu",IYMS:"İY/MS",IYskor:"İY skor",MSskor:"MS skor",IYMSskor:"İY+MS skor",MSAU:"MS alt/üst",IYAU:"İY alt/üst"}[p.k]+" "+p.cl;
+function kpDesc(g){let p=KPMAP.get(g.code)||g.kb;if(!p)return g.code;let e=p.e,s=p.st,tn={MS:"MS",IYS:"İY sonucu",IYMS:"İY/MS",IYskor:"İY skor",MSskor:"MS skor",IYMSskor:"İY+MS skor",MSAU:"MS alt/üst",IYAU:"İY alt/üst"}[p.k]+" "+p.cl;
  let how=p.g==="DN"?`Denklem: ${e.cells.length} hücrenin ağırlıklı toplamı eşiği geçince tetiklenir. En ağırlıklı: ${e.cells.slice().map((c,i)=>[c,e.w[i]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>x[0]).join(", ")}.`
   :p.g==="DA"?`Ağaç toplamı: ${KPMOD[e.da]?KPMOD[e.da].t.length:0} küçük karar ağacının olasılığı eşiği (%${(e.th*100).toFixed(0)}) geçince tetiklenir. Kullandığı hücreler: ${KPMOD[e.da]?KPMOD[e.da].uf.slice(0,3).join(", "):""} ...`
   :p.g==="AĞK"?`Ağ kümesi: ${e.agk.map(n=>n[0]).join(" + ")} hücrelerinin hepsi kendi üst %20 diliminde olunca tetiklenir.`

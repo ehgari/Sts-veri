@@ -27,17 +27,20 @@ jobs:
           git fetch --depth=1 origin data
           git checkout FETCH_HEAD -- sts-data.json sts-recent.json gen.json coverage.txt archive pre || true
           git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"
+          git checkout FETCH_HEAD -- komb || echo "komb yok"
       - name: "OZ uretec (her tur x her sonuc: tum pozitif maclardan denklem + kalibrasyon)"
         run: node --max-old-space-size=6000 scripts/ozellik_uretec.js sts-data.json gen.json ozellik | tee oz.log
       - name: Ana uretec (kalibrasyonla siralar, AGN dongusu)
         run: node --max-old-space-size=6000 scripts/ana_uretec.js sts-data.json gen.json kapsam "${{ inputs.tur }}" "${{ inputs.tam }}" ozellik/kalibrasyon.json | tee ana.log
+      - name: KOMB uretec (ana uretecin parcasi: etken kombinasyonu taramasi, artimli)
+        run: FORCE=1 node --max-old-space-size=10000 scripts/komb_uretec.js sts-data.json gen.json komb | tee komb.log
       - name: Ozet
-        run: cat ozellik/rapor.md kapsam/kapsam.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat ozellik/rapor.md kapsam/kapsam.md komb/rapor.md >> "$GITHUB_STEP_SUMMARY"
       - name: Hazir hesap (ileri test sayimlari, yeni urunler dahil)
         run: node scripts/precompute.js sts-data.json pre && SKIP_GEN=1 node scripts/generate.js sts-data.json gen.json pre
       - name: data dalina yayinla
         run: |
-          mkdir -p /tmp/out && cp -r sts-data.json sts-recent.json coverage.txt archive pre kapsam ozellik gen.json /tmp/out/
+          mkdir -p /tmp/out && cp -r sts-data.json sts-recent.json coverage.txt archive pre kapsam ozellik komb gen.json /tmp/out/
           cd /tmp/out
           git init -q -b data
           git config user.name "sts-bot" && git config user.email "sts-bot@users.noreply.github.com"
