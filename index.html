@@ -201,6 +201,9 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 #selChips{flex-wrap:wrap}
 .protocol-list-bar{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
 .protocol-list-bar .chip{border-color:var(--line);font-size:12px}
+.protocol-family-filter{margin:4px 0 6px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted)}
+.protocol-family-filter summary{cursor:pointer;min-height:24px}
+.protocol-family-filter .psel{margin-top:5px}
 #ofPanel.pool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}
 #ofPanel .lrow,#ofPanel #selChips,#ofPanel #uyChips{grid-column:1/-1;margin:0}
 #ofPanel label{font-size:11px;line-height:1.2}
@@ -346,6 +349,8 @@ function storeSmall(){
  localStorage.setItem(PICKKEY,JSON.stringify(picks));localStorage.setItem(PSELKEY,JSON.stringify(psel));localStorage.setItem(SAVEKEY,JSON.stringify(saved));
  localStorage.setItem(SETTINGSKEY,JSON.stringify(settings));localStorage.setItem(BOOSTKEY,JSON.stringify(boosts));
 }
+/* v185: eski sürümlerden kalan, kapalı özetin arkasında görünmeden protokol listesini sıfırlayan aile filtresini bir kez temizle. */
+if(!settings.protocolFamilyFilterV185){settings.psel=[];settings.protocolFamilyFilterV185=1;storeSmall();}
 function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600);}
 function setBusy(txt,p){$("busyText").textContent=txt;$("busyBar").style.width=(p==null?0:Math.round(p*100))+"%";}
 let stopReq=false;
@@ -1363,11 +1368,11 @@ function pkList(){if(!PK)return;let q=norm(ui.pkq||"");PK.flat=[];let shown=0;
 function pkSet(i){if(!PK)return;let v=PK.flat[i],f=PK.set;if(v===undefined||ostOf(PK.kind,v)!=="a")return;if(PK.multi){f(v);pkList();return;}pkClose();f(v);}
 function pkClose(){PK=null;ui.pkq="";let el=$("pk");el.style.display="none";el.innerHTML="";}
 function renderLimit(){if(!$("plimitBtn"))return;let v=ui.plimit||9999;$("plimitBtn").innerHTML=pkBtn("plimit",v>=9999?"Hepsi":"İlk "+v);}
-function fsum(){let per=PERIODS.find(p=>p[0]===F.period)[1];return `${F.type?TYPE_NAME[F.type]:"Tümü"} · Son ${F.win} · ${per} · ${curPage==="protocols"?(F.protoLeague||"Tüm ligler"):(F.leagueOn?"Grup":"Genel")}`;}
+function fsum(){let per=PERIODS.find(p=>p[0]===F.period)[1],families=curPage==="protocols"&&(settings.psel||[]).length?` · ${settings.psel.length} protokol ailesi`:"";return `${F.type?TYPE_NAME[F.type]:"Tümü"} · Son ${F.win} · ${per} · ${curPage==="protocols"?(F.protoLeague||"Tüm ligler"):(F.leagueOn?"Grup":"Genel")}${families}`;}
 function renderTop(){
  let pg=curPage;FPAGES.forEach(p=>{if(p!==pg&&$("fs-"+p))$("fs-"+p).innerHTML="";});
  const el=$("fs-"+pg);if(!el)return;
- const open=ui.filterExpanded[pg]??!!settings.panelDefaults?.[pg];
+ const open=ui.filterExpanded[pg]??(settings.panelDefaults?.[pg]??(pg==="protocols"));
  const summary=`<button class="fsum filter-summary" aria-expanded="${open}" onclick="toggleFilterPanel()"><span>Filtreler</span><span class="filter-values">${esc(fsum())}</span><span aria-hidden="true">${open?"▴":"▾"}</span></button>`;
  el.innerHTML=summary+(open?`<div class="fpanel">${pg!=="overview"?'<div id="predRow"></div>':""}${filterRow(pg==="protocols"?leagueSel():grpChip(),true)}${pg==="protocols"?filterControl("protocols",protoSelHtml())+'<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span id="plimitBtn" style="flex:0 0 86px;min-width:86px;margin-bottom:8px"></span></div>':""}</div>`:"");
  if(pg!=="overview"&&open)renderPred();if(pg==="protocols"&&open){renderLimit();}
@@ -1378,7 +1383,7 @@ function toggleFilterPanel(){
 }
 function protoSelHtml(){
  let ps=settings.psel||[],all=[...FAMS,...GENS];
- return `<div class="flbl">Protokol seç ${ps.length?`<span class="muted">(${ps.length})</span>`:""}</div><div class="psel">${all.map(f=>`<button class="chip ${ps.includes(f)?"active":""}" onclick="togglePsel('${f}')">${esc(GN[f]||pn(f+"9").replace(/9/,"n"))}</button>`).join("")}</div>`;
+ return `<details class="protocol-family-filter"><summary>Protokol aileleri${ps.length?` · ${ps.length} seçili`:" · tümü"}</summary><div class="psel">${all.map(f=>`<button class="chip ${ps.includes(f)?"active":""}" onclick="togglePsel('${f}')">${esc(GN[f]||pn(f+"9").replace(/9/,"n"))}</button>`).join("")}</div></details>`;
 }
 function togglePsel(f){let ps=settings.psel||[];settings.psel=ps.includes(f)?ps.filter(x=>x!==f):[...ps,f];storeSmall();renderTop();renderProtocols();}
 
@@ -1547,7 +1552,7 @@ function setProtocolScope(scope){
 function renderProtocols(){
  let rows=protoRows(),LIM=Number(ui.plimit||50),green=true;ui.sec=ui.sec||{gen:1,pro:1,alt:1,alt2:1,fam:1,ver:0};ui.ss=ui.ss||{};
  if(!rows.length&&(ui.scope!=="all"||(settings.psel||[]).length)){
-  $("protocolList").innerHTML=protocolListBar()+'<div class="empty">Bu seçimde protokol yok. <button class="ib" onclick="resetProtocolFilters()">Tüm protokoller</button></div>';
+  $("protocolList").innerHTML=protocolListBar()+'<div class="empty">'+((settings.psel||[]).length?'Seçili protokol ailelerinde sonuç yok. ':'Bu seçimde protokol yok. ')+'<button class="ib" onclick="resetProtocolFilters()">Filtreyi temizle, tüm protokolleri göster</button></div>';
   return;
  }
  const card=({b,r,t})=>{let on=saved.includes(b),open=ui.openProto===b;
