@@ -1,0 +1,34 @@
+name: Donusum ve 0-0 uretec (DON)
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: sts-data
+  cancel-in-progress: false
+jobs:
+  don:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Veri dalindan al
+        run: |
+          git fetch --depth=1 origin data
+          git checkout FETCH_HEAD -- sts-data.json
+      - name: DON uretec (tek komut)
+        run: node --max-old-space-size=4000 scripts/donusum_uretec.js sts-data.json donusum | tee don.log
+      - name: Ozet
+        run: cat donusum/rapor.md >> "$GITHUB_STEP_SUMMARY"
+      - name: data dalina yayinla (diger dosyalar korunur)
+        run: |
+          rm -rf /tmp/out && git worktree add -f /tmp/out FETCH_HEAD --detach
+          mkdir -p /tmp/out/donusum && cp donusum/* /tmp/out/donusum/
+          cd /tmp/out
+          git checkout -q --orphan data2
+          git config user.name "sts-bot" && git config user.email "sts-bot@users.noreply.github.com"
+          git add -A && git commit -qm "DON uretec $(date -u +%F_%H%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data2:data
