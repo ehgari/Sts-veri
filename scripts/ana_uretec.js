@@ -8,6 +8,7 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const { load } = require("./headless.js");
+const { definitions, verifyRegistry, protocolTasks, validateScoreContract, verifyStage, describeTask } = require("./uretec_sistemi.js");
 const dataPath = process.argv[2] || "sts-data.json", out = process.argv[3] || "gen.json", outDir = process.argv[4] || "kapsam";
 const MAXR = +(process.argv[5] || 6), FULL = process.argv[6] === "1";
 const A = load(path.join(__dirname, "..", "index.html"));
@@ -23,12 +24,19 @@ WEAK.add("i05a");
   A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
   if (fs.existsSync(out)) { try { const j = JSON.parse(fs.readFileSync(out, "utf8")); if (Array.isArray(j.list)) { A.normGen(j.list); A.GEN = { ver: 1, at: j.at || 0, list: j.list, std: j.std }; } } catch (e) {} }
   A.genStd(A.GEN);
-  if (FULL) { await A.runGen(true); console.log(`Tur 0 (tüm üreteçler): ${A.GEN.list.length} ürün, ${el()} sn`); }
-  else { await A.runAlt(); }
+  verifyRegistry(A.GENS);
+  validateScoreContract(A.consChoose, A.consVariants, A.outOk);
+  const stage = (label, run) => verifyStage(label, () => A.GEN.list, run);
+  if (FULL) {
+    await stage("Temel üretim ve alt protokoller", () => A.runGen(true));
+    console.log(`Tur 0 (temel üretim): ${A.GEN.list.length} ürün, ${el()} sn`);
+  } else {
+    await stage("Alt protokoller", () => A.runAlt());
+  }
   const eff = {}, done = new Set(), hist = [];
   let cov = {}, sys = {}, totalAdded = 0;
   for (let r = 1; r <= MAXR; r++) {
-    const res = await A.runAgn(eff, { k: KK });
+    const res = await stage("AĞN, tur " + r, () => A.runAgn(eff, { k: KK }));
     const prev = cov; cov = res.cov; sys = res.sys; totalAdded += res.added.length;
     hist.push({ tur: r, eklenen: res.added.length, sn: el() });
     console.log(`Tur ${r}: yeni ${res.added.length}, ${el()} sn`);
@@ -50,7 +58,16 @@ WEAK.add("i05a");
   fs.mkdirSync(outDir, { recursive: true });
   const rows = Object.keys(cov).map(tt => ({ tur: tt, ...cov[tt], sistem: sys[tt] ? sys[tt].pct : null, sistemN: sys[tt] ? sys[tt].n : 0, zayifMi: WEAK.has(tt) }));
   rows.sort((a, b) => a.pozitif - b.pozitif);
-  fs.writeFileSync(path.join(outDir, "kapsam.json"), JSON.stringify({ uretildi: new Date().toISOString(), turlar: rows, tur: hist }, null, 1));
+  const audit = protocolTasks(G.list);
+  const generators = [...definitions.values()].map(def => ({
+    ...def,
+    main: [...audit.tasks.values()].filter(task => task.generator === def && !task.product.alt)
+      .map(task => describeTask(task, A.FAMS, A.calcOf, A.FDO)),
+  }));
+  fs.writeFileSync(path.join(outDir, "kapsam.json"), JSON.stringify({
+    uretildi: new Date().toISOString(), turlar: rows, tur: hist,
+    uretecler: generators, eskiUrunSorunlari: audit.issues,
+  }, null, 1));
   const md = ["# Tür başına kapsam (üretilmiş ürünler; son %20 hiç kullanılmamış test)", "",
     "| Tür | Ürün | Pozitif ürün (n≥30, lift>1.05, güven>taban) | En iyi ileri lift | Taban (test) % | Sistem başarısı % (n) |", "|---|---|---|---|---|---|",
     ...rows.map(x => `| ${x.tur}${x.zayifMi ? " (zayıf)" : ""} | ${x.urun} | ${x.pozitif} | ${x.enIyiLift} (n ${x.enIyiN}) | ${x.tabanTest} | ${x.sistem ?? "-"} (${x.sistemN}) |`), "",
