@@ -340,7 +340,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 
 /* ---------- IndexedDB ---------- */
 const IDB={db:null,
- open(){return new Promise((res,rej)=>{let r=indexedDB.open("STS_DB",3);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains("matches"))d.createObjectStore("matches",{keyPath:"id"});if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv");if(!d.objectStoreNames.contains("pre"))d.createObjectStore("pre");};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error);});},
+ open(){return new Promise((res,rej)=>{let r=indexedDB.open("STS_DB",3);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains("matches"))d.createObjectStore("matches",{keyPath:"id"});if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv");if(!d.objectStoreNames.contains("pre"))d.createObjectStore("pre");};r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>this.db.close();res()};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("Veri deposu diğer bir sekme tarafından kullanılıyor"));});},
  all(){return new Promise((res,rej)=>{let q=this.db.transaction("matches").objectStore("matches").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});},
  put(list){return new Promise((res,rej)=>{let tx=this.db.transaction("matches","readwrite"),st=tx.objectStore("matches");list.forEach(m=>st.put(m));tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});},
  clear(){return new Promise((res,rej)=>{let tx=this.db.transaction("matches","readwrite");tx.objectStore("matches").clear();tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});},
@@ -764,7 +764,7 @@ async function preGet(name){
  const ok=x=>x&&x.ver===PRE_VER?x:null;
  if(ok(c)&&c.generated===settings.dataGenerated)return c;
  if(typeof fetch!=="function"||navigator.onLine===false)return ok(c);
- try{let r=await fetch(preUrl(name)+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
+ try{let r=await fetch(preUrl(name),{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(10000)});if(!r.ok)throw Error("HTTP "+r.status);
   let j=await r.json();if(!ok(j))return ok(c);try{await IDB.pset(name,j);}catch(e){}return j;}
  catch(e){return ok(c);}
 }
@@ -789,10 +789,20 @@ async function restoreMeasuredStats(per,win,online){
  const local=async key=>{try{return await IDB.pget(key);}catch(e){return null;}};
  const valid=p=>p?.ver===PRE_VER&&p.S&&Number.isFinite(p.count)&&p.count>0;
  let fixed=await local(name);
- if(!valid(fixed)&&online)fixed=await preGet(name);
+ if(!valid(fixed)&&online){
+  fixed=await preGet(name);
+  const primary=preUrl(name);
+  const official=DEFAULT_DATA_URL.replace(/sts-data\.json$/,"pre/"+name+".json");
+  if(!valid(fixed)&&primary!==official&&/ehgari\.github\.io\/Sts-veri|raw\.githubusercontent\.com\/ehgari\/sts-veri/i.test(primary)){
+   try{
+    const response=await fetch(official,{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(10000)});
+    if(response.ok){const data=await response.json();if(valid(data)){fixed=data;try{await IDB.pset(name,data);}catch(e){}}}
+   }catch(e){}
+  }
+ }
  if(valid(fixed)){
   let gen=GEN.at?await local(generatedName):null;
-  if(online&&GEN.at&&gen?.gat!==GEN.at)gen=await preGet(generatedName);
+
   if(gen?.ver===PRE_VER&&gen.gat===GEN.at&&gen.generated===fixed.generated&&gen.S)mergeS(fixed.S,gen.S);
   return {S:fixed.S,statInfo:{count:fixed.count,pre:true},cut:fixed.cut};
  }
@@ -857,7 +867,7 @@ async function computeStats(force,local){
  const cachedOnly=!(force||local||globalThis.HEADLESS);
  if(cachedOnly&&sig===statSig&&SW.has(win))return;
  let r=await requestStats(per,win,force,local,!!statSig,cachedOnly);
- if(!r&&cachedOnly&&matches.length&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
+ if(!r&&cachedOnly&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
  if(req!==statsRequest||sig!==sigNow()||curPage==="picks"&&cachedOnly)return;
  const k=settings.dataVer+"|"+GEN.ver+"|"+per;
  if(force||local||swKey!==k){SW.clear();swKey=k;}
@@ -884,7 +894,7 @@ async function loadWins(tok,per,win,force,cachedOnly){
   if(tok!==swTok)return;
   if(SW.has(x))continue;
   let r=await requestStats(per,x,force,false,true,cachedOnly);
-  if(!r&&cachedOnly&&matches.length)r=await restoreMeasuredStats(per,x,false);
+  if(!r&&cachedOnly)r=await restoreMeasuredStats(per,x,false);
   if(tok!==swTok)return;
   if(r)SW.set(x,r.S);
  }
@@ -2553,7 +2563,7 @@ async function restoreBackup(d){
 }
 async function clearData(){
  if(!confirm("Tüm maç verileri ve seçimler silinsin mi?"))return;
- await IDB.clear();matches=[];picks=[];psel=[];saved=[];boosts={};await clearStatCache();settings.dataVer++;storeSmall();await prepare();toast("Silindi");
+ await IDB.clear();matches=[];picks=[];psel=[];saved=[];boosts={};await clearStatCache();settings.dataVer++;settings.dataCleared=true;storeSmall();await prepare();toast("Silindi");
 }
 
 function openLink(a){
@@ -2611,7 +2621,11 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  if((!settings.dataUrl||settings.dataUrl===OLD_DATA_URL)&&DEFAULT_DATA_URL)settings.dataUrl=DEFAULT_DATA_URL;
  $("dataUrl").value=settings.dataUrl||"";showAutoInfo();
  migrateCodes();
+ renderAll();
  await prepare();
+ if(!matches.length&&IDB.db&&!settings.dataCleared&&!settings.dataGenerated&&navigator.onLine!==false){
+  setTimeout(()=>{if(!matches.length&&!$("btnAuto").disabled)updateMatchData().catch(e=>console.warn(e));},0);
+ }
  setTimeout(checkReadyRelease,1500);
  /* Çevrimdışı açılış + verinin tarayıcı tarafından silinmemesi için kalıcı depolama */
  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
