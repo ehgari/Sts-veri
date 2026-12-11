@@ -7,7 +7,7 @@ const want=(process.argv[3]||'').split(',').filter(Boolean);
 A.matches=A.fdPackToMatches(d);A.parseAliases();A.buildAutoAlias();A.buildIndex();
 vm.runInContext(`globalThis.__hit=function(m,k,cl){const r=(a,b)=>a>b?"1":a<b?"2":"X";let fh=sc(m,"FT","H"),fa=sc(m,"FT","A"),hh=sc(m,"HT","H"),ha=sc(m,"HT","A");
  if(k==="MS")return r(fh,fa)===cl;if(k==="IYS")return hh===null?null:r(hh,ha)===cl;if(k==="IYMS")return hh===null?null:r(hh,ha)===cl[0]&&r(fh,fa)===cl[2];
- if(k==="MSskor")return cl===fh+"-"+fa;if(k==="IYskor")return hh===null?null:cl===hh+"-"+ha;
+ if(k==="IYMSskor")return hh===null?null:cl===hh+"-"+ha+"/"+fh+"-"+fa;if(k==="MSskor")return cl===fh+"-"+fa;if(k==="IYskor")return hh===null?null:cl===hh+"-"+ha;
  let t=k==="IYAU"?(hh===null?null:hh+ha):fh+fa;if(t===null)return null;let L=parseFloat(cl);return cl.endsWith("Ü")?t>L:t<L;}`,A.__ctx);
 const hit=A.__ctx.__hit,CUT=Date.UTC(2025,10,6),DAY=864e5;
 const all=A.uniqFinished.filter(m=>A.tOf(m)>=CUT&&hit(m,'IYS','1')!==null).sort((a,b)=>A.tOf(a)-A.tOf(b));

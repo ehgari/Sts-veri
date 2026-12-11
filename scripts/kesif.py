@@ -84,7 +84,8 @@ def build(src, out):
 
 
 # ---------------------------------------------------------------- RUN
-TYPES = {'MS': 'MS', 'IYS': 'IY', 'IYMS': 'IYMS', 'IYAU': 'IY', 'MSAU': 'MS', 'IYskor': 'IY', 'MSskor': 'MS'}
+HFS = [(0,0,0,0),(0,0,1,0),(0,0,0,1),(0,0,1,1),(1,0,1,0),(1,0,2,0),(1,0,1,1),(1,0,2,1),(0,1,0,1),(0,1,0,2),(0,1,1,1),(1,1,1,1),(1,1,2,1),(1,1,1,2),(1,1,2,2),(2,0,2,0),(2,0,3,0),(2,1,2,1),(0,2,0,2),(2,0,2,1)]   # İY+MS skor: İY a-b / MS c-d
+TYPES = {'IYMSskor': 'IYMS', 'MS': 'MS', 'IYS': 'IY', 'IYMS': 'IYMS', 'IYAU': 'IY', 'MSAU': 'MS', 'IYskor': 'IY', 'MSskor': 'MS'}
 SCI = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (0, 2), (2, 1), (1, 2), (2, 2)]
 SCM = SCI + [(3, 0), (3, 1), (0, 3), (1, 3), (3, 2), (2, 3)]
 QS = (0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3)
@@ -141,6 +142,7 @@ def run(TYPE, out):
     if TYPE == 'IYskor': Y = {f'{a}-{b}': (ah == a) & (aa == b) for a, b in SCI}; OK = iyok
     if TYPE == 'MSskor': Y = {f'{a}-{b}': (bh == a) & (ba == b) for a, b in SCM}; OK = msok
     if TYPE == 'IYS': r = res(ah, aa); Y = {k: r == k for k in '1X2'}; OK = iyok
+    if TYPE == 'IYMSskor': Y = {f'{a}-{b}/{c}-{d}': (ah == a) & (aa == b) & (bh == c) & (ba == d) for a, b, c, d in HFS}; OK = iyok
     if TYPE == 'MS': r = res(bh, ba); Y = {k: r == k for k in '1X2'}; OK = msok
     if TYPE == 'IYMS': r1 = res(ah, aa); r2 = res(bh, ba); Y = {f'{i}/{j}': (r1 == i) & (r2 == j) for i in '1X2' for j in '1X2'}; OK = iyok
     if TYPE in ('IYAU', 'MSAU'):
@@ -149,10 +151,12 @@ def run(TYPE, out):
 
     def probs(sl):
         Lm = LAM[:, sl]; o = {}
-        if TYPE in ('IYskor', 'IYS', 'IYAU', 'IYMS'): pih, pia = pmf(Lm[..., 0]), pmf(Lm[..., 1])
-        if TYPE in ('MSskor', 'MS', 'MSAU', 'IYMS'): pmh, pma = pmf(Lm[..., 2]), pmf(Lm[..., 3])
+        if TYPE in ('IYskor', 'IYS', 'IYAU', 'IYMS', 'IYMSskor'): pih, pia = pmf(Lm[..., 0]), pmf(Lm[..., 1])
+        if TYPE in ('MSskor', 'MS', 'MSAU', 'IYMS', 'IYMSskor'): pmh, pma = pmf(Lm[..., 2]), pmf(Lm[..., 3])
         if TYPE == 'IYskor':
             for a, b in SCI: o[f'{a}-{b}'] = pih[..., a] * pia[..., b]
+        if TYPE == 'IYMSskor':   # sıralama için yaklaşık olasılık (İY skor olasılığı × MS skor olasılığı, MS≥İY şartıyla)
+            for a, b, c, d in HFS: o[f'{a}-{b}/{c}-{d}'] = pih[..., a] * pia[..., b] * pmh[..., c] * pma[..., d]
         if TYPE == 'MSskor':
             for a, b in SCM: o[f'{a}-{b}'] = pmh[..., a] * pma[..., b]
         if TYPE == 'IYS': r = rp(pih, pia); o.update({'1': r[..., 0], 'X': r[..., 1], '2': r[..., 2]})
@@ -350,7 +354,7 @@ def da_export(hg, sel, names, X, tr):
 
 
 # ---------------------------------------------------------------- RAPOR
-LBL = {'MS': 'MS', 'IYS': 'İYS', 'IYMS': 'İY/MS', 'IYAU': 'İY A/Ü', 'MSAU': 'MS A/Ü', 'IYskor': 'İY skor', 'MSskor': 'MS skor'}
+LBL = {'MS': 'MS', 'IYS': 'İYS', 'IYMS': 'İY/MS', 'IYAU': 'İY A/Ü', 'MSAU': 'MS A/Ü', 'IYskor': 'İY skor', 'MSskor': 'MS skor', 'IYMSskor': 'İY+MS skor'}
 def code(c): return re.sub('·.*', '', c)
 
 
@@ -395,7 +399,7 @@ def rapor(out):
                 real[t] += sum(r['pass'] for r in v['M'][mk]['rows'])
                 ok.sort(key=lambda r: -min(r['h1'], r['h2']))
                 emit(mk, ok, False)
-            if not found and (t + cl) in ZC:   # zayıf ama dönemsel: her yöntemden en iyi (iki yarıda ≥8 maç, ≥0.1 maç/hf), ilk 2 yöntem
+            if not found and ((t + cl) in ZC or 'ALL' in ZC):   # zayıf ama dönemsel: her yöntemden en iyi (iki yarıda ≥8 maç, ≥0.1 maç/hf), ilk 2 yöntem
                 best = []
                 for mk in ('DN', 'DA', 'DNDA', 'ZN', 'KŞ', 'AĞ', 'AĞK'):
                     if mk not in v['M']: continue

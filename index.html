@@ -1546,6 +1546,7 @@ const KRI={"1":0,"X":1,"2":2};
 /* sınıf olasılığı: sp = [tür, sınıf] */
 function kProb(sp,lam){let [k,cl]=sp,io=k[0]==="I",L=io?[lam[0],lam[1]]:[lam[2],lam[3]];
  if(k==="IYMS"){let a=kRes(kpmf(lam[0]),kpmf(lam[1])),b=kRes(kpmf(lam[2]),kpmf(lam[3]));return a[KRI[cl[0]]]*b[KRI[cl[2]]];}
+ if(k==="IYMSskor"){let [x,y]=cl.split("/").map(v=>v.split("-")),a1=kpmf(lam[0]),a2=kpmf(lam[1]),b1=kpmf(lam[2]),b2=kpmf(lam[3]);return a1[+x[0]]*a2[+x[1]]*b1[+y[0]]*b2[+y[1]];}
  let ph=kpmf(L[0]),pa=kpmf(L[1]);
  if(k==="IYS"||k==="MS")return kRes(ph,pa)[KRI[cl]];
  if(k==="IYskor"||k==="MSskor"){let [a,b]=cl.split("-");return ph[+a]*pa[+b];}
@@ -1605,6 +1606,7 @@ const kRT=x=>x.replace("X","0");
 function kZ(k,cl){const P=s=>s==="1"?{h:1,a:0,os:9}:s==="2"?{h:0,a:1,os:9}:{h:0,a:0,os:9};
  if(k==="MS")return ["fr",{ft:P(cl)}];if(k==="IYS")return ["hr",{ht:P(cl)}];
  if(k==="IYMS")return ["r"+kRT(cl[0])+kRT(cl[2]),{ht:P(cl[0]),ft:P(cl[2])}];
+ if(k==="IYMSskor"){let [x,y]=cl.split("/").map(v=>v.split("-").map(Number));return ["hfs",{ht:{h:x[0],a:x[1],os:9},ft:{h:y[0],a:y[1],os:9}}];}
  if(k==="IYskor"||k==="MSskor"){let [a,b]=cl.split("-").map(Number),q={h:a,a:b,os:9};return k==="IYskor"?["hs",{ht:q}]:["fs",{ft:q}];}
  let line=parseFloat(cl),over=cl.endsWith("Ü"),q={h:over?Math.ceil(line):0,a:0,os:9},io=k==="IYAU",t=io?{"0.5Ü":"i05u","0.5A":"i05a","1.5Ü":"i15u","1.5A":"i15a","2.5Ü":"h25","2.5A":"i25a"}[cl]:{"0.5Ü":"m05u","0.5A":"u05","1.5Ü":"m15u","1.5A":"m15a","2.5Ü":"m25u","2.5A":"m25a","3.5Ü":"o35","3.5A":"m35a","4.5Ü":"m45u","4.5A":"m45a"}[cl];
  return [t,io?{ht:q}:{ft:q}];}
@@ -1612,7 +1614,7 @@ function kpPred(g,cx){let p=KPMAP.get(g.code);if(!p)return null;
  if(tOf(cx.m)<=KP_CUT)return null; /* kuruldukları dönemde (eğitim) tahmin gösterilmez: hem hız hem sızıntı */
  if(!kFire(cx,p))return null;let [t,z]=kZ(p.k,p.cl);
  let pr={mr:0,base:g.code,zOnly:true,z:{[t]:z},ek:false,w:9};if(p.k==="MSskor"&&p.cl==="0-0")pr.z.u05=z;if(z.ht)pr.ht=z.ht;if(z.ft)pr.ft=z.ft;return pr;}
-function kpDesc(g){let p=KPMAP.get(g.code);if(!p)return g.code;let e=p.e,s=p.st,tn={MS:"MS",IYS:"İY sonucu",IYMS:"İY/MS",IYskor:"İY skor",MSskor:"MS skor",MSAU:"MS alt/üst",IYAU:"İY alt/üst"}[p.k]+" "+p.cl;
+function kpDesc(g){let p=KPMAP.get(g.code);if(!p)return g.code;let e=p.e,s=p.st,tn={MS:"MS",IYS:"İY sonucu",IYMS:"İY/MS",IYskor:"İY skor",MSskor:"MS skor",IYMSskor:"İY+MS skor",MSAU:"MS alt/üst",IYAU:"İY alt/üst"}[p.k]+" "+p.cl;
  let how=p.g==="DN"?`Denklem: ${e.cells.length} hücrenin ağırlıklı toplamı eşiği geçince tetiklenir. En ağırlıklı: ${e.cells.slice().map((c,i)=>[c,e.w[i]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>x[0]).join(", ")}.`
   :p.g==="DA"?`Ağaç toplamı: ${KPMOD[e.da]?KPMOD[e.da].t.length:0} küçük karar ağacının olasılığı eşiği (%${(e.th*100).toFixed(0)}) geçince tetiklenir. Kullandığı hücreler: ${KPMOD[e.da]?KPMOD[e.da].uf.slice(0,3).join(", "):""} ...`
   :p.g==="AĞK"?`Ağ kümesi: ${e.agk.map(n=>n[0]).join(" + ")} hücrelerinin hepsi kendi üst %20 diliminde olunca tetiklenir.`
