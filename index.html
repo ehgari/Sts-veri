@@ -1028,6 +1028,24 @@ function actualHit(m,t){
   const goals=score[0]+score[1];return over?goals>line:goals<line;}
  return false;
 }
+/* ---------- Protokol açıklamaları ---------- */
+const DESC={"1E":"Ev sahibinin evindeki son {n} maçının skor ortalaması.","2D":"Deplasman takımının deplasmandaki son {n} maçının skor ortalaması.","3ET":"Ev sahibinin evindeki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","4TD":"Deplasman takımının deplasmandaki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","5ED":"İki takımın aynı ev/deplasman düzenindeki son {n} karşılaşmasının ortalaması.","6ETD":"5ED'nin aynısı; karşılaşmalar bu maçla aynı turnuva/ligde olmalı (son {n}).","71EO2D":"1E ve 2D'nin ortalaması (son {n}).","83TO4D":"3ET ve 4TD'nin ortalaması (son {n}).","9EOD":"Aynı pencerede 1E, 2D, 3ET, 4TD, 5ED ve 6ETD'nin ortalaması (son {n})."};
+Object.assign(DESC,{"X1E":"1E kapsamı, çarpımsal: ev takımının evdeki son {n} maçı, her maç o maçtaki rakibin (depteki) gücüne göre düzeltilir; bugünkü dep rakibin depteki gücüyle çarpılır, lig ortalamasına bölünür. Normal yuvarlama.","X2D":"2D kapsamı, çarpımsal: dep takımının depteki son {n} maçı, her maç o maçtaki ev rakibinin (evdeki) gücüne göre düzeltilir; bugünkü ev rakibin evdeki gücüyle çarpılır.","X3ET":"X1E, aynı turnuva/lig şartıyla (3ET kapsamı, son {n}).","X4TD":"X2D, aynı turnuva/lig şartıyla (4TD kapsamı, son {n}).","X5ED":"Maher, iki takımın aynı ev/dep düzenindeki karşılıklı son {n} maçıyla.","X6ETD":"X5ED, aynı turnuva/ligdeki karşılıklı maçlarla (son {n}).","X71EX2D":"Çapraz: X1E ve X2D'den ev takımının atak/savunması ve dep takımının atak/savunması ayrı ayrı ortalanır, skor çarpımla (Maher, son {n}).","X83TX4D":"Çapraz: X3ET ve X4TD'den ev atak/savunma ve dep atak/savunma ayrı ortalanır, skor çarpımla (son {n}).","X9EOD":"Aynı pencerede X1E…X6ETD'nin ortalaması (son {n}).","X9EXD":"Çapraz: X1E…X6ETD'den ev takımının atak ve savunması, dep takımının atak ve savunması ayrı ayrı ortalanır; skor bunların çarpımıyla (Maher), lig ortalamasına bölünerek (son {n}, ev evde, dep depte)."});
+const GDESC={"10FLT":"Maçın durumuna (form farkı × gol seviyesi × İY hakimiyeti) göre en başarılı protokolü seçen düzeni arar.","11ENO6":"En başarılı (en fazla) 10 protokolün düz ortalamasını arar (O ailesi).","11ENX6":"En başarılı (en fazla) 10 X protokolünün çapraz birleşimini arar: ev atak/savunma ve dep atak/savunma ayrı ortalanır, skor çarpımla.","12UYO":"Tüm protokol-pencerelerde uyum arar (skor, İY/MS, MS, İYS, üst/alt sırasıyla); uyuşanların skor ortalamasını verir.","12UYX":"12UYO ile aynı uyum araması; uyuşanların skoru çapraz hesaplanır (ev atak/savunma, dep atak/savunma ortalanır, çarpım).","13KRM":"Tüm protokoller ve durum bilgileriyle Poisson modeli kurar; en olası skoru ve sonucu verir."};
+function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].split(" (")[0]+" "+(v===1?"1":v===2?"2":"0");return TYPE_NAME[t];}
+const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
+function genDesc(g){
+ if(g.alt||g.uya||g.agn)return altDesc(g);
+ if(g.oz)return `Sonuç profili denklemi (ÖZ, hedef: ${tgtName(g.t)} · ${g.oz.cls||(g.oz.ref&&(gmap().get(g.oz.ref)||{oz:{}}).oz.cls)}): bu sonucun gerçekleştiği tüm geçmiş maçlardan öğrenilmiş etken denklemi (27 protokolün 9/5 pencere tahminleri, ortalamaları, lig ortalamaları). Olasılık ≥ %${(g.oz.thr*100).toFixed(1)} ise tetiklenir. İleri testte: %${(g.st||[])[0]} (n ${(g.st||[])[1]}), taban %${(g.st||[])[2]}${g.zayif?" · ZAYIF (ileri testte tabanı anlamlı geçmedi; yine de önerilir)":""}.`;
+ if(g.kp)return kpDesc(g);
+ if(g.g==="TİT"||g.g==="TİTD")return titDesc(g);
+ if(g.g==="11ENO6")return `Üretilmiş protokol (11ENO6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinin düz ortalaması (mevcut olanların; en fazla 10).`;
+ if(g.g==="11ENX6")return `Üretilmiş protokol (11ENX6, hedef: ${tgtName(g.t)}): ${g.mem.slice(0,10).map(([p,x])=>pn(FAMS[p]+x)).join(", ")} protokollerinden ev takımının atak/savunması ve dep takımının atak/savunması ayrı ayrı ortalanır; skor çarpımla (Maher, ev evde, dep depte, mevcut olanların; en fazla 10).`;
+ if(g.g==="12UYO"||g.g==="12UYX")return `Üretilmiş protokol (${g.g}): ${g.set==="ours"?"bizim set":g.set==="M"?"X seti":"iki set (19 protokol)"}, 3-9 pencerelerin hepsinde uyum aranır (en az ${g.k||2} protokol aynı). Sıra: tam skor, İY/MS sonucu, MS sonucu, İYS, üst/alt. Skor, en kalabalık uyuşan grubun ${g.g==="12UYX"?"çapraz skorudur (her protokolün aynı kapsamdaki X bileşenlerinden ev atak/savunma ve dep atak/savunma ortalanır, çarpım)":"skor ortalamasıdır"}.`;
+ if(g.g==="10FLT"||g.g==="XFLT")return `Üretilmiş protokol (${g.g}, hedef: ${tgtName(g.t)}): maçın durumu (form farkı × gol seviyesi × İY hakimiyeti, 27 hücre) belirlenir; o hücrede geçmişte en başarılı ${g.g==="XFLT"?"X (çarpımsal)":"O (ortalama)"} protokol kullanılır.`;
+ if(g.a)return `Üretilmiş protokol (13KRM, ${g.p2!=null?"kart uyumu O/X":"pencere uyumu"}): ${pn(FAMS[g.p]+g.x1)} ve ${pn(FAMS[g.p2??g.p]+g.x2)} aynı MS skorunu verirse o skor (ikisinin ortalaması)${g.hi?"; sadece MS toplam 5 ve üstü (3-2, 3-3, 4-2...)":""}. Uyum yoksa tahmin vermez.`;
+ return `Üretilmiş protokol (13KRM, hedef: ${tgtName(g.t)}): ${g.fv===2?18:9} protokolün son 3/6/9 değerleri, durum bilgileri ve lig ortalamalarıyla Poisson modeli; en olası İY/MS skoru ve sonucu. İY/MS dönüşleri ve üst/alt sadece olasılık eşiği aşılınca.`;
+}
 const SLN2={all:"son 1 yıl",w10:"son 10 hafta"};
 function describe(b){
  if(isGen(b)){let g=GEN.list.find(x=>x.code===b);return g?gnTxt(genDesc(g))+(isAltG(g)?"":" Ana protokol: filtre yok, ölçülen tüm maçlar; alt protokolleri ayrı sayılır.")+(g.won&&g.won.length?` Kazandığı birleşimler (${g.nw||g.won.length}): `+g.won.slice(0,4).map(w=>`${tgtName(w[0])} · son ${w[1]} · ${SLN2[w[2]]} %${w[3]}`).join("; "):""):"";}
@@ -2621,7 +2639,6 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  if((!settings.dataUrl||settings.dataUrl===OLD_DATA_URL)&&DEFAULT_DATA_URL)settings.dataUrl=DEFAULT_DATA_URL;
  $("dataUrl").value=settings.dataUrl||"";showAutoInfo();
  migrateCodes();
- renderAll();
  await prepare();
  if(!matches.length&&IDB.db&&!settings.dataCleared&&!settings.dataGenerated&&navigator.onLine!==false){
   setTimeout(()=>{if(!matches.length&&!$("btnAuto").disabled)updateMatchData().catch(e=>console.warn(e));},0);
