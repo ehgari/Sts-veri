@@ -1,0 +1,44 @@
+name: KOMB uretec (surekli tarama, artimli)
+on:
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "1 = yeni veri olmasa da bastan tara"
+        default: "0"
+  schedule:
+    - cron: "30 6,18 * * *"   # veri Action'indan (04:00/16:00 UTC) sonra; yeni veri yoksa kendiliginden cikar
+permissions:
+  contents: write
+concurrency:
+  group: sts-data
+  cancel-in-progress: false
+jobs:
+  komb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Veri dalindan al
+        run: |
+          git fetch --depth=1 origin data
+          git checkout FETCH_HEAD -- sts-data.json sts-recent.json coverage.txt archive pre || true
+          git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"
+          git checkout FETCH_HEAD -- komb || echo "komb yok (ilk tarama)"
+      - name: KOMB uretec (artimli; yeni veri yoksa cikar)
+        run: FORCE="${{ inputs.zorla }}" node --max-old-space-size=10000 scripts/komb_uretec.js sts-data.json gen.json komb | tee komb.log
+      - name: Ozet
+        run: cat komb/rapor.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Hazir hesap (yeni urunler dahil) ve yayin
+        run: |
+          if grep -q "artimli calisma atlandi\|artımlı çalışma atlandı" komb.log; then echo "Yeni veri yok, yayin yok"; exit 0; fi
+          node --max-old-space-size=6000 scripts/precompute.js sts-data.json pre && SKIP_GEN=1 node --max-old-space-size=6000 scripts/generate.js sts-data.json gen.json pre
+          rm -rf /tmp/out && git worktree add -f /tmp/out FETCH_HEAD --detach
+          mkdir -p /tmp/out/komb && cp komb/* /tmp/out/komb/ && cp gen.json /tmp/out/gen.json && rm -rf /tmp/out/pre && cp -r pre /tmp/out/pre
+          cd /tmp/out
+          git checkout -q --orphan data2
+          git config user.name "sts-bot" && git config user.email "sts-bot@users.noreply.github.com"
+          git add -A && git commit -qm "KOMB uretec $(date -u +%F_%H%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data2:data
