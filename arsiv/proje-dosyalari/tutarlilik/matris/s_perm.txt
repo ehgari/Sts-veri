@@ -1,0 +1,8 @@
+taban test %6.5 egitim %7.2 n_te 12609 hafta 57
+gecen 0
+denklem ust%10.0: egitim %13.5 y1 %8.0 y2 %6.4 hf 17.3
+denklem ust%5.0: egitim %15.6 y1 %8.3 y2 %7.5 hf 8.4
+denklem ust%2.0: egitim %16.2 y1 %7.1 y2 %5.0 hf 3.3
+denklem ust%1.0: egitim %18.5 y1 %3.3 y2 %10.5 hf 1.4
+denklem ust%0.5: egitim %21.6 y1 %6.7 y2 %12.5 hf 0.7
+agirlik [(np.str_('depDep20_cs'), np.float64(-0.19)), (np.str_('evTum20_gt'), np.float64(-0.19)), (np.str_('pois00'), np.float64(-0.18)), (np.str_('depDep10_cs'), np.float64(0.16)), (np.str_('evTum10_h00'), np.float64(-0.16)), (np.str_('depDep20_fts'), np.float64(-0.16)), (np.str_('evEv20_gt'), np.float64(-0.15)), (np.str_('evTum10_ld'), np.float64(-0.15)), (np.str_('depDep10_fts'), np.float64(0.14)), (np.str_('lig400_00'), np.float64(0.14))]

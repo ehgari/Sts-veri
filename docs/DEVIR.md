@@ -83,3 +83,7 @@ Kurallar: sadece "yap" yazınca iş başlar; şikayet/soru onay değil, not al. 
 Kullanıcı yalnız telefon: doğrudan link ver. PR'ı main'e aç, birleştirmeyi önce kendin dene.
 Bekleyenler: DEVIR.md §5 (öncelik: telefonda sıfır ağır hesap, zayıf türlere üretim).
 ```
+
+## Arşiv (proje silinse de kaybolmasın)
+- `arsiv/proje-dosyalari/` — eski proje klasörü (analiz betikleri, tutarlılık/matris test çıktıları, taslaklar, eski github betikleri). Kök dizindeki canlı kodla aynı olmayan her şey burada.
+- `arsiv/hafiza/` — proje hafıza notlarının birebir kopyası (MEMORY.md dizin; kurallar, protokol tanımları, bulgular, bekleyenler, veri kaynakları). Yeni oturum önce `arsiv/hafiza/MEMORY.md` ve `bekleyenler.md` sonunu okumalı.

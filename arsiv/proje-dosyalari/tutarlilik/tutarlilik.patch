@@ -1,0 +1,231 @@
+From e34760e753fa2316fe1f3ed48d76475f577714a8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 02:23:38 +0000
+Subject: [PATCH] =?UTF-8?q?Tutarl=C4=B1l=C4=B1k=20sistemi:=20s=C4=B1z?=
+ =?UTF-8?q?=C4=B1nt=C4=B1s=C4=B1z=20y=C3=BCr=C3=BCyen=20test=20(consistenc?=
+ =?UTF-8?q?y.js),=20g=C3=BCnl=C3=BCk=20cons.json,=20son=204=20hafta=20isab?=
+ =?UTF-8?q?etine=20g=C3=B6re=20s=C4=B1ralama;=20tutars=C4=B1zlar=20soluk?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0146KM94p3wBDbXkRQee14p4
+---
+ .github/workflows/data.yml |  8 ++--
+ index.html                 | 28 ++++++++----
+ scripts/consistency.js     | 90 ++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 114 insertions(+), 12 deletions(-)
+ create mode 100644 scripts/consistency.js
+
+diff --git a/.github/workflows/data.yml b/.github/workflows/data.yml
+index 765eefd..b4940a0 100644
+--- a/.github/workflows/data.yml
++++ b/.github/workflows/data.yml
+@@ -20,7 +20,7 @@ jobs:
+         with: { node-version: "20" }
+       - name: Önceki arşivi al (data dalı)
+         run: |
+-          if git fetch --depth=1 origin data; then git checkout FETCH_HEAD -- archive; git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"; else echo "data dalı henüz yok, ilk çalışma"; fi
++          if git fetch --depth=1 origin data; then git checkout FETCH_HEAD -- archive; git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"; git checkout FETCH_HEAD -- cons.json backtest.json backtest.txt || echo "cons yok"; else echo "data dalı henüz yok, ilk çalışma"; fi
+       - name: Veriyi topla
+         run: python scripts/build_data.py
+         env:
+@@ -29,11 +29,13 @@ jobs:
+         run: node scripts/precompute.js sts-data.json pre
+       - name: Üreteçler (günlük ağır tarama, ürünler telefona iner)
+         run: node scripts/generate.js sts-data.json gen.json pre || echo "üretim hatası, önceki gen.json korunur"
++      - name: Tutarlılık ölçümü ve geriye dönük test
++        run: node scripts/consistency.js sts-data.json gen.json cons.json backtest.json || echo "tutarlılık hatası, önceki cons.json korunur"
+       - name: Kapsam özeti
+-        run: head -n 60 coverage.txt >> "$GITHUB_STEP_SUMMARY"
++        run: head -n 60 coverage.txt >> "$GITHUB_STEP_SUMMARY"; cat backtest.txt >> "$GITHUB_STEP_SUMMARY" || true
+       - name: data dalına yayınla (tek commit; depo şişmez)
+         run: |
+-          mkdir -p /tmp/out && cp -r sts-data.json sts-recent.json coverage.txt archive pre /tmp/out/ && (cp gen.json /tmp/out/ || true)
++          mkdir -p /tmp/out && cp -r sts-data.json sts-recent.json coverage.txt archive pre /tmp/out/ && (cp gen.json cons.json backtest.json backtest.txt /tmp/out/ || true)
+           cd /tmp/out
+           git init -q -b data
+           git config user.name "sts-bot" && git config user.email "sts-bot@users.noreply.github.com"
+diff --git a/index.html b/index.html
+index 1d7f570..9207c69 100644
+--- a/index.html
++++ b/index.html
+@@ -88,7 +88,7 @@ a{color:var(--acc2)}
+ .pr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pr2 .pl{margin-top:4px;justify-content:space-between;gap:4px}.pr2 .pl .pb{display:none}.pr2 .pl b{min-width:0}
+ .vsx{color:var(--muted);font-weight:600}
+ .pbase{font-size:10px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;align-items:center}.pbase .tot{font-size:15px;font-weight:800;color:var(--acc2)}.pr2 .pl .pp{font-size:11px;color:var(--muted)}
+-.lowtag{font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-weight:600}
++.dimr{opacity:.5}.lowtag.wk{color:#e08a6a;border-color:#e08a6a}.lowtag{font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-weight:600}
+ .bo{color:var(--orange);font-weight:700;font-size:11px}
+ .star{background:none;border:0;color:var(--muted);font-size:19px;line-height:1;padding:0 2px;cursor:pointer}.star.on{color:var(--acc2)}
+ .mc{cursor:pointer}.foot{margin-top:6px}
+@@ -646,10 +646,20 @@ function cntOf(Sx,lk,b,t){let o=(lk?Sx[lk]:Sx["*"])||{},q=o[b]||{};return q[t]||
+ /* Başarı (genel): tür + lig. "skor"/Tümü = İY skor ve MS skorun toplamı. Güçlendirme +1 puan */
+ /* Protokol kodunun penceresine ait tablo (1E5 -> pencere 5 tablosu); üretilmişler seçili pencere tablosunda */
+ function SOf(b){let w=isGen(b)?F.win:+String(b).slice(-1);return w===F.win?S:(SW.get(w)||{});}
++/* ---------- Tutarlılık (15.0): GitHub her gün, her protokolün son 4 haftadaki GERÇEK isabetini (sızıntısız yürüyen test) hesaplar: cons.json.
++   Sıralama puanı = uzun dönem başarısı + 0,5 × (son 4 hafta − uzun dönem). Son 4 haftada 3 puandan fazla düşenler "tutarsız": soluk ve altta. Veri yoksa eski sıralama aynen. */
++const CONSKEY="STS_CONS_V1";let CONS=load(CONSKEY,null);
++function consOf(b,t,lg){if(!CONS||!CONS.S)return null;let pick=(g,tt)=>{let o=CONS.S[g],c=o&&o[b]&&o[b][tt];return c||null;};
++ let get=g=>{if(!t||t==="skor"){let a=pick(g,"hs"),d=pick(g,"fs");return a&&d?[a[0]+d[0],a[1]+d[1]]:null;}return pick(g,t);};
++ let c=lg?get(lg):null;if(c&&c[1]>=CONS.minL)return c;c=get("*");return c&&c[1]>=CONS.minN?c:null;}
++function consAdj(b,t,lg,pct){let c=consOf(b,t,lg);if(!c)return {cp:null,weak:false,adj:0};let cp=c[0]/c[1]*100;return {cp,weak:cp<pct-3,adj:0.5*(cp-pct)};}
++async function consFromGitHub(){try{if(typeof fetch!=="function"||navigator.onLine===false)return;let u=(settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"cons.json";
++ let r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;let j=await r.json();if(!j||!j.S||!j.asOf)return;
++ if(CONS&&CONS.built===j.built)return;CONS=j;try{localStorage.setItem(CONSKEY,JSON.stringify(j));}catch(e){}predCache.clear();bestCache.clear();}catch(e){}}
+ function rate(b,t,league){
+  let c,Sb=SOf(b);if(!t||t==="skor"){let a=cntOf(Sb,league,b,"hs"),d=cntOf(Sb,league,b,"fs");c=[a[0]+d[0],a[1]+d[1]];}else c=cntOf(Sb,league,b,t);
+- let pct=c[1]?c[0]/c[1]*100:0,bo=boosts[b]||0,low=c[1]<MIN_N;
+- return {pct,hit:c[0],tot:c[1],boost:bo,low,score:(low?-1000:0)+pct+bo};
++ let pct=c[1]?c[0]/c[1]*100:0,bo=boosts[b]||0,low=c[1]<MIN_N,cj=consAdj(b,t,league,pct);
++ return {pct,hit:c[0],tot:c[1],boost:bo,low,cp:cj.cp,weak:cj.weak,score:(low?-1000:0)+pct+bo+cj.adj};
+ }
+ /* Başarı (bu maç): protokolün bu maçta verdiği sonuçtaki geçmiş başarısı (az örnekte genel başarıya yaklaşır) */
+ function shr(pr,t,lg){let Sb=SOf(pr.base),u=cntOf(Sb,lg,pr.base,t),p0=u[1]?u[0]/u[1]:0,k=CK[t]?keyOf(pr,t):"",c=k?cntOf(Sb,lg,pr.base,t+"|"+k):u;return {p:(c[0]+KSH*p0)/(c[1]+KSH),hit:c[0],tot:c[1],ut:u[1]};}
+@@ -657,7 +667,7 @@ function rateM(pr,t,lg){
+  let pct,hit,tot,ut;
+  if(!t||t==="skor"){let a=shr(pr,"hs",lg),b=shr(pr,"fs",lg);ut=a.ut+b.ut;pct=ut?(a.p*a.ut+b.p*b.ut)/ut*100:0;hit=a.hit+b.hit;tot=a.tot+b.tot;}
+  else{let s=shr(pr,t,lg);pct=s.p*100;hit=s.hit;tot=s.tot;ut=s.ut;}
+- let bo=boosts[pr.base]||0,low=ut<MIN_N;return {pct,hit,tot,boost:bo,low,score:(low?-1000:0)+pct+bo};
++ let bo=boosts[pr.base]||0,low=ut<MIN_N,cj=consAdj(pr.base,t,lg,pct);return {pct,hit,tot,boost:bo,low,cp:cj.cp,weak:cj.weak,score:(low?-1000:0)+pct+bo+cj.adj};
+ }
+ /* Lig ayrımı açıkken kullanılacak lig: maçın kendi organizasyonu (Grup) */
+ function statLeague(m){return F.leagueOn?leagueOf(m):null;}
+@@ -667,7 +677,7 @@ function rateX(Sx,b,t,lk){let c;if(!t||t==="skor"){let a=cntOf(Sx,lk,b,"hs"),d=c
+ function outTxt(b,t){let P=pairs(b,t)||[null,null],H=P[0],Fv=P[1];if(t&&t[0]==="r")return "· "+s0(H)+"/"+s0(Fv);if(t==="hr")return "· "+s0(H);if(t==="fr")return "· "+s0(Fv);if(t==="o35"||t==="h25")return "· Üst";if(t==="u05")return "· 0-0";return "";}
+ function renderPred(){
+  if(!$("predRow"))return;$("predRow").innerHTML=`<div class="chips"><button class="chip ${ui.exact?"active":""}" onclick="ui.exact=!ui.exact;ui.shown=40;renderPred();rdet();renderProtocols()">Tam isabet</button><button class="chip ${ui.bst?"active":""}" onclick="ui.bst=!ui.bst;ui.shown=40;renderPred();rdet();renderProtocols()">⚡ Güçl.</button><button class="chip ${ui.hideEks?"active":""}" onclick="ui.hideEks=!ui.hideEks;ui.shown=40;renderPred();rdet();renderProtocols()">Eksik gizle</button></div>`;}
+-function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">⚡ Güçlendirildi +${r.boost}</span>`:"")+(r.low?` <span class="lowtag">az veri</span>`:"");}
++function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">⚡ Güçlendirildi +${r.boost}</span>`:"")+(r.low?` <span class="lowtag">az veri</span>`:"")+(r.cp!=null?` <span class="lowtag${r.weak?" wk":""}">4 hf %${r.cp.toFixed(0)}${r.weak?" · tutarsız":""}</span>`:"");}
+ /* Maç için kart protokolü: seçili türde sinyal veren, TOPLAM (İY+MS skor) başarısı en yüksek olan (V11) */
+ /* Kart protokolü: seçili türde sinyal veren ve O TÜRDEKİ başarısı en yüksek olan. Tümü = İY + MS skor birlikte (hfs) */
+ const selT=t=>t&&t!=="skor"?t:"hfs";
+@@ -862,7 +872,7 @@ function protoRows(){
+ function renderProtocols(){
+  let rows=protoRows().slice(0,Number(ui.plimit||9999)),green=true;
+  $("protocolList").innerHTML=(ui.scope==="boost"&&rows.length?`<button class="btn btn-red" style="margin-bottom:8px" onclick="resetBoost()">Tüm güçlendirmeleri sıfırla</button>`:"")+(rows.length?rows.map(({b,r,t})=>{let on=saved.includes(b),open=ui.openProto===b;
+-  return `<div class="pc-card" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
++  return `<div class="pc-card${r.weak?" dimr":""}" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
+   <div class="top"><div class="pcode">${esc(b)}</div><div class="pct${green?" g":""}">${pctTxt(r)}</div></div>
+   <div class="bar"><i style="width:${Math.min(100,Math.max(0,r.pct+r.boost))}%"></i></div>
+   <div class="bot"><span class="small">${esc(tgtName(t))} · ${r.hit}/${r.tot}</span><span class="acts" style="margin:0" onclick="event.stopPropagation()">
+@@ -876,7 +886,7 @@ function renderGenBox(){if(!$("genBox"))return;
+ }
+ /* GitHub'ın her gün ürettiği protokoller (gen.json): telefondakinden yeniyse alınır, çevrimdışı saklanır */
+ /* Sonuç: "new" (yeni liste alındı), "same" (telefondaki zaten GitHub'ın son listesi), "fail" (ulaşılamadı). GitHub listesi her zaman önceliklidir */
+-async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||navigator.onLine===false)return "fail";let u=(settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"gen.json";
++async function genFromGitHub(noRefresh){await consFromGitHub();try{if(typeof fetch!=="function"||navigator.onLine===false)return "fail";let u=(settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"gen.json";
+  let r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return "fail";let j=await r.json();if(!j||!Array.isArray(j.list)||!j.at)return "fail";
+  if(GEN.src==="gh"&&GEN.at===j.at&&GEN.list.length===j.list.length)return "same";
+  normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh"};
+@@ -952,8 +962,8 @@ function detailHtml(m){
+  let head=`<div class="det" onclick="event.stopPropagation()">`; /* filtre sadece üstteki açılır panelde */
+  let list=curRows(m,t).slice(0,LIST_N),all=isAllT(t);
+  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
+-  ${list.length?list.map(({p,r,t},i)=>`<div class="mrow"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span><b>${esc(predTxt(p,t))}</b>${tickHtml(evalType(p,m,t),m)}</span>
+-   <span class="pp">%${r.pct.toFixed(1)}${r.low?' <span class="lowtag">az veri</span>':""}</span><button class="ib${r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(p.base)}')">⚡${r.boost||""}</button>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
++  ${list.length?list.map(({p,r,t},i)=>`<div class="mrow${r.weak?" dimr":""}"><span class="rk">${i+1}</span>${pbHtml(p.base)}<span><b>${esc(predTxt(p,t))}</b>${tickHtml(evalType(p,m,t),m)}</span>
++   <span class="pp">%${r.pct.toFixed(1)}${r.low?' <span class="lowtag">az veri</span>':""}${r.cp!=null?` <span class="lowtag${r.weak?" wk":""}">4 hf %${r.cp.toFixed(0)}</span>`:""}</span><button class="ib${r.boost?" on":""}" onclick="event.stopPropagation();boost('${esc(p.base)}')">⚡${r.boost||""}</button>${descRow(p.base)}</div>`).join(""):'<div class="empty">Bu türde tahmin veren protokol yok.</div>'}
+  </div>`;
+ }
+ function findMatch(id){return matches.find(m=>fixtureId(m)===id)}
+diff --git a/scripts/consistency.js b/scripts/consistency.js
+new file mode 100644
+index 0000000..b404805
+--- /dev/null
++++ b/scripts/consistency.js
+@@ -0,0 +1,90 @@
++/* GitHub Action: TUTARLILIK ölçümü ve geriye dönük test.
++   Her biten maç, sadece kendinden ÖNCEKİ veriyle (sızıntısız) tüm protokol × pencere × tür için tahmin edilir ve gerçek sonuçla karşılaştırılır.
++   Çıktılar: cons.json (telefon indirir: son N gün protokol×tür×grup isabeti = tutarlılık), backtest.json + backtest.txt (gün gün test raporu).
++   Kullanım: node scripts/consistency.js [sts-data.json] [gen.json] [cons.json] [backtest.json] */
++"use strict";
++const fs = require("fs"), path = require("path");
++const { load } = require("./headless.js");
++const dataPath = process.argv[2] || "sts-data.json", genPath = process.argv[3] || "gen.json", outCons = process.argv[4] || "cons.json", outBt = process.argv[5] || "backtest.json";
++const LOOK = 62, TEST_DAYS = 10, TEST_LONG = 30, WIN = 28, MINN = 30, MINL = 12;   // kayıt günü; test günü; uzun test; tutarlılık penceresi; küresel min örnek; lig min örnek
++const A = load(path.join(__dirname, "..", "index.html"));
++A.__ctx.HEADLESS = true;
++const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
++const wil = (h, n, z = 1) => { if (!n) return 0; const p = h / n, z2 = z * z; return (p + z2 / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / (1 + z2 / n); };
++(async () => {
++  const t0 = Date.now();
++  A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
++  if (fs.existsSync(genPath)) { try { const j = JSON.parse(fs.readFileSync(genPath, "utf8")); if (Array.isArray(j.list)) { A.normGen(j.list); A.GEN = { ver: 1, at: j.at || 0, list: j.list }; } } catch (e) {} }
++  const uf = A.uniqFinished, endT = A.tOf(uf[0]), DAY = 864e5;
++  const day0 = Math.floor(endT / DAY);                       // son veri günü (UTC)
++  const dayOf = m => Math.floor(A.tOf(m) / DAY);
++  const L = uf.filter(m => dayOf(m) > day0 - LOOK).sort((a, b) => A.tOf(a) - A.tOf(b));
++  const ET = A.ET, NT = ET.length, ids = new Map(), names = [];
++  const idOf = c => { let i = ids.get(c); if (i === undefined) { i = names.length; ids.set(c, i); names.push(c); } return i; };
++  const genCut = new Map(A.GEN.list.map(g => [g.code, g.cut ?? -Infinity]));
++  const o = new Int8Array(NT), recs = [];
++  for (let k = 0; k < L.length; k++) {
++    const m = L[k], Am = A.actOf(m), seen = new Map(), t = A.tOf(m);
++    for (const n of A.WINS) {
++      let T = A.__ctx.tab(m); if (T[168] < 3 || T[169] < 3) break;
++      const P = A.__ctx.buildPreds(m, n, true, true);
++      P.forEach((pr, b) => { if (seen.has(b)) return; seen.set(b, 1);
++        if (/-\d+$/.test(b) && t <= (genCut.get(b) ?? Infinity)) return;
++        A.evalFast(pr, Am, o, m);
++        for (let j = 0; j < NT; j++) if (o[j] >= 0) { (seen.rec || (seen.rec = [])).push(idOf(b) * NT + j, o[j]); }
++      });
++    }
++    if (seen.rec) recs.push({ day: dayOf(m), lg: A.leagueOf(m), r: seen.rec });
++  }
++  console.log(`kayıt: ${L.length} maç, ${recs.length} tahminli, ${names.length} protokol, ${Math.round((Date.now() - t0) / 1000)} sn`);
++  // gün başına sayım: day -> {"*":Map(key->[h,t]), lg:Map}
++  const perDay = new Map();
++  for (const r of recs) { let pd = perDay.get(r.day); if (!pd) perDay.set(r.day, pd = new Map());
++    const add = g => { let mp = pd.get(g); if (!mp) pd.set(g, mp = new Map()); for (let i = 0; i < r.r.length; i += 2) { let c = mp.get(r.r[i]); if (!c) mp.set(r.r[i], c = [0, 0]); c[1]++; c[0] += r.r[i + 1]; } };
++    add("*"); if (r.lg) add(r.lg); }
++  const sumWin = (dEnd, w) => { const S = new Map(); for (let x = dEnd - w; x < dEnd; x++) { const pd = perDay.get(x); if (!pd) continue;
++    pd.forEach((mp, g) => { let G = S.get(g); if (!G) S.set(g, G = new Map()); mp.forEach((c, k) => { let q = G.get(k); if (!q) G.set(k, q = [0, 0]); q[0] += c[0]; q[1] += c[1]; }); }); } return S; };
++  // ---- cons.json: son WIN gün (bugüne dek), telefon tutarlılık için kullanır
++  const S = sumWin(day0 + 1, WIN), CONS = {};
++  S.forEach((G, g) => { const out = {}; G.forEach((c, k) => { if (c[1] < (g === "*" ? 5 : MINL)) return; const code = names[Math.floor(k / NT)], t = ET[k % NT]; (out[code] || (out[code] = {}))[t] = [c[0], c[1]]; }); if (Object.keys(out).length) CONS[g] = out; });
++  const dstr = x => new Date(x * DAY).toISOString().slice(0, 10);
++  fs.writeFileSync(outCons, JSON.stringify({ ver: 1, asOf: dstr(day0), win: WIN, minN: MINN, minL: MINL, built: new Date().toISOString(), S: CONS }));
++  // ---- yürüyen test: her gün D, yalnızca D'den önceki W günle seçim, D maçlarında gerçek sonuç
++  const pick = (r, G, Lg, mode) => {   // bir maç için tür -> en tutarlı protokol
++    const best = {};
++    for (let i = 0; i < r.r.length; i += 2) { const k = r.r[i], j = k % NT, res = r.r[i + 1];
++      const gl = Lg && Lg.get(k), gg = G.get(k); let c = null, src = "";
++      if (gl && gl[1] >= MINL) { c = gl; src = "L"; } else if (gg && gg[1] >= MINN) { c = gg; src = "G"; } else continue;
++      const sc = mode === "wil" ? wil(c[0], c[1]) : mode === "raw" ? c[0] / c[1] : (c[0] + 0.1 * 5) / (c[1] + 5);
++      if (!best[j] || sc > best[j].sc) best[j] = { sc, res, c, k, src }; }
++    return best; };
++  const runTest = (nDays, w, mode) => {
++    const st = {}, perDayRes = {};
++    for (let di = 0; di < nDays; di++) { const D = day0 - di, S2 = sumWin(D, w), Gg = S2.get("*") || new Map(), rows = recs.filter(r => r.day === D);
++      for (const r of rows) { const b = pick(r, Gg, r.lg ? S2.get(r.lg) : null, mode);
++        // aday ortalaması (taban): tüm adayların ortalama isabeti
++        const base = {}; for (let i = 0; i < r.r.length; i += 2) { const j = r.r[i] % NT; (base[j] || (base[j] = [0, 0]))[0] += r.r[i + 1]; base[j][1]++; }
++        for (const j in b) { const t = ET[j], x = st[t] || (st[t] = { n: 0, h: 0, base: 0, bn: 0, bands: {}, days: {}, lg: {} });
++          x.n++; x.h += b[j].res; x.base += base[j][0] / base[j][1]; 
++          const dd = x.days[dstr(D)] || (x.days[dstr(D)] = [0, 0]); dd[1]++; dd[0] += b[j].res;
++          const p = b[j].c[0] / b[j].c[1], bk = p >= .85 ? "85+" : p >= .7 ? "70-85" : p >= .5 ? "50-70" : p >= .3 ? "30-50" : "<30";
++          const bd = x.bands[bk] || (x.bands[bk] = [0, 0]); bd[1]++; bd[0] += b[j].res;
++          if (r.lg) { const lg = x.lg[r.lg] || (x.lg[r.lg] = [0, 0]); lg[1]++; lg[0] += b[j].res; } } } }
++    return st; };
++  const rep = { asOf: dstr(day0), lookDays: LOOK, matches: L.length, withPred: recs.length, protocols: names.length, win: WIN, tests: {} };
++  // pencere/yöntem karşılaştırması (10 gün): en iyi çıkan seçilir
++  const trials = []; for (const w of [7, 14, 21, 28, 42, 52]) for (const mode of ["wil", "raw", "shr"]) { const st = runTest(TEST_DAYS, w, mode), tot = { n: 0, h: 0, base: 0 };
++    // karşılaştırma ölçütü: tür başına (isabet - taban) ağırlıklı ortalama lift
++    
++    for (const t in st) { tot.n += st[t].n; tot.h += st[t].h; tot.base += st[t].base; } trials.push({ w, mode, n: tot.n, rate: tot.h / tot.n, base: tot.base / tot.n, lift: (tot.h - tot.base) / tot.n }); }
++  rep.trials = trials;
++  const bestT = trials.slice().sort((a, b) => b.lift - a.lift)[0]; rep.chosen = { w: bestT.w, mode: bestT.mode };
++  rep.tests.d10 = runTest(TEST_DAYS, bestT.w, bestT.mode); rep.tests.d28 = runTest(TEST_LONG, bestT.w, bestT.mode);
++  fs.writeFileSync(outBt, JSON.stringify(rep));
++  const f1 = x => (x * 100).toFixed(1), tx = [`Tutarlılık testi · veri sonu ${rep.asOf} · ${rep.matches} maç (son ${LOOK} gün), ${rep.protocols} protokol`, `Seçim: son ${bestT.w} gün, yöntem ${bestT.mode} (en iyi çıkan); her gün yalnız o günden ÖNCEKİ veriyle`, ""];
++  for (const [k, ttl] of [["d10", `SON ${TEST_DAYS} GÜN`], ["d28", `SON ${TEST_LONG} GÜN`]]) { tx.push(`== ${ttl} (tür: seçilen maç, isabet%, ortalama protokol%, %85+ bölmesi)`);
++    for (const t of Object.keys(rep.tests[k]).sort((a, b) => rep.tests[k][b].h / rep.tests[k][b].n - rep.tests[k][a].h / rep.tests[k][a].n)) { const x = rep.tests[k][t], b85 = x.bands["85+"];
++      tx.push(`${t.padEnd(5)} ${String(x.n).padStart(5)} maç  %${f1(x.h / x.n)}  taban %${f1(x.base / x.n)}  ${b85 ? "85+ bölme: " + b85[0] + "/" + b85[1] : ""}`); } tx.push(""); }
++  fs.writeFileSync(outBt.replace(/\.json$/, ".txt"), tx.join("\n"));
++  console.log(`bitti ${Math.round((Date.now() - t0) / 1000)} sn`);
++})().catch(e => { console.error(e); process.exit(1); });
+-- 
+2.43.0
+

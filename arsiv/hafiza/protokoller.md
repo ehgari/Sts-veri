@@ -1,0 +1,112 @@
+# Protokol KESİN tanımları (kullanıcı onaylı, 2026-12-09) — kendi başına DEĞİŞTİRME
+- 1E: ev sahibinin evdeki son N maç skor ortalaması (ortalama giren maç sayısına bölünür, yuvarlama en sonda).
+- 2D: deplasmanın deplasmandaki son N maç ortalaması.
+- 3ET: 1E düzeni, ama her ev maçı tahmin edilen maçla AYNI turnuva/lig olmalı (UEFA maçı → sadece UEFA ev maçları).
+- 4TD: 2D düzeni + aynı turnuva şartı.
+- 5ED: iki takımın aynı ev/dep düzenindeki karşılıklı son N maçı, turnuva şartı yok.
+- 6ETD: 5ED + aynı turnuva/lig şartı (kod OK).
+- 7EKD: 1E ve 2D ortalaması.
+- 8EKD (YENİ, 8EH yerine): 3ET ve 4TD ortalaması. KOD DEĞİŞİKLİĞİ BEKLİYOR.
+- 9HD kaldırıldı. KOD DEĞİŞİKLİĞİ BEKLİYOR.
+- 9KOM (eski 10KOM, adı 9KOM oldu; YENİ tanım; kodda şu an 7EKD'nin kopyası=hata): pencere N (1..10) için 1E,2D,3ET,4TD,5ED,6ETD,7EKD,8EKD'nin hepsinin son N tahmini; ev değerleri ev hanesine, dep değerleri dep hanesine, hepsinin ortalaması. İY için aynısı. KOD DEĞİŞİKLİĞİ BEKLİYOR.
+- İSİM (13:01 son hali): 7 = 71EO2D (1E ort 2D), 8 = 83TO4D (3ET ort 4TD). (Ara isimler 7EXD/8EXD geçersiz.) 9 = aynı x'te 1-6'nın ortalaması (13:06 onay; 1-8 ile fark yok). ADI: 9EOD (13:07 kesin). 10: BOŞ. 11: KALDIRILDI (kullanıcı 12:38). [Eski 11KOM tanımı, artık kullanılmıyor:] 9EXOD'un aynısı + önde görünen tarafa +1 gol (kullanıcı onayı 12:31, orijinal metniyle teyit 12:33). +1 her yarı (İY ve MS) için o yarıda üstün olan tarafa ayrı ayrı. Adı soruldu.
+- 12KOM: KALDIRILDI (12:54, mesaj düzeltildi). Eski hali: aynı pencere, ev×dep çiftlerinde ortalama. Eşleştirme/x'ten bağımsız konusu SONRA konuşulacak. Testler: aynı pencere 81 çift (ort/eşleştirme) ≈ 9EXOD; x'ten bağımsız eşleştirme kazanç yok. Not: güncel kodda 12KOM en iyi 10'un ağırlıklı oylaması gibi çalışıyor olabilir, kontrol et.
+- Sırada: 11KOM, 12KOM, 13BEST, 14Z gözden geçirilecek.
+- 8EH testi (senin tanımınla): 1E'den zayıf, sadece MS 1X2'de iyi → kaldırıldı.
+- 12KOM 8100'lü test (2026-12-09): 9 prot×10 pencere ev × dep tüm eşleşmeler, eğitim 22-25/test 25-26: eski 12KOM ve tek protokolden iyi değil (overfit), telefonda ağır. Öneri: aynı pencere kalsın.
+- 12 A/B testi (2026-12-09, aynı pencere, 81 çift): A=ortalama, B=ev-birinden/dep-diğerinden; ikisi de 9EXOD ile aynı (±1-2 puan). Eski 12KOM (9bba0c0) = A; şu anki kod 12KOM = top-10 ağırlıklı oylama.
+- 9EXD testi: 1-6 ort ile 1-8 ort neredeyse aynı (fark ≤0.6 puan); öneri 1-8.
+- 9EXD ayar testi (2026-12-09): alt küme×x×dönem×Grup/Genel dinamik seçim ≈ sabit 1-8 (fark ≤1 puan). Genel ≥ Grup her türde; 10 hafta en zayıf, 1-4 yıl benzer. Öneri: 1-8, Genel, 1 veya 4 yıl.
+- Ortalama vs eşleştirme 12 protokol testi (13:15): 7/8/9 ort en dengeli (İY skor ~28.4, MS skor 12.1). Eşleştirme (7es,8es) skorda -1; 9es (1-6 en iyi ev×dep) sadece MS1X2 %41.8 ve 1/1 %42.4'te +1-2, skorda kötü.
+- Protokol içi eşleştirme (son x maçın ev×dep golleri, en sık skor) testi: 1-6'nın hepsinde ortalamadan 1-6 puan kötü. Ortalama kalsın.
+- 13BEST (kodda): En iyi taramasının en başarılı 10'unun başarı ağırlıklı ortak tahmini. Sorun: sadece "En iyi" açıkken ve seçili türde sinyal verirse görünüyor; kullanıcı testlerinde hiç çıkmıyor; geçmişte tutarsızlık. Düzelt: her maçta her zaman hesaplansın. Kullanıcı tanımı: her seçimde en iyi protokoller birleşip yeni protokol üretir (kaç tane / düz mü ağırlıklı mı soruldu).
+- 13BEST K testi (13:30): en başarılı K (3/5/7/10) düz ortalaması ≈ 9EOD (İY +0.2 K7, MS -0.2..-0.4). Aynı protokol 5-8 / 4-7 aynı skor: +0.3-0.6 puan, çok sık (120-160 maç/hafta). Öneri K=7.
+- STANDART (13:31, kullanıcı): pencere en az 5, en fazla 10, ODAK/varsayılan 7. 13BEST = en iyi 7 protokolün düz ortalaması. Her yerde varsayılan 7.
+- 7 her yerde: kart altı liste "En iyi 7 protokol" (10 değil), En iyi listeleri 7, ortak havuz vb. 7.
+- STANDART GÜNCEL (13:37, öncekini geçersiz kılar): pencere min 3, max 9 (filtre son 3-9). Protokol/başarı kartları ve listeler 9. 13BEST = en başarılı 6'nın ortalaması. Test istendi.
+- 3-9 / K6 testi (13:40): 3-9 ≈ 5-10 (MS skor -0.2), K6 ≈ K7 ≈ 9EOD (İY 28.7 vs 28.4, MS 11.6 vs 11.8). Geçişte kayıp yok.
+- Min maç testi (13:45): min 3/5/6 isabet aynı (İY skor 28.4-28.5, MS 11.9); min 5'te ~6, min 6'da ~9 maç/hafta az tahmin. İY 2.5Ü sadece min 3'te çıkıyor. Öneri min 3.
+- KARAR (13:41): minimum 3 maç KESİN, max 9, kartlar 9, 13BEST en iyi 6. Sırada 14Z.
+- Max pencere testi (13:45): max 7/8/9/10 sadece MS skor (11.3/11.7/11.9/12.1) ve 1/1 (38/39/40/40) etkiliyor. Öneri max 9.
+- KESİN (13:45): max 9 onaylandı. 13BEST adı → 13EN6 (en iyi 6'nın düz ortalaması, her maçta her zaman hesaplanır). 14Z eski zincirleri kaldırılan protokolleri içeriyor; yeni setle yeniden arama önerildi.
+- (13:46) 13EN6 → 10EN6 (10. sıraya taşındı). Sıra: 1E,2D,3ET,4TD,5ED,6ETD,71EO2D,83TO4D,9EOD,10EN6, sonra 14Z (numarası sorulacak).
+- (13:46) 14Z → 11. sıra (adı 11Z varsayılan, teyit edilmedi). Zincirleri yeni setle yeniden arama sorusu açık.
+- 11Z zincir taraması yeni setle (13:55, test 25/26): İY2.5Ü (atılan gol yüksek+dep galibiyet düşük+ev gol yememe yüksek) %20/12; İYS 3ET3=83TO4D9+dep zayıf+gollü %47/41; İY skor 2D9=3ET8+az gol+trend↑ %36/29 (az örnek); 2/2 9EOD7+dep İY önde yüksek+ev gol yememe düşük %34/18; 1/1 1E9=4TD8+dep galibiyet düşük %44/26; 1/2 form farkı düşük+ev galibiyet yüksek+atılan gol yüksek %6.3/2.2; 3.5Ü 1E3=71EO2D3+atılan gol yüksek %43.5/30; MS1X2 2D4=6ETD3 %43. Yok: MS skor, 2/1, 0.5A. Hepsi ~1-4 maç/hafta (MS1X2 ~28).
+- Yeni KOM (9EOD + önde tarafa +1, İY/MS ayrı) testi (14:00): tek başına MS1X2 %46.6 (9EOD 38.8), skorda kötü (İY 18, MS 8.8). Zincir 6ETD3=KOM9 aynı MS sonucu %54.3, ~31/hafta (eğitim 60). 6ETD6+KOM9+uzlaşı≥5/9 %65.6 ama n93 (~2/hf, sadece 25/26 verisi).
+- KOM varyant testi (14:05): V1 önde+1 / V2 geride-1 / V3 ikisi / V4 eşleştirme-1. V2 en iyi denge: İY skor 28.5 (=9EOD), MS skor 9.6, MS1X2 46.3. Hepsi skoru düşürür; skor için 9EOD, sonuç için V2 öneriliyor.
+- KARAR (14:01): 11Z = SADECE protokol uyumu (protokoller aynı sonuç), durum halkası YOK. Üstünlük/form/gol/İY hakimiyeti koşulları 12'nin işi (tanımı konuşulacak). KOM (+1/−1) EKLENMEYECEK. 11Z saf uyumla yeniden test önerildi.
+- 11Z saf uyum testi sonucu (14:10): MS1X2 2D3=5ED3+uzlaşı≥25/64 %47 (~18/hf); 1/1 1E8=4TD8+≥40/64 %50 (~2/hf); 3.5Ü 71EO2D3=9EOD3+≥10/64 %49.5 (~2/hf); İYS 6ETD3=71EO2D3+≥40/64 %42.3 (~23/hf). Yok: MS skor, İY skor (+0.4), 2/2, 1/2, 2/1, İY2.5Ü, 0.5A.
+- KESİN (14:10): 11Z adı ve saf uyum zincirleri onaylandı. Sırada 12 (durum/koşul protokolü).
+- 12 (durum hücresine göre en iyi kaynak, 27 hücre: form farkı × gol seviyesi × İY hakimiyeti) testi (14:15): MS1X2 %43.2 (tek 40.5, 11Z 47), 0.5A %9.2 (tek 6.1), İY skor 28.5, İYS 41, MS skor 11.7, 1/1 40.7 (11Z 50), 3.5Ü 48.6. Çoğunda tek protokole yakın; telefonda tablo ile hafif.
+- KESİN 12 (14:15): 12 = KARMA. Her filtrede (tür, x, dönem, Grup/Genel) 1-11 + durum hücresi seçimi içinden o filtrede en yüksek başarılı tahmini alır; sabit üstte değil, başarı sırasında.
+- PROTOKOL SETİ SON: 1E,2D,3ET,4TD,5ED,6ETD,71EO2D,83TO4D,9EOD,10EN6,11Z,12. Pencere 3-9, kartlar 9. Kodlama için kullanıcı onayı bekleniyor (tek paket: bu set + MEMORY.md'deki 12.3 sonrası ekran notları).
+- 12 adı: 12KRM (14:18). Set: 1E,2D,3ET,4TD,5ED,6ETD,71EO2D,83TO4D,9EOD,10EN6,11Z,12KRM.
+- 11 adı: 11UYM (14:18, 11Z yerine). Set: 1E,2D,3ET,4TD,5ED,6ETD,71EO2D,83TO4D,9EOD,10EN6,11UYM,12KRM.
+- (14:21) 12 adı: 12FLT (12KRM yerine). 13 boş. Set: 1E,2D,3ET,4TD,5ED,6ETD,71EO2D,83TO4D,9EOD,10EN6,11UYM,12FLT.
+- (14:21) Kullanıcı: "13KRM OLACAK". Tanımı soruldu (12FLT'den farkı).
+- (14:25) KESİN: 13KRM son protokol (final karma, tüm yöntemler, en yüksek başarı), 14 ve sonrası YOK. 13KRM testi kullanıcı dönünce hazır olacak.
+- 13KRM formülü ve test sonuçları: 13krm.md (Poisson yığınlama, 14:45).
+- (14:33) Kullanıcı: 10EN, 11UYM, 12FLT, 13KRM üretken protokoller; bulunan her yeni en iyi kombinasyon sıradaki numarayla protokol olarak eklenir (10EN-1, 10EN-2, 11UYM-1, 12FLT-1, 13KRM-1, 13KRM-2...). Amaç sürekli üretim. Kod "yap" bekliyor.
+- STANDART (14:38): 1-9 ana protokoller sabit. 10EN6, 11UYM, 12FLT, 13KRM ÜRETEÇ: her biri tek görevle kendi yönteminde sürekli tarar, en yüksek tutarlı olanı bulunca kendi adına yeni numarayla ayrı protokol ekler (13KRM-1, -2...). Her üretilen protokol sisteme ayrı protokol olarak girer.
+- KODLANDI 13.0 (PR #3): üreteç kuralı = 4 yıl verinin eski %75'inde seçer, yeni %25'in iki yarısının ikisinde de (min) tüm mevcut protokollerden (63 protokol-pencere + önceki ürünler) yüksekse ekler; çalışma başına üreteç başına en fazla 1. Haftada bir otomatik + Protokol ekranı "Tara". İlk test: 10EN6-1, 11UYM-1 (MS 1/0/2), 13KRM-1 eklendi; 12FLT eklemedi. Kart yüzdesi = protokolün bu maçta verdiği sonuçtaki geçmiş başarısı (her maç kendi protokolü); Protokol ekranı genel başarı.
+- (15:03) İsim/sıra değişikliği istendi: 10FLT, 11EN6, 12UYM, 13KRM (üretilenler 11EN6-1 vb.). Kod "yap" bekliyor.
+- (15:05) Kullanıcı: 12UYM skoru = uyuşan protokollerin skor ortalaması olmalı (şu an skor vermiyor). Kod "yap" bekliyor.
+- KURAL (15:08, tüm protokoller): iki takımdan birinin uygun maçı N ise (ör. 5) sadece x≤N pencereleri hesaplanır (x3..x5); daha büyük x (6-9) o maç için hiç üretilmez, eksik veriyle bölme YOK. (Şu anki "eksik veri etiketi ile mevcut maça böl" yanlış.) Kod "yap" bekliyor.
+- (15:09) Bu kural 1E, 2D, 3ET, 4TD (ve bunlardan türeyenler) için: pencere üst sınırı iki takımın uygun maçlarından az olanı (ev evdeki / dep depdeki, 3ET-4TD'de turnuvadaki). 5ED, 6ETD zaten karşılıklı maçlar, kendi sayılarıyla.
+- (15:11) Kullanıcı onayladı: 71EO2D ve 83TO4D bileşenlerinin sınırını alır. 9EOD = seçenek b: o x'te mevcut olanların ortalaması (1-4 her zaman, 5ED/6ETD varsa). Kod "yap" bekliyor.
+- (15:14) Hız: kullanıcı 1+2 uygun buldu (GitHub günlük hazır hesap + telefonda sadece yeni maçlar artımlı). GitHub'a erişilemezse telefon son indirilen sonuçla offline çalışır, yeni maçları kendisi artımlı hesaplar. Kod "yap" bekliyor.
+- (15:15) Ayarlar/Veri ekranına offline manuel "Tara/Üret" düğmesi (telefonda tam tarama + üreteçler). Kod "yap" bekliyor.
+- UI (15:17): filtreler varsayılan "Tümü". Tür vb. seçim telefonun yerel açılır menüsüyle (select) açılıyor, uzun ve okunaksız → kendi kompakt seçim paneli (grid/çip, tek ekranda, kaydırmasız). Kod "yap" bekliyor.
+- HATA (15:20, 13.0): dönem 10 hafta seçiliyken "En iyi"+Uygula 4 yıl seçiliymiş gibi ~30000 maç tarıyor. Dönem filtresi taramaya uygulanmalı. Kod "yap" bekliyor.
+- UI (15:26, Maç Havuzu düzeni): en üstte diğer filtreler ayrı (Tümü/Bekleyen/Canlı/Biten, lig, takım ara, tarih/başarı sıralama, Dün/Bugün/Yarın). Ana filtre (tür·son N·dönem·Genel/En iyi/Uygula/Temizle) kart listesinin HEMEN üstünde. Tam isabet/Güçl./Eksik gizle çubuğu ana filtrenin hemen üstünde. Not: "Geçmiş veri yok" maçta yine tahmin+Eksik veri çıkıyor; yeni kuralla üretilmemeli. Kod "yap" bekliyor.
+- (15:27) Tam isabet çubuğu + ana filtre birlikte TEK açılır-kapanır panel (kartların hemen üstünde).
+- UI (15:29): kartta yıldız "En iyi 9 protokol" yazısının ÜSTÜNDE olacak (şu an yanında).
+- UI (15:30): Seçimlerim ekranında ⚡ Güçlendir yok; eklenmeli.
+- ÖNEMLİ (15:35): Kullanıcı defalarca verinin tamam olup olmadığını sordu, "tamam" denildi; aslında geçmiş sadece 22 Avrupa ligi + UEFA. Kullanıcı çok kızgın ("yalan söyleme"). Kural: kapsam/eksik konusunda her zaman açık ve kesin konuş, abartma. Bekleyen öneri: 1) sadece tahmini olan maçları göster, 2) ek ligler (football-data.co.uk 16 ek lig, sadece MS) + başka ücretsiz kaynak; "yap" bekleniyor.
+- KURAL (17:15): 11EN6 = en iyi EN FAZLA 6'nın ortalaması; minimum yok. Kaç protokol varsa (ör. 5) onların ortalamasını alır. "yap" bekleniyor.
+- NOT (17:16): 12UYM uyumu sadece seçili pencerede değil, tüm protokollerin 3-9 pencerelerinin hepsinde aranmalı; uyuşanlar varsa sonuç + skor ortalaması versin. "yap" bekleniyor.
+- KURAL (17:17): Uyum her türde ayrı aranır, kademeli: skor uyuşmuyorsa İY/MS sonucu, o da yoksa MS veya İYS, o da yoksa üst/alt. Uyumu sınırlama yok. 10FLT, 11EN6, 12UYM, 13KRM ÜRETEÇ: her maçta her türde tahmin üretmeli, kısıtlanmamalı. "yap" bekleniyor.
+- KESİN (17:18): "Tam isabet" çubuğu/düğmesi TAMAMEN kaldırılsın (3. kez söyledi, bir daha ekleme). "yap" bekleniyor.
+- NOT (17:19): Üstteki Tam isabet çubuğu kalkar; onun yerine biten maç kartının protokol listesinde "Tam isabet" filtresi: o maçta tam tutan protokoller görünsün. (Teyit soruldu.)
+- KESİN (17:20, 17:18'i düzeltir): Tam isabet filtresi Seçimlerim'de YOK; Protokol ve Maç Havuzu'nda VAR. Genel ekranın üstünde isabet bilgisi olabilir. "yap" bekleniyor.
+- (17:21) Filtre ≠ bilgi. İsabet BİLGİ çubuğu (İY ✓✗ MS ✓✗ Bekleyen) Seçimlerim'den kalkar, sadece Genel ekranın üstünde olabilir. Tam isabet FİLTRESİ Protokol + Maç Havuzu'nda.
+- (17:22) Maç Havuzu'ndaki Tam isabet / Güçl. / Eksik gizle çubuğu KALIR (17:18 kararını iptal eder). Aynı çubuk Protokol sekmesine de eklensin. "yap" bekleniyor.
+- (17:22) Seçimlerim: üstteki isabet BİLGİ satırı (İY ✓✗ MS ✓✗ Bekleyen) KALIR (17:21 notunu düzeltir). Seçimlerim'de Tam isabet filtresi yok.
+- DÜZELTME (17:23): 17:22 notu YANLIŞ. Seçimlerim'deki isabet bilgi satırı KALKAR, sadece ana (Genel) ekranda olur. (17:21 notu geçerli.)
+- SON HAL (17:24, öncekileri geçersiz kılar): İsabet bilgi satırı sadece Genel ekran üstünde (Protokol'e de konabilir), Seçimlerim'den kalkar. Tam isabet/Güçl./Eksik filtre çubuğu Seçimlerim'de şimdilik KALIR; Maç Havuzu ve Protokol'de de OLUR.
+- HATA (17:25, gerileme): Önceden kart listesinde çok protokol vardı, şimdi tek (13KRM-1). Eksik veride (ör. Ev 3/9) protokollerin x≤mevcut pencereleri gösterilmeli. Ayrıca AEK Athens FC sadece 3 ev maçı: takım adı eşleşmesi kontrol. "yap" bekleniyor.
+- KARAR (17:40): Her ana protokole alternatif Maher (çarpım: hücum×rakip savunma/lig ort., normal yuvarlama) versiyonu: M1..M9 (1E..9EOD karşılığı, aynı ev/dep/turnuva kapsamı). 10-13 üreteçler hem bizim hem M setini değerlendirir. "yap" bekleniyor (mevcut paket bitince).
+- İSİM (17:40): M protokolleri = mevcut adın başına M: M1E, M2D, M3ET, M4TD, M5ED, M6ETD, M71EO2D, M83TO4D, M9EOD (üreteç ürünleri de aynı mantık).
+- KODLANDI 14.3 (PR #8, 17:55): M seti. M1E=iki takımın EV maçları, M2D=iki takımın DEP maçları (Maher: att×def/lig ort.; lig ort. maçtan önceki 380 lig maçı, sızıntısız), M3ET/M4TD turnuva, M5ED/M6ETD karşılıklı (x²/lig), M71/M83/M9 bileşen ortalaması. Üreteçler 126 protokol-pencere. 13KRM fv2 (18 protokol girdisi) sızıntısız test: İY skor 28.6→28.7, MS 46.9→48.0. Tür karşılaştırma (M vs bizim, 2y): İY skor 19.7/26.8, MS skor 9.5/9.9, İYS 37.9/39.7, MS 41.0/38.9, 1/1 35.3/34.3, 2/2 27.4/25.9.
+- KURAL (18:09, kullanıcı): ev takımı EVDE, dep takımı DEPTE; M seti kapsamı ana protokollerle birebir aynı, sadece hesap çarpımsal. Kendi kendine kapsam kararı verme. Bu kuralla M1E=M2D=M71EO2D ve M3ET=M4TD=M83TO4D aynı sonuç; ne yapılacağı karar kartıyla soruldu (öneri: hepsi kalsın).
+- KODLANDI 14.4 (PR #8): üreteçler sürekli üretim. Aday, eski %75 kur / yeni %25 iki yarı (min) testinde herhangi tür × pencere 3-9 × dönem (son 1 yıl / son 10 hafta) birleşiminde en iyiyi geçerse kalıcı eklenir (won kaydı). 13KRM adayları: Poisson fv2 + aynı protokolün iki penceresi aynı MS skoru (hi: toplam ≥5). 11EN6 en iyi 2..6; 12UYM set×k. Günlük GitHub (scripts/generate.js → data dalı gen.json), telefon indirir. İlk tarama gerçek veri: 119 ürün (13KRM 62, 11EN6 46, 10FLT 6, 12UYM 5). Grup/Genel üretim testinde ayrı değil.
+- KESİN (18:27, kullanıcı): M1E = sadece evin evdeki maçları, her maç o maçtaki (dep) rakibin gücüyle düzeltilir (rakibin o maçtan önceki depteki son 9'u); bugünkü dep rakibin depteki son x'i ile çarpılır / lig ort. M2D = depin depteki maçları, ev rakiplerin evdeki gücüyle düzeltilir. M3ET/M4TD turnuva şartıyla. KODLANDI (PR #8, 2abfe8d); M1E ≠ M2D artık. Karar kartı geri çekildi.
+- SORU (18:47): Kullanıcı M9EOD'nin (ve M71/M83) de çapraz/çarpım olmasını bekliyordu; şu an M bileşenlerinin düz ortalaması. Çapraz hali önerildi, "yap" bekleniyor.
+- BEKLEYEN (18:49): M9EOD kalsın + ayrıca çapraz M9EXD eklenecek. Kullanıcı "şimdi değil" dedi; "yap" bekleniyor.
+- BEKLEMEDE (18:49): M9EXD (çapraz: M1E-M6ETD'den ev atak/savunma ve dep atak/savunma ayrı ortalanır, skor çarpımla; M9EOD olduğu gibi kalır; üreteçler de kullanır). Kod yazıldı ama yüklenmedi (yerel git stash, kaybolabilir), kullanıcı "şimdi değil" dedi; "yap" bekleniyor.
+- BEKLEYEN (18:49): Tüm M protokollerinin adı M yerine X ile başlasın (X1E, X2D, ... X9EOD + çapraz olan). "yap" bekleniyor.
+- BEKLEYEN (18:50): 7'nin X versiyonu adı X71EX2D, ÇAPRAZLAMA ile hesaplanacak (ortalama değil). 8 için soruldu. "yap" bekleniyor.
+- BEKLEYEN (18:51): 8'in X versiyonu X83TX4D, çapraz (kullanıcı "tamam"). "yap" bekleniyor.
+- TEST (18:55, kod yok): 11EN6 düz ort (K3-10, 18 protokol×3-9) vs çapraz (M atak/savunma ort.+Maher). İY skor düz6 28.4 / çapraz 16.8; MS skor tek 83TO4D9 11.0 / düz6 10.9 / çapraz 9.2; İYS düz6 41.6 / çapraz 38.8; MS ~42 hepsi; 1/1 düz4 42.0 / çapraz 36.5; 2/2 düz3 43.0; 3.5Ü düz3 38.6. Öneri: 11EN6 aynen kalsın, M9EXD yüklenmesin.
+- BEKLEYEN (18:57): 11EN6 adı 11ENO6 (düz) + yeni 11ENX6 (çapraz). "yap" bekleniyor.
+- BEKLEYEN (18:58): 12UYM adı 12UYO (düz ort.) + yeni 12UYX (uyuşanların çapraz skoru). "yap" bekleniyor.
+- KODLANDI 14.5 (PR #9, 19:20): M→X (X1E..X6ETD, X71EX2D/X83TX4D çapraz [bileşen atak/savunma ort.+Maher], X9EOD ort., X9EXD çapraz). 11ENO6 (düz) + 11ENX6 (çapraz: üyelerin aynı kapsamdaki X bileşenleri), 12UYO + 12UYX (uyuşan grubun çapraz skoru); 11ENX6-1/12UYX-1 her maçta üreten sabit ürün. Eski adlar telefonda/gen.json'da taşınır (rn15). Tarama hatası nedeni: telefon GitHub gen.json'u ancak ağır hesaptan SONRA ve sadece j.at>GEN.at ise alıyordu + üretilmiş başarıları telefonda hesaplıyordu. Çözüm: gen.json hesaptan önce, her zaman öncelikli; pre/G-<dönem>.json (generate.js); telefonda otomatik runGen yok; Tara online=GitHub (2 sn), offline=tam tarama. Test: açılış 5 sn, 142 ürün.
+- HATA (19:14, "yap" bekleniyor): Aynı maç için birden fazla seçim (MS1, Üst, MS skor) yapınca Seçimlerim'de sadece biri görünüyor; her tür seçimi ayrı kayıt olmalı.
+- TASARIM (19:15): Seçimlerim'de aynı maç TEK kartta; içinde o maçın tüm seçimleri (MS1, Üst, MS skor...) satır olarak. Her seçim aktif/pasif yapılabilir, aktifler renkli. Aktif olanlar birleşip "gerçek seçimim" olur (kupon). "yap" bekleniyor.
+- EK (19:17): Seçimlerim'de inceleyip aktif yapar; en üstte açılır-kapanır "Aktif seçimlerim" satırı, açınca sadece aktifler görünür. Sade, karıştırmadan.
+- HATA (19:38): Maç Havuzu'nda takım arama yapılamıyor. "yap" bekleniyor.
+- HATA (19:40, PR 10 sonrası): Seçimlerim'de eski ana maç kartı kayboldu (protokol/yüzde/liste görünmüyor, eski yıldız kayıtları "İY+MS skor -" boş, filtre etkisiz). İstenen: eski ana kart aynen kalsın, seçim satırları (aktif/pasif) onun altına eklensin, filtreler çalışsın. "yap" bekleniyor.
+- DÜZELTME (19:41): Seçim satırları kartlara değil, EN ÜSTTEKİ açılır-kapanır "Seçimlerim" alanına; kartlar eski ana kart gibi kalır. "yap" bekleniyor.
+- SON HAL (19:42, 19:41'i günceller): Seçimlerim'de eski ana kart kalır; kart içinde açılır "seçimler" bölümü, açınca her seçim ana kart gibi incelenir. Aktif yapılan seçim üstteki açılır "Aktif seçimlerim" alanına satır olarak eklenir (tercih, protokol, başarı %). "yap" bekleniyor.
+- EK (19:43): Kart içindeki "Seçimler" düğmesi ayrı TAM EKRAN pencere açar; seçimler orada ana kart gibi incelenir.
+- ŞİKAYET (20:08): Sonuçlar çok değişken, üreteçler iş yapmıyor. İnceleme önerildi, "yap" bekleniyor.
+- HATA (20:15, ekran görüntüsü): Maç Havuzu'nda "Tüm ligler" seçici açılınca "Lig / grup" penceresinde sadece Ara kutusu var, lig listesi boş. "yap" bekleniyor.
+- (20:22) Seçimlerim istenen: kartta üstte filtresiz ana kart tahmini/başarısı, altında kullanıcının tüm seçimleri (her biri tür, tahmin, protokol, %). Seçimlerim'de filtre işe yaramıyor (kaldırılabilir). "yap" bekleniyor.
+- (23:28) Kullanıcı Seçimlerim'de filtrelerin ve önceki kartların geri gelmesini istiyor gibi; seçimlerin hangi filtreyle tutarlı olduğunu test etmek istiyor. Öneri: filtre paneli geri gelsin, filtre değişince her seçimin o filtredeki yüzdesi/tutarlılığı görünsün. "yap" bekleniyor. Not: kullanıcı GitHub erişimini Suspend etmiş olabilir.
+- DÜZELTME (23:29): 20:22'de kullanıcı filtrenin kaldırılmasını DEĞİL çalışmasını istemişti (kart kapalı olduğu için filtre işe yaramıyordu). Seçimlerim'e filtre paneli + Tam isabet bilgi çubuğu geri gelecek, filtreler kartlara uygulanacak. "yap" bekleniyor.
+- KESİN (23:30): Seçimlerim'e SADECE filtre paneli geri gelecek (PR 13 öncesi hali, kartlara uygulanır). Tam isabet FİLTRESİ (Tam isabet · Güçl. · Eksik gizle) de geri gelir; isabet BİLGİ satırı (İY✓✗ MS✓✗) EKLENMEYECEK. Kullanıcının istemediği hiçbir şey ekleme. "yap" bekleniyor.
+- KESİN (23:31): Seçimlerim = PR 12 düzeni: maçın ana kartı önceki gibi (filtreler çalışır), seçimler kart içinde düğmeye basınca AYRI TAM EKRAN pencerede. PR 13'teki Seçimlerim değişikliği (kart içi satırlar, filtre kaldırma) geri alınacak. "yap" bekleniyor.
+- HATA (23:37): Protokol ekranında Tam isabet filtresi etkisiz. "yap" bekleniyor.
+- HATA (23:39): Genel (ana) ekran diğer sekmelerden küçük görünüyor; diğerleriyle aynı büyüklükte olmalı. "yap" bekleniyor.
+- İSTEK (02:10, 10 Ara): Tutarlılık sistemi: tüm protokoller test edilsin, tutarlılık ölçülsün; verimsizler geri planda, tutarlılar üstte; 10-13 üreteçleri buna göre kendiliğinden öne çıksın. Tasarım önerildi, "yap" bekleniyor.
+- EK (02:14): Test = son 10 gün geriye dönük, gün gün (dün, önceki gün...). Hedef %85 tutarlılık. Lig × filtre × dönem vb. her etken için en tutarlı seçim; 10-13 üreteçleri buna göre tam verimli. Mantığa dayalı, uydurma yok. "yap" bekleniyor.

@@ -1,0 +1,23 @@
+taban test %6.5 egitim %7.2 n_te 12609 hafta 57
+gecen 185
+('lig400_gol↓-2.16 & evTum10_gt↓-1.90 & depTum20_gt↓-1.73', np.float64(16.9), np.float64(30.4), np.float64(30.0), 33, np.float64(0.58))
+('lig120_gol↓-2.15 & depDep20_r00↑0.25', np.float64(15.2), np.float64(23.1), np.float64(25.0), 76, np.float64(1.34))
+('lig400_gol↓-2.16 & evTum20_u15↑0.40 & depDep20_r00↑0.25', np.float64(15.3), np.float64(22.6), np.float64(42.9), 45, np.float64(0.8))
+('lig120_gol↓-2.15 & depDep20_gt↓-1.71', np.float64(14.0), np.float64(21.3), np.float64(21.4), 75, np.float64(1.33))
+('lig400_gol↓-2.16 & evTum10_gt↓-1.90 & depTum20_gt↓-1.90', np.float64(15.8), np.float64(22.0), np.float64(20.8), 74, np.float64(1.31))
+('lig400_gol↓-2.16 & evTum20_gt↓-1.90 & depDep20_r00↑0.25', np.float64(15.6), np.float64(20.0), np.float64(33.3), 40, np.float64(0.71))
+('lig400_gol↓-2.16 & depDep20_r00↑0.25', np.float64(14.3), np.float64(21.8), np.float64(19.4), 91, np.float64(1.61))
+('lig400_00↑0.12 & depDep20_r00↑0.25', np.float64(13.4), np.float64(21.8), np.float64(19.4), 91, np.float64(1.61))
+('evEv20_gt↓-2.25 & depDep20_gt↓-1.71', np.float64(13.4), np.float64(19.0), np.float64(19.6), 93, np.float64(1.64))
+('lig120_gol↓-2.15 & evTum10_gt↓-1.90 & depTum20_gt↓-1.90', np.float64(16.0), np.float64(21.3), np.float64(18.8), 63, np.float64(1.11))
+('lig120_gol↓-2.31 & depDep20_r00↑0.25', np.float64(13.8), np.float64(21.4), np.float64(18.6), 99, np.float64(1.75))
+('evTum10_gt↓-1.90 & depDep20_gt↓-1.71', np.float64(14.9), np.float64(18.5), np.float64(28.0), 52, np.float64(0.92))
+('lig120_gol↓-2.31 & depDep20_gt↓-1.71', np.float64(13.0), np.float64(20.4), np.float64(18.4), 98, np.float64(1.73))
+('lig120_gol↓-2.15 & depDep20_r00↑0.20', np.float64(16.3), np.float64(19.8), np.float64(18.2), 129, np.float64(2.28))
+('lig400_gol↓-2.16 & depDep20_r00↑0.20 & lig120_gol↓-2.15', np.float64(16.2), np.float64(19.8), np.float64(18.2), 129, np.float64(2.28))
+denklem ust%10.0: egitim %13.5 y1 %10.5 y2 %8.2 hf 17.3
+denklem ust%5.0: egitim %15.6 y1 %12.0 y2 %11.0 hf 8.4
+denklem ust%2.0: egitim %16.2 y1 %13.4 y2 %13.3 hf 3.3
+denklem ust%1.0: egitim %18.5 y1 %16.7 y2 %5.3 hf 1.4
+denklem ust%0.5: egitim %21.6 y1 %16.7 y2 %12.5 hf 0.7
+agirlik [(np.str_('depDep20_cs'), np.float64(-0.19)), (np.str_('evTum20_gt'), np.float64(-0.19)), (np.str_('pois00'), np.float64(-0.18)), (np.str_('depDep10_cs'), np.float64(0.16)), (np.str_('evTum10_h00'), np.float64(-0.16)), (np.str_('depDep20_fts'), np.float64(-0.16)), (np.str_('evEv20_gt'), np.float64(-0.15)), (np.str_('evTum10_ld'), np.float64(-0.15)), (np.str_('depDep10_fts'), np.float64(0.14)), (np.str_('lig400_00'), np.float64(0.14))]

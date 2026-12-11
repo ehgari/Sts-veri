@@ -1,0 +1,42 @@
+Tutarlılık testi · veri sonu 2026-12-07 · 2656 maç (son 62 gün), 275 protokol
+Seçim: son 42 gün, yöntem raw (en iyi çıkan); her gün yalnız o günden ÖNCEKİ veriyle
+
+== SON 10 GÜN (tür: seçilen maç, isabet%, ortalama protokol%, %85+ bölmesi)
+fr      517 maç  %39.8  taban %40.4  
+hr      363 maç  %39.4  taban %37.8  
+o35     455 maç  %35.4  taban %35.4  85+ bölme: 1/2
+r11     282 maç  %29.1  taban %29.1  
+hs      363 maç  %25.3  taban %20.5  
+r22     185 maç  %21.6  taban %21.6  
+hfr     363 maç  %19.6  taban %19.8  
+r00     340 maç  %15.9  taban %15.9  
+h25     215 maç  %14.4  taban %14.4  
+r01     308 maç  %12.7  taban %12.7  
+fs      517 maç  %10.6  taban %8.8  
+r02     218 maç  %9.2  taban %9.2  
+u05      25 maç  %8.0  taban %8.0  
+r20     212 maç  %6.1  taban %6.1  
+r10     252 maç  %4.4  taban %4.4  
+r21      63 maç  %3.2  taban %3.2  
+hfs     363 maç  %3.0  taban %2.1  
+r12      51 maç  %2.0  taban %2.0  
+
+== SON 30 GÜN (tür: seçilen maç, isabet%, ortalama protokol%, %85+ bölmesi)
+fr     1060 maç  %40.8  taban %41.0  85+ bölme: 2/3
+hr      719 maç  %40.2  taban %39.3  
+o35     927 maç  %35.3  taban %35.3  85+ bölme: 5/9
+r11     558 maç  %28.5  taban %28.5  85+ bölme: 1/2
+hs      719 maç  %25.5  taban %21.4  
+r22     360 maç  %23.3  taban %23.3  
+hfr     719 maç  %20.0  taban %20.4  
+r01     615 maç  %15.4  taban %15.4  
+r00     668 maç  %13.8  taban %13.8  
+h25     415 maç  %13.7  taban %13.7  
+r02     435 maç  %13.3  taban %13.3  
+fs     1060 maç  %9.6  taban %8.6  
+u05      58 maç  %6.9  taban %6.9  
+r20     411 maç  %5.8  taban %5.8  
+r10     505 maç  %4.2  taban %4.2  
+r21     100 maç  %4.0  taban %4.0  
+hfs     719 maç  %1.9  taban %2.1  
+r12     104 maç  %1.0  taban %1.0  

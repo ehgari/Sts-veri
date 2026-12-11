@@ -1,0 +1,23 @@
+name: Gecmis veriyi guncelle
+on:
+  schedule:
+    - cron: "0 4 * * *"   # her gün 04:00 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/build_data.py
+        env:
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+      - run: |
+          git config user.name "sts-bot"
+          git config user.email "sts-bot@users.noreply.github.com"
+          git add sts-data.json sts-recent.json archive
+          git diff --cached --quiet || git commit -m "Veri guncellendi"
+          git push

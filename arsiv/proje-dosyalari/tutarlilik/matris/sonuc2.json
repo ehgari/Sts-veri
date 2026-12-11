@@ -1,0 +1,1138 @@
+{
+ "MS1X2": {
+  "n_tr": 39123,
+  "n_te": 13041,
+  "uzlasi_hepsi_test": 40.3,
+  "tek9EOD7_test": 40.0,
+  "cogunluk_sinif_test": 44.2,
+  "test_hafta": 56.9,
+  "kurallar": [
+   {
+    "kural": "guc4yx9>=1.46 & donemler>=0.96 & guc10hfx5>=1.80",
+    "egitim": 86.0,
+    "yari1": 85.7,
+    "yari2": 83.3,
+    "n1": 14,
+    "n2": 6,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "guc1yx9>=1.50 & donemler>=0.96 & guc10hfx5>=1.80",
+    "egitim": 85.9,
+    "yari1": 85.7,
+    "yari2": 83.3,
+    "n1": 14,
+    "n2": 6,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "guc10hfx5>=1.80 & uyumGENEL>=1.00 & guc4yx9>=1.46",
+    "egitim": 85.2,
+    "yari1": 91.7,
+    "yari2": 83.3,
+    "n1": 12,
+    "n2": 6,
+    "mac_hafta": 0.3
+   },
+   {
+    "kural": "guc4yx9>=1.46 & donemler>=1.00 & guc10hfx5>=1.80",
+    "egitim": 85.1,
+    "yari1": 91.7,
+    "yari2": 83.3,
+    "n1": 12,
+    "n2": 6,
+    "mac_hafta": 0.3
+   },
+   {
+    "kural": "guc10hfx5>=1.80 & uyum4y>=1.00 & guc4yx9>=1.46",
+    "egitim": 85.1,
+    "yari1": 91.7,
+    "yari2": 83.3,
+    "n1": 12,
+    "n2": 6,
+    "mac_hafta": 0.3
+   },
+   {
+    "kural": "guc10hfx5>=1.80 & uyumTUM>=1.00 & guc4yx9>=1.46",
+    "egitim": 85.1,
+    "yari1": 91.7,
+    "yari2": 83.3,
+    "n1": 12,
+    "n2": 6,
+    "mac_hafta": 0.3
+   },
+   {
+    "kural": "guc10hfx5>=1.80 & uyumGENEL>=1.00 & guc1yx9>=1.50",
+    "egitim": 85.1,
+    "yari1": 91.7,
+    "yari2": 83.3,
+    "n1": 12,
+    "n2": 6,
+    "mac_hafta": 0.3
+   },
+   {
+    "kural": "guc4yx40>=1.02 & ligtaban>=0.44 & guc4yx5>=1.40",
+    "egitim": 83.0,
+    "yari1": 75.5,
+    "yari2": 79.5,
+    "n1": 53,
+    "n2": 44,
+    "mac_hafta": 1.7
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    52.3,
+    52.7,
+    51.1,
+    120.4
+   ],
+   "ust%20": [
+    59.5,
+    58.8,
+    59.1,
+    50.6
+   ],
+   "ust%10": [
+    64.8,
+    64.0,
+    64.2,
+    27.3
+   ],
+   "ust%5": [
+    67.7,
+    68.4,
+    67.0,
+    14.6
+   ],
+   "ust%2": [
+    70.5,
+    70.0,
+    71.4,
+    6.6
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.14,
+   "veri": 0.0,
+   "uyum10hf": -0.01,
+   "uyum1ay": 0.01,
+   "uyum2ay": 0.0,
+   "uyum6ay": 0.01,
+   "uyum1y": -0.02,
+   "uyumTUM": -0.19,
+   "uyumGRUP": 0.1,
+   "uyumGENEL": -0.04,
+   "uyumH2H": 0.03,
+   "pencere58": 0.0,
+   "donemler": 0.05,
+   "uzun": 0.09,
+   "kisa3": -0.0,
+   "guc10hfx5": -0.01,
+   "guc10hfx9": -0.02,
+   "guc10hfx40": 0.0,
+   "guc1yx5": 0.01,
+   "guc1yx9": -0.01,
+   "guc1yx40": 0.01,
+   "guc4yx5": 0.34,
+   "guc4yx9": 0.03,
+   "guc4yx40": -0.05,
+   "ligtaban": 0.23,
+   "takim": -0.01
+  }
+ },
+ "IYS": {
+  "n_tr": 24384,
+  "n_te": 8128,
+  "uzlasi_hepsi_test": 41.0,
+  "tek9EOD7_test": 41.0,
+  "cogunluk_sinif_test": 40.3,
+  "test_hafta": 54.9,
+  "kurallar": [
+   {
+    "kural": "guc10hfx5>=0.90 & pencere58>=0.67 & guc1yx5>=0.60",
+    "egitim": 62.2,
+    "yari1": 40.0,
+    "yari2": 60.0,
+    "n1": 15,
+    "n2": 10,
+    "mac_hafta": 0.5
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & pencere58>=0.67 & guc4yx5>=0.60",
+    "egitim": 62.2,
+    "yari1": 40.0,
+    "yari2": 60.0,
+    "n1": 15,
+    "n2": 10,
+    "mac_hafta": 0.5
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & pencere58>=0.67 & guc1yx5>=0.80",
+    "egitim": 62.4,
+    "yari1": 35.7,
+    "yari2": 60.0,
+    "n1": 14,
+    "n2": 10,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & uyum10hf>=1.00 & guc4yx9>=0.41",
+    "egitim": 60.1,
+    "yari1": 55.0,
+    "yari2": 69.2,
+    "n1": 20,
+    "n2": 13,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & uyum10hf>=1.00 & guc1yx5>=0.80",
+    "egitim": 60.1,
+    "yari1": 52.6,
+    "yari2": 75.0,
+    "n1": 19,
+    "n2": 12,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & pencere58>=0.78",
+    "egitim": 62.1,
+    "yari1": 33.3,
+    "yari2": 60.0,
+    "n1": 15,
+    "n2": 10,
+    "mac_hafta": 0.5
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & pencere58>=0.78 & guc1yx5>=0.60",
+    "egitim": 62.1,
+    "yari1": 35.7,
+    "yari2": 60.0,
+    "n1": 14,
+    "n2": 10,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "guc10hfx5>=0.90 & pencere58>=0.78 & guc4yx5>=0.60",
+    "egitim": 62.1,
+    "yari1": 35.7,
+    "yari2": 60.0,
+    "n1": 14,
+    "n2": 10,
+    "mac_hafta": 0.4
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    44.0,
+    43.4,
+    41.4,
+    66.8
+   ],
+   "ust%20": [
+    46.5,
+    45.8,
+    43.7,
+    25.3
+   ],
+   "ust%10": [
+    48.5,
+    46.7,
+    46.5,
+    11.2
+   ],
+   "ust%5": [
+    49.3,
+    48.7,
+    47.6,
+    4.4
+   ],
+   "ust%2": [
+    50.4,
+    32.1,
+    37.3,
+    1.4
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.16,
+   "veri": 0.02,
+   "uyum10hf": 0.08,
+   "uyum1ay": -0.0,
+   "uyum2ay": -0.01,
+   "uyum6ay": -0.03,
+   "uyum1y": 0.05,
+   "uyumTUM": -0.14,
+   "uyumGRUP": -0.0,
+   "uyumGENEL": -0.05,
+   "uyumH2H": 0.01,
+   "pencere58": -0.03,
+   "donemler": -0.04,
+   "uzun": -0.0,
+   "kisa3": -0.01,
+   "guc10hfx5": -0.0,
+   "guc10hfx9": 0.01,
+   "guc10hfx40": 0.0,
+   "guc1yx5": -0.01,
+   "guc1yx9": 0.07,
+   "guc1yx40": 0.0,
+   "guc4yx5": 0.12,
+   "guc4yx9": -0.07,
+   "guc4yx40": -0.03,
+   "ligtaban": 0.14,
+   "takim": 0.03
+  }
+ },
+ "IYMS": {
+  "n_tr": 24384,
+  "n_te": 8128,
+  "uzlasi_hepsi_test": 18.7,
+  "tek9EOD7_test": 17.3,
+  "cogunluk_sinif_test": 26.7,
+  "test_hafta": 54.9,
+  "kurallar": [
+   {
+    "kural": "guc4yx5>=1.70 & uyum10hf>=1.00 & ligtaban>=0.25",
+    "egitim": 64.8,
+    "yari1": 33.3,
+    "yari2": 62.5,
+    "n1": 15,
+    "n2": 16,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.29 & guc4yx40>=0.73 & guc4yx9>=1.00",
+    "egitim": 64.8,
+    "yari1": 53.8,
+    "yari2": 50.0,
+    "n1": 26,
+    "n2": 16,
+    "mac_hafta": 0.8
+   },
+   {
+    "kural": "ligtaban>=0.28 & guc4yx40>=1.05",
+    "egitim": 62.3,
+    "yari1": 60.0,
+    "yari2": 53.6,
+    "n1": 35,
+    "n2": 28,
+    "mac_hafta": 1.1
+   },
+   {
+    "kural": "ligtaban>=0.29 & guc10hfx5>=0.90 & guc1yx5>=1.20",
+    "egitim": 64.7,
+    "yari1": 33.3,
+    "yari2": 100.0,
+    "n1": 9,
+    "n2": 1,
+    "mac_hafta": 0.2
+   },
+   {
+    "kural": "ligtaban>=0.25 & guc10hfx5>=1.80 & guc4yx5>=1.15",
+    "egitim": 62.0,
+    "yari1": 45.0,
+    "yari2": 33.3,
+    "n1": 20,
+    "n2": 12,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.25 & guc10hfx5>=1.80 & guc1yx5>=1.20",
+    "egitim": 61.8,
+    "yari1": 45.0,
+    "yari2": 33.3,
+    "n1": 20,
+    "n2": 12,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.25 & guc10hfx5>=1.80 & guc4yx5>=1.40",
+    "egitim": 62.3,
+    "yari1": 46.7,
+    "yari2": 25.0,
+    "n1": 15,
+    "n2": 8,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "ligtaban>=0.28 & guc4yx40>=1.05 & guc4yx9>=1.00",
+    "egitim": 62.5,
+    "yari1": 65.4,
+    "yari2": 58.3,
+    "n1": 26,
+    "n2": 24,
+    "mac_hafta": 0.9
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    24.5,
+    21.8,
+    23.1,
+    77.1
+   ],
+   "ust%20": [
+    33.6,
+    30.1,
+    33.1,
+    30.0
+   ],
+   "ust%10": [
+    41.7,
+    39.2,
+    41.0,
+    14.6
+   ],
+   "ust%5": [
+    47.1,
+    42.9,
+    45.0,
+    7.2
+   ],
+   "ust%2": [
+    49.0,
+    47.8,
+    52.4,
+    3.6
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.26,
+   "veri": 0.01,
+   "uyum10hf": 0.04,
+   "uyum1ay": 0.02,
+   "uyum2ay": 0.05,
+   "uyum6ay": 0.1,
+   "uyum1y": 0.08,
+   "uyumTUM": -0.35,
+   "uyumGRUP": 0.03,
+   "uyumGENEL": -0.08,
+   "uyumH2H": 0.03,
+   "pencere58": -0.04,
+   "donemler": -0.02,
+   "uzun": 0.04,
+   "kisa3": 0.0,
+   "guc10hfx5": -0.04,
+   "guc10hfx9": -0.04,
+   "guc10hfx40": 0.0,
+   "guc1yx5": 0.03,
+   "guc1yx9": -0.08,
+   "guc1yx40": 0.04,
+   "guc4yx5": 0.14,
+   "guc4yx9": 0.05,
+   "guc4yx40": -0.02,
+   "ligtaban": 0.4,
+   "takim": 0.04
+  }
+ },
+ "IYskor": {
+  "n_tr": 24384,
+  "n_te": 8128,
+  "uzlasi_hepsi_test": 27.9,
+  "tek9EOD7_test": 28.1,
+  "cogunluk_sinif_test": 28.5,
+  "test_hafta": 54.9,
+  "kurallar": [
+   {
+    "kural": "ligtaban>=0.38 & kisa3>=0.78 & donemler>=1.00",
+    "egitim": 41.6,
+    "yari1": 33.3,
+    "yari2": 10.0,
+    "n1": 45,
+    "n2": 20,
+    "mac_hafta": 1.2
+   },
+   {
+    "kural": "ligtaban>=0.38 & takim>=0.38 & pencere58>=0.78",
+    "egitim": 41.2,
+    "yari1": 32.3,
+    "yari2": 12.5,
+    "n1": 31,
+    "n2": 8,
+    "mac_hafta": 0.7
+   },
+   {
+    "kural": "ligtaban>=0.38 & uyumGENEL>=1.00 & donemler>=0.94",
+    "egitim": 41.1,
+    "yari1": 31.9,
+    "yari2": 9.1,
+    "n1": 47,
+    "n2": 22,
+    "mac_hafta": 1.3
+   },
+   {
+    "kural": "ligtaban>=0.38 & takim>=0.35 & pencere58>=0.78",
+    "egitim": 40.7,
+    "yari1": 27.9,
+    "yari2": 25.0,
+    "n1": 43,
+    "n2": 12,
+    "mac_hafta": 1.0
+   },
+   {
+    "kural": "ligtaban>=0.38 & takim>=0.33 & pencere58>=0.78",
+    "egitim": 40.5,
+    "yari1": 29.6,
+    "yari2": 26.1,
+    "n1": 54,
+    "n2": 23,
+    "mac_hafta": 1.4
+   },
+   {
+    "kural": "ligtaban>=0.38 & kisa3>=0.78 & donemler>=0.94",
+    "egitim": 40.9,
+    "yari1": 34.7,
+    "yari2": 9.1,
+    "n1": 49,
+    "n2": 22,
+    "mac_hafta": 1.3
+   },
+   {
+    "kural": "ligtaban>=0.38 & donemler>=1.00",
+    "egitim": 40.9,
+    "yari1": 31.9,
+    "yari2": 10.0,
+    "n1": 47,
+    "n2": 20,
+    "mac_hafta": 1.2
+   },
+   {
+    "kural": "ligtaban>=0.38 & donemler>=1.00 & uyumTUM>=0.95",
+    "egitim": 40.9,
+    "yari1": 31.9,
+    "yari2": 10.0,
+    "n1": 47,
+    "n2": 20,
+    "mac_hafta": 1.2
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    32.4,
+    30.1,
+    30.6,
+    71.3
+   ],
+   "ust%20": [
+    34.4,
+    31.4,
+    30.8,
+    24.5
+   ],
+   "ust%10": [
+    36.3,
+    30.9,
+    32.4,
+    12.0
+   ],
+   "ust%5": [
+    38.1,
+    29.3,
+    31.5,
+    5.7
+   ],
+   "ust%2": [
+    39.5,
+    42.3,
+    38.1,
+    0.9
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.11,
+   "veri": 0.04,
+   "uyum10hf": 0.05,
+   "uyum1ay": 0.0,
+   "uyum2ay": 0.01,
+   "uyum6ay": -0.01,
+   "uyum1y": 0.12,
+   "uyumTUM": -0.09,
+   "uyumGRUP": -0.03,
+   "uyumGENEL": -0.05,
+   "uyumH2H": 0.01,
+   "pencere58": -0.04,
+   "donemler": -0.06,
+   "uzun": -0.02,
+   "kisa3": 0.0,
+   "guc10hfx5": -0.02,
+   "guc10hfx9": 0.0,
+   "guc10hfx40": 0.0,
+   "guc1yx5": -0.02,
+   "guc1yx9": 0.1,
+   "guc1yx40": 0.0,
+   "guc4yx5": 0.04,
+   "guc4yx9": -0.12,
+   "guc4yx40": -0.01,
+   "ligtaban": 0.22,
+   "takim": 0.05
+  }
+ },
+ "MSskor": {
+  "n_tr": 39123,
+  "n_te": 13041,
+  "uzlasi_hepsi_test": 11.5,
+  "tek9EOD7_test": 11.6,
+  "cogunluk_sinif_test": 12.0,
+  "test_hafta": 56.9,
+  "kurallar": [
+   {
+    "kural": "ligtaban>=0.14 & takim>=0.10 & uyum4y>=0.84",
+    "egitim": 21.1,
+    "yari1": 12.5,
+    "yari2": 8.1,
+    "n1": 32,
+    "n2": 37,
+    "mac_hafta": 1.2
+   },
+   {
+    "kural": "ligtaban>=0.15 & uzun>=0.22 & uyumGRUP>=0.90",
+    "egitim": 22.9,
+    "yari1": 20.0,
+    "yari2": 16.7,
+    "n1": 10,
+    "n2": 18,
+    "mac_hafta": 0.5
+   },
+   {
+    "kural": "ligtaban>=0.15 & uyumGRUP>=0.90",
+    "egitim": 22.2,
+    "yari1": 16.7,
+    "yari2": 15.8,
+    "n1": 12,
+    "n2": 19,
+    "mac_hafta": 0.5
+   },
+   {
+    "kural": "ligtaban>=0.14 & takim>=0.10 & uyum1y>=0.84",
+    "egitim": 20.6,
+    "yari1": 10.5,
+    "yari2": 8.1,
+    "n1": 38,
+    "n2": 37,
+    "mac_hafta": 1.3
+   },
+   {
+    "kural": "ligtaban>=0.14 & takim>=0.10 & uyumGRUP>=0.90",
+    "egitim": 21.9,
+    "yari1": 7.1,
+    "yari2": 16.7,
+    "n1": 14,
+    "n2": 18,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.15 & uyum1y>=0.76 & uyumGRUP>=0.90",
+    "egitim": 22.1,
+    "yari1": 16.7,
+    "yari2": 20.0,
+    "n1": 12,
+    "n2": 15,
+    "mac_hafta": 0.5
+   },
+   {
+    "kural": "ligtaban>=0.14 & takim>=0.10 & uyumGRUP>=0.81",
+    "egitim": 20.1,
+    "yari1": 9.3,
+    "yari2": 9.8,
+    "n1": 43,
+    "n2": 41,
+    "mac_hafta": 1.5
+   },
+   {
+    "kural": "ligtaban>=0.15 & uyumGENEL>=0.89 & uyumGRUP>=0.90",
+    "egitim": 22.1,
+    "yari1": 22.2,
+    "yari2": 21.4,
+    "n1": 9,
+    "n2": 14,
+    "mac_hafta": 0.4
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    13.6,
+    12.8,
+    11.8,
+    116.8
+   ],
+   "ust%20": [
+    15.1,
+    12.6,
+    11.9,
+    49.3
+   ],
+   "ust%10": [
+    16.5,
+    15.0,
+    13.1,
+    23.2
+   ],
+   "ust%5": [
+    16.6,
+    18.4,
+    12.6,
+    10.4
+   ],
+   "ust%2": [
+    16.6,
+    21.8,
+    8.8,
+    4.1
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.01,
+   "veri": 0.0,
+   "uyum10hf": 0.01,
+   "uyum1ay": -0.01,
+   "uyum2ay": -0.02,
+   "uyum6ay": 0.06,
+   "uyum1y": 0.02,
+   "uyumTUM": -0.13,
+   "uyumGRUP": 0.05,
+   "uyumGENEL": -0.02,
+   "uyumH2H": 0.01,
+   "pencere58": 0.01,
+   "donemler": 0.03,
+   "uzun": 0.01,
+   "kisa3": -0.01,
+   "guc10hfx5": -0.02,
+   "guc10hfx9": -0.04,
+   "guc10hfx40": 0.0,
+   "guc1yx5": -0.07,
+   "guc1yx9": 0.18,
+   "guc1yx40": 0.01,
+   "guc4yx5": 0.12,
+   "guc4yx9": -0.2,
+   "guc4yx40": -0.01,
+   "ligtaban": 0.22,
+   "takim": 0.02
+  }
+ },
+ "IY25U": {
+  "n_tr": 24384,
+  "n_te": 8128,
+  "uzlasi_hepsi_test": 12.6,
+  "tek9EOD7_test": 87.3,
+  "cogunluk_sinif_test": 87.4,
+  "test_hafta": 54.9,
+  "kurallar": [
+   {
+    "kural": "ligtaban>=0.18 & guc4yx9>=1.44 & guc4yx40>=1.35",
+    "egitim": 23.6,
+    "yari1": 17.8,
+    "yari2": 30.0,
+    "n1": 107,
+    "n2": 70,
+    "mac_hafta": 3.2
+   },
+   {
+    "kural": "ligtaban>=0.16 & guc4yx9>=1.44 & guc4yx40>=1.35",
+    "egitim": 22.4,
+    "yari1": 16.2,
+    "yari2": 22.0,
+    "n1": 130,
+    "n2": 123,
+    "mac_hafta": 4.6
+   },
+   {
+    "kural": "ligtaban>=0.18 & guc4yx9>=1.44 & guc4yx40>=1.56",
+    "egitim": 25.0,
+    "yari1": 18.0,
+    "yari2": 40.0,
+    "n1": 50,
+    "n2": 40,
+    "mac_hafta": 1.6
+   },
+   {
+    "kural": "guc4yx40>=1.45 & guc10hfx5>=1.53",
+    "egitim": 22.1,
+    "yari1": 18.4,
+    "yari2": 22.2,
+    "n1": 103,
+    "n2": 36,
+    "mac_hafta": 2.5
+   },
+   {
+    "kural": "ligtaban>=0.18 & uyum1y>=0.14",
+    "egitim": 25.0,
+    "yari1": 20.0,
+    "yari2": 37.5,
+    "n1": 15,
+    "n2": 16,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.16 & guc4yx9>=1.50 & guc4yx40>=1.35",
+    "egitim": 21.8,
+    "yari1": 17.5,
+    "yari2": 20.6,
+    "n1": 103,
+    "n2": 107,
+    "mac_hafta": 3.8
+   },
+   {
+    "kural": "ligtaban>=0.16 & guc1yx5>=1.50 & guc4yx40>=1.35",
+    "egitim": 21.8,
+    "yari1": 19.1,
+    "yari2": 21.0,
+    "n1": 110,
+    "n2": 119,
+    "mac_hafta": 4.2
+   },
+   {
+    "kural": "ligtaban>=0.18 & guc1yx5>=1.50",
+    "egitim": 20.7,
+    "yari1": 17.0,
+    "yari2": 23.0,
+    "n1": 106,
+    "n2": 87,
+    "mac_hafta": 3.5
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    14.8,
+    13.6,
+    13.6,
+    79.2
+   ],
+   "ust%20": [
+    16.4,
+    15.8,
+    15.6,
+    30.4
+   ],
+   "ust%10": [
+    18.0,
+    15.8,
+    16.5,
+    13.5
+   ],
+   "ust%5": [
+    19.6,
+    16.4,
+    12.0,
+    7.1
+   ],
+   "ust%2": [
+    20.7,
+    17.3,
+    20.8,
+    2.8
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.14,
+   "veri": -0.06,
+   "uyum10hf": -0.03,
+   "uyum1ay": -0.01,
+   "uyum2ay": -0.03,
+   "uyum6ay": 0.07,
+   "uyum1y": -0.02,
+   "uyumTUM": -0.19,
+   "uyumGRUP": -0.04,
+   "uyumGENEL": -0.02,
+   "uyumH2H": -0.02,
+   "pencere58": -0.03,
+   "donemler": 0.06,
+   "uzun": 0.0,
+   "kisa3": 0.06,
+   "guc10hfx5": 0.0,
+   "guc10hfx9": 0.03,
+   "guc10hfx40": 0.0,
+   "guc1yx5": 0.01,
+   "guc1yx9": -0.03,
+   "guc1yx40": 0.0,
+   "guc4yx5": 0.09,
+   "guc4yx9": 0.06,
+   "guc4yx40": 0.03,
+   "ligtaban": 0.2,
+   "takim": -0.0
+  }
+ },
+ "MS35U": {
+  "n_tr": 39123,
+  "n_te": 13041,
+  "uzlasi_hepsi_test": 31.2,
+  "tek9EOD7_test": 67.2,
+  "cogunluk_sinif_test": 68.8,
+  "test_hafta": 56.9,
+  "kurallar": [
+   {
+    "kural": "ligtaban>=0.41 & guc4yx40>=3.16 & takim>=0.45",
+    "egitim": 55.2,
+    "yari1": 57.9,
+    "yari2": 58.7,
+    "n1": 57,
+    "n2": 46,
+    "mac_hafta": 1.8
+   },
+   {
+    "kural": "donemler>=0.76 & takim>=0.50 & guc1yx9>=3.56",
+    "egitim": 52.9,
+    "yari1": 60.7,
+    "yari2": 47.1,
+    "n1": 28,
+    "n2": 70,
+    "mac_hafta": 1.7
+   },
+   {
+    "kural": "donemler>=0.53 & takim>=0.50 & uyum1y>=0.86",
+    "egitim": 52.8,
+    "yari1": 58.3,
+    "yari2": 48.6,
+    "n1": 24,
+    "n2": 70,
+    "mac_hafta": 1.7
+   },
+   {
+    "kural": "donemler>=0.76 & takim>=0.42 & guc1yx9>=3.81",
+    "egitim": 52.2,
+    "yari1": 61.1,
+    "yari2": 44.9,
+    "n1": 36,
+    "n2": 69,
+    "mac_hafta": 1.8
+   },
+   {
+    "kural": "donemler>=0.53 & takim>=0.50 & uyumTUM>=0.85",
+    "egitim": 52.6,
+    "yari1": 60.9,
+    "yari2": 47.2,
+    "n1": 23,
+    "n2": 72,
+    "mac_hafta": 1.7
+   },
+   {
+    "kural": "ligtaban>=0.39 & guc4yx40>=3.16 & takim>=0.45",
+    "egitim": 53.0,
+    "yari1": 54.2,
+    "yari2": 60.0,
+    "n1": 83,
+    "n2": 80,
+    "mac_hafta": 2.9
+   },
+   {
+    "kural": "donemler>=0.76 & takim>=0.50 & guc1yx9>=3.81",
+    "egitim": 53.6,
+    "yari1": 63.2,
+    "yari2": 47.7,
+    "n1": 19,
+    "n2": 44,
+    "mac_hafta": 1.1
+   },
+   {
+    "kural": "donemler>=0.76 & takim>=0.50 & guc4yx9>=3.56",
+    "egitim": 52.2,
+    "yari1": 60.7,
+    "yari2": 47.1,
+    "n1": 28,
+    "n2": 70,
+    "mac_hafta": 1.7
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    34.5,
+    32.5,
+    38.1,
+    120.4
+   ],
+   "ust%20": [
+    39.2,
+    35.1,
+    44.4,
+    50.9
+   ],
+   "ust%10": [
+    41.8,
+    37.0,
+    49.3,
+    28.9
+   ],
+   "ust%5": [
+    44.6,
+    39.2,
+    52.4,
+    16.6
+   ],
+   "ust%2": [
+    45.8,
+    48.4,
+    55.6,
+    7.4
+   ]
+  },
+  "agirlik": {
+   "uyum4y": 0.15,
+   "veri": -0.0,
+   "uyum10hf": 0.06,
+   "uyum1ay": -0.0,
+   "uyum2ay": -0.02,
+   "uyum6ay": 0.05,
+   "uyum1y": 0.14,
+   "uyumTUM": -0.2,
+   "uyumGRUP": -0.02,
+   "uyumGENEL": -0.09,
+   "uyumH2H": 0.01,
+   "pencere58": -0.01,
+   "donemler": 0.01,
+   "uzun": 0.03,
+   "kisa3": -0.02,
+   "guc10hfx5": 0.02,
+   "guc10hfx9": 0.04,
+   "guc10hfx40": 0.0,
+   "guc1yx5": 0.05,
+   "guc1yx9": -0.09,
+   "guc1yx40": -0.02,
+   "guc4yx5": 0.06,
+   "guc4yx9": 0.07,
+   "guc4yx40": -0.0,
+   "ligtaban": 0.22,
+   "takim": 0.06
+  }
+ },
+ "MS05A": {
+  "n_tr": 39123,
+  "n_te": 13041,
+  "uzlasi_hepsi_test": 6.5,
+  "tek9EOD7_test": 93.6,
+  "cogunluk_sinif_test": 93.5,
+  "test_hafta": 56.9,
+  "kurallar": [
+   {
+    "kural": "ligtaban>=0.14 & uyumTUM>=0.06 & guc1yx9>=-1.89",
+    "egitim": 22.2,
+    "yari1": 14.3,
+    "yari2": 18.2,
+    "n1": 14,
+    "n2": 11,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "ligtaban>=0.14 & uyumTUM>=0.06 & guc4yx9>=-2.19",
+    "egitim": 21.3,
+    "yari1": 10.5,
+    "yari2": 12.5,
+    "n1": 19,
+    "n2": 16,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.14 & uyumTUM>=0.06",
+    "egitim": 21.1,
+    "yari1": 10.5,
+    "yari2": 11.1,
+    "n1": 19,
+    "n2": 18,
+    "mac_hafta": 0.7
+   },
+   {
+    "kural": "ligtaban>=0.14 & uyumTUM>=0.06 & guc4yx9>=-1.89",
+    "egitim": 21.8,
+    "yari1": 14.3,
+    "yari2": 18.2,
+    "n1": 14,
+    "n2": 11,
+    "mac_hafta": 0.4
+   },
+   {
+    "kural": "ligtaban>=0.14 & uyumTUM>=0.06 & guc4yx9>=-2.06",
+    "egitim": 21.2,
+    "yari1": 11.8,
+    "yari2": 12.5,
+    "n1": 17,
+    "n2": 16,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.14 & uyumTUM>=0.06 & guc1yx9>=-2.06",
+    "egitim": 20.8,
+    "yari1": 11.8,
+    "yari2": 12.5,
+    "n1": 17,
+    "n2": 16,
+    "mac_hafta": 0.6
+   },
+   {
+    "kural": "ligtaban>=0.14 & guc4yx5>=-1.50 & guc4yx9>=-1.89",
+    "egitim": 19.7,
+    "yari1": 12.5,
+    "yari2": 26.3,
+    "n1": 32,
+    "n2": 19,
+    "mac_hafta": 0.9
+   },
+   {
+    "kural": "ligtaban>=0.14 & takim>=0.12 & guc4yx5>=-1.50",
+    "egitim": 19.5,
+    "yari1": 15.4,
+    "yari2": 25.0,
+    "n1": 26,
+    "n2": 16,
+    "mac_hafta": 0.7
+   }
+  ],
+  "denklem": {
+   "ust%50": [
+    9.2,
+    9.2,
+    6.9,
+    97.0
+   ],
+   "ust%20": [
+    10.9,
+    9.8,
+    8.0,
+    41.5
+   ],
+   "ust%10": [
+    12.8,
+    12.5,
+    7.7,
+    21.1
+   ],
+   "ust%5": [
+    14.2,
+    14.4,
+    7.2,
+    11.2
+   ],
+   "ust%2": [
+    17.2,
+    18.3,
+    14.1,
+    3.1
+   ]
+  },
+  "agirlik": {
+   "uyum4y": -0.09,
+   "veri": 0.01,
+   "uyum10hf": 0.05,
+   "uyum1ay": 0.01,
+   "uyum2ay": -0.07,
+   "uyum6ay": -0.07,
+   "uyum1y": 0.14,
+   "uyumTUM": 0.04,
+   "uyumGRUP": 0.0,
+   "uyumGENEL": -0.1,
+   "uyumH2H": 0.02,
+   "pencere58": 0.03,
+   "donemler": 0.02,
+   "uzun": 0.0,
+   "kisa3": 0.05,
+   "guc10hfx5": -0.06,
+   "guc10hfx9": -0.01,
+   "guc10hfx40": 0.0,
+   "guc1yx5": 0.04,
+   "guc1yx9": -0.13,
+   "guc1yx40": -0.02,
+   "guc4yx5": 0.09,
+   "guc4yx9": 0.12,
+   "guc4yx40": -0.04,
+   "ligtaban": 0.28,
+   "takim": 0.02
+  }
+ }
+}
