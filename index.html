@@ -921,6 +921,24 @@ function poolMap(m,t){
  if(bestCache.size>5000)bestCache.clear();bestCache.set(ck,M);return M;}
 function poolOf(m,p,t){let key=CK[t]?keyOf(p,t):"1";return key?poolMap(m,t).get(key)||null:null;}
 function pooledFor(m,b){let e=poolOf(m,b,b.t);return e?{pct:e.pct,k:e.k,n:e.nn}:null;}
+/* Olası seçenekler: ana tahminle ÇELİŞMEYEN (ikisinin birlikte tutabildiği bir skor olan) ve ana tahminin ilgili yarısına (İY/MS) yönelik tahminler; TOPLAM başarıya göre azalan, eşitlikte kendi başarısı. Örn. ana İY 0:0 ise İY 0:1 çıkmaz; İY 0.5 Alt, İYS 0 gibi uyumlular çıkar */
+const ALT_OUTS=(()=>{let o=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)for(let d=0;d<6;d++)o.push([[a,b],[a+c,b+d]]);return o;})();
+function outOk(P,t,aH,aF){let [H,Fv]=P,e=(x,y)=>!!x&&x[0]===y[0]&&x[1]===y[1];
+ switch(t){case "hs":return e(H,aH);case "fs":return e(Fv,aF);case "hfs":return e(H,aH)&&e(Fv,aF);
+  case "hr":return !!H&&sgn(...H)===sgn(...aH);case "fr":return !!Fv&&sgn(...Fv)===sgn(...aF);case "hfr":return !!H&&!!Fv&&sgn(...H)===sgn(...aH)&&sgn(...Fv)===sgn(...aF);
+  case "o35":return aF[0]+aF[1]>=4;case "h25":return aH[0]+aH[1]>=3;case "u05":return aF[0]+aF[1]===0;}
+ if(LN[t]){let [pt,l,u]=LN[t],a=pt==="h"?aH:aF,ta=a[0]+a[1];return u?ta>l:ta<l;}
+ if(t[0]==="r")return s0(aH)+s0(aF)===t.slice(1);return true;}
+const partOf=t=>t==="hs"||t==="hr"||t==="h25"||(LN[t]&&LN[t][0]==="h")?"h":t==="hfs"||t==="hfr"||t[0]==="r"?"hf":"f";
+function altOpts(m,b){let N=settings.optN||3,Pm=pairs(b,b.t);if(!Pm)return [];
+ let mo=ALT_OUTS.filter(o=>outOk(Pm,b.t,o[0],o[1]));if(!mo.length)return [];
+ let mp=partOf(b.t),mk=b.t+"|"+(CK[b.t]?keyOf(b,b.t):"1"),L=statLeague(m),best=new Map();
+ for(const p of predsFor(m).values())for(const u of ET){let pu=partOf(u);if(![...pu].some(c=>mp.includes(c)))continue;if(!signals(p,u)||!allowed(p.base,u))continue;
+  let k=u+"|"+(CK[u]?keyOf(p,u):"1");if(k===mk)continue;let r=rateM(p,u,L);if(r.low)continue;
+  let og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost,c=best.get(k);if(!c||og>c.og)best.set(k,{p,u,r,og});}
+ let out=[];
+ for(const [k,c] of best){let P=pairs(c.p,c.u);if(!P||!mo.some(o=>outOk(P,c.u,o[0],o[1])))continue;let e=poolOf(m,c.p,c.u);out.push({p:c.p,t:c.u,r:c.r,tp:e?e.pct:c.r.pct});}
+ return out.sort((x,y)=>y.tp-x.tp||y.r.pct-x.r.pct||y.r.tot-x.r.tot).slice(0,N);}
 function matchCard(m,o){o=o||{};
  let id=fixtureId(m),fin=isFinished(m),live=isStarted(m),CS=cardShow();
  let ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
@@ -933,8 +951,8 @@ function matchCard(m,o){o=o||{};
   let xt=b.uy?`<div class="xtag">Uyum: ${esc(b.uy.name)}</div>`:b.xe&&curPage!=="picks"?(b.xh?`<div class="xtag" style="color:var(--green);border-color:var(--green)">Tam isabet: tuttu</div>`:fin?"":`<div class="xtag">Tam isabet ihtimali</div>`):"";
   body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><b>${esc(predTxt(b,b.t))}</b><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)">Kendi %${r.pct.toFixed(1)} <small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
   if(CS.note)note=`<div class="pnote">${esc(pn(b.base))}${saved.includes(b.base)?" ★":""}${r.boost?` <span class="bo">⚡</span>`:""} ${inf.n==="-"||isGen(b.base)?"":" · son "+inf.n} · ${PERIODS[inf.pi][1]} · ${inf.lg==="*"?"Genel":"Grup"}${sp?"":" · "+r.hit+"/"+r.tot+" tutarlı"}${eks(b)?' · <span class="eks">Eksik veri</span>':""}</div>`;
-  if(CS.opt){let seen=new Set([predTxt(b,b.t)]),alt=[];for(const x of curRows(m,b.uy||b.xe?b.t:F.type)){if(x.p.base===b.base)continue;let k=predTxt(x.p,x.t);if(seen.has(k))continue;seen.add(k);alt.push(x);if(alt.length>=(settings.optN||3))break;}
-   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${esc(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.r.pct.toFixed(0)}</i></div>`).join("")}</div>`;}
+  if(CS.opt){let alt=altOpts(m,b);
+   if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${esc(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.tp.toFixed(0)}</i></div>`).join("")}</div>`;}
  }else if(predsFor(m).size)body=`<div class="small">${ui.selOnly||ui.favOnly?"Seçilen/favori protokollerden tahmin yok":SIGNAL_TYPES.has(F.type)?esc(TYPE_NAME[F.type])+" sinyali yok":"Yeterli geçmiş yok"+(F.leagueOn?" (Genel seçilebilir)":"")}</div>`;
  return `<div class="mc ${live?"st-live":""}${b&&MT().length&&curPage==="matches"&&mtCount(b)<MT().length?" mtp":""}" onclick="openMatch('${esc(id)}')">
   <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date).slice(0,5))} ${esc(formatDateTime(m.date).slice(11))}${fin?" · Bitti":""}</span>${top}</div>
@@ -1205,9 +1223,9 @@ function curRows(m,t){let L=statLeague(m),all=isAllT(t),TS=all?ET:[selT(t)],out=
   for(const u of TS){if(!signals(p,u))continue;if(!allowed(p.base,u))continue;let r=rateM(p,u,L),e=poolOf(m,p,u),tp=e?e.pct:r.pct,tm=typeMean(u),tk=(r.low?-1000:0)+(all?(tm.f?tp/(tm.f*100):1)*100:tp),og=(r.ng<MIN_N?-1000:0)+(r.weak?-500:0)+r.pct+r.boost;
    if(!bo||tk>bo.tk||(tk===bo.tk&&(og>bo.og||(og===bo.og&&r.tot>bo.r.tot))))bo={p,r,t:u,tk,og,tp,k:e?e.k:1};}
   if(bo)out.push(bo);}
- return out.sort((a,b)=>b.tk-a.tk||b.og-a.og||b.r.tot-a.r.tot);}
+ return out.sort((a,b)=>b.tp-a.tp||(a.r.low?1:0)-(b.r.low?1:0)||b.og-a.og||b.r.tot-a.r.tot);} /* sıralama: TOPLAM başarı (görünen), eşitlikte KENDİ başarısı */
 function detailHtml(m){
- let t=F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1];
+ let cb=cardB(m),t=cb?cb.t:F.type,L=statLeague(m),per=PERIODS.find(p=>p[0]===F.period)[1]; /* liste kartın türüyle sınırlı: ilk satır = kartın protokolü */
  let head=`<div class="det" onclick="event.stopPropagation()">`; /* filtre sadece üstteki açılır panelde */
  let list=curRows(m,t).slice(0,LIST_N),all=isAllT(t);
  return head+`<div class="small">Hesap: son ${F.win} maç · ${per} · ${L?esc(L)+" (Grup)":"Genel (tüm veri)"}</div>
