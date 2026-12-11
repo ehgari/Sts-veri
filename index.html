@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script type="text/javascript">/* Açılış koruması: ne olursa olsun splash 3 sn sonra kapanır */(function(){function off(){var e=document.getElementById("splash");if(e)e.style.display="none";}setTimeout(off,3000);window.addEventListener("error",function(){setTimeout(off,300)});window.addEventListener("unhandledrejection",function(){setTimeout(off,300)});})();</script>
 <script type="text/javascript">try{var __t=JSON.parse(localStorage.getItem("STS_SETTINGS_V9")||"{}").theme;if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="theme-color" content="#2c2f36">
 <link rel="icon" id="icoLink" href="icon-192.png">
@@ -2212,7 +2213,7 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
 /* ---------- Açılış ---------- */
 (async function init(){
  let genP=genFromGitHub(true).catch(()=>"fail"); /* ağ beklemesi yerel yüklemeyle aynı anda */
- loadSettings();applyTheme(settings.theme||"antrasit");applyPrefs();renderStatic();renderTop();renderPrefs();setTimeout(splashOff,9000);
+ setTimeout(splashOff,3000);try{loadSettings();applyTheme(settings.theme||"antrasit");applyPrefs();renderStatic();renderTop();renderPrefs();}catch(e){console.error(e);splashOff();}
  try{await IDB.open();matches=await IDB.all();}catch(e){setBusy("IndexedDB açılamadı: "+e.message);matches=[];}
  /* Eski sürümden (localStorage) taşıma */
  let old=load(OLD_DBKEY,null);
