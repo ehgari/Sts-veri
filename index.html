@@ -1008,8 +1008,8 @@ function renderPred(){
 /* İYS+MS (hfr) ve İY+MS skor (hfs): İY ve MS başarısı AYRI yazılır, toplam yazılmaz. Sıralama yine ikisinin birlikte tutmasına göre. Tek başına sonuç veren türlerde (MS, İYS, 3.5Ü...) toplam yoktur zaten */
 const PAIRT={hfr:["hr","fr"],hfs:["hs","fs"]};
 function sepTxt(fnR,t){let q=PAIRT[t];if(!q)return null;let a=fnR(q[0]),c=fnR(q[1]),A=a.tot===0&&c.tot>0,C=c.tot===0&&a.tot>0,H=t==="hfr"?"İYS":"İY",M="MS"; /* hesaba girmeyen tür (ör. İY skor alt protokolünde MS %0.0) yazılmaz */
- return A?`${M} %${c.pct.toFixed(1)}`:C?`${H} %${a.pct.toFixed(1)}`:`${H} %${a.pct.toFixed(1)} · ${M} %${c.pct.toFixed(1)}`;}
-function pctTxt(r){return "%"+r.pct.toFixed(1)+(r.boost?` <span class="bo">⚡ Güçlendirildi +${r.boost}</span>`:"")+(r.low?` <span class="lowtag">az veri</span>`:"");}
+ if(a.low&&c.low)return "Ölçüm yok";return A?`${M} %${c.pct.toFixed(1)}`:C?`${H} %${a.pct.toFixed(1)}`:`${H} %${a.pct.toFixed(1)} · ${M} %${c.pct.toFixed(1)}`;}
+function pctTxt(r){return (r.low?"Ölçüm yok":"%"+r.pct.toFixed(1))+(r.boost?` <span class="bo">⚡ Güçlendirildi +${r.boost}</span>`:"")+(r.low?` <span class="lowtag">veri yok</span>`:"");}
 /* Maç için kart protokolü: seçili türde sinyal veren, TOPLAM (İY+MS skor) başarısı en yüksek olan (V11) */
 /* Kart protokolü: seçili türde sinyal veren ve O TÜRDEKİ başarısı en yüksek olan. Tümü = İY + MS skor birlikte (hfs) */
 const selT=t=>t&&t!=="skor"?t:"hfs";
@@ -1550,7 +1550,7 @@ function setProtocolScope(scope){
  ui.scope=ui.scope===scope?"all":scope;renderProtocols();
 }
 function renderProtocols(){
- let rows=protoRows(),LIM=Number(ui.plimit||50),green=true;ui.sec=ui.sec||{gen:1,pro:1,alt:1,alt2:1,fam:1,ver:0};ui.ss=ui.ss||{};
+ let rows=protoRows(),LIM=Number(ui.plimit||50),green=true;ui.sec=ui.sec||{gen:0,pro:0,alt:0,alt2:0,fam:1,ver:0};ui.ss=ui.ss||{};
  if(!rows.length&&(ui.scope!=="all"||(settings.psel||[]).length)){
   $("protocolList").innerHTML=protocolListBar()+'<div class="empty">'+((settings.psel||[]).length?'Seçili protokol ailelerinde sonuç yok. ':'Bu seçimde protokol yok. ')+'<button class="ib" onclick="resetProtocolFilters()">Filtreyi temizle, tüm protokolleri göster</button></div>';
   return;
@@ -1568,10 +1568,10 @@ function renderProtocols(){
  const srt=(a,key)=>{let m=ui.ss[key]||"b";return [...a].sort(m==="b"?(x,y)=>y.r.score-x.r.score||y.r.tot-x.r.tot:m==="d"?(x,y)=>x.i-y.i:(x,y)=>y.r.tot-x.r.tot);};
  const lim=(a,key)=>{let v=srt(a,key),n=v.length;return v.slice(0,LIM).map(card).join("")+(n>LIM?`<div class="small" style="text-align:center;padding:6px">+${n-LIM} protokol daha (yukarıdan "İlk N" seç)</div>`:"")||'<div class="small">Henüz yok.</div>';};
  let gens=rows.filter(x=>isGen(x.b)),fams=rows.filter(x=>!isGen(x.b));
- const best=a=>a.reduce((m,x)=>x.r.low?m:Math.max(m,x.r.pct||0),0),bestN=a=>{let q=null;for(const x of a)if(!x.r.low&&(!q||x.r.pct>q.r.pct))q=x;return q?q.r.fn:0;};
+ const best=a=>{let v=a.reduce((m,x)=>x.r.low?m:Math.max(m,x.r.pct||0),-Infinity);return Number.isFinite(v)?v:null;},bestN=a=>{let q=null;for(const x of a)if(!x.r.low&&(!q||x.r.pct>q.r.pct))q=x;return q?q.r.fn:null;};
  let byG=new Map(),byP=new Map();
  gens.forEach(x=>{let p=pn(x.b).split("-"),g=p[0],pr=p.length>2?p[0]+"-"+p[1]:p[0];(byG.get(g)||byG.set(g,[]).get(g)).push(x);(byP.get(pr)||byP.set(pr,[]).get(pr)).push(x);});
- const mini=(m,key)=>{let v=[...m],md=ui.ss[key]||"b";v.sort(md==="b"?(x,y)=>best(y[1])-best(x[1]):md==="m"?(x,y)=>y[1].reduce((q,z)=>q+z.r.tot,0)-x[1].reduce((q,z)=>q+z.r.tot,0):()=>0);return v.map(([k,a])=>`<div class="pc-mini"><span>${esc(k)}</span><span class="muted">${a.length} alt · %${best(a).toFixed(1)} · ${bestN(a)}</span></div>`).join("")||'<div class="small">Henüz yok.</div>';};
+ const mini=(m,key)=>{let v=[...m],md=ui.ss[key]||"b";v.sort(md==="b"?(x,y)=>(best(y[1])??-1)-(best(x[1])??-1):md==="m"?(x,y)=>y[1].reduce((q,z)=>q+z.r.tot,0)-x[1].reduce((q,z)=>q+z.r.tot,0):()=>0);return v.map(([k,a])=>{let b=best(a),n=bestN(a);return `<div class="pc-mini"><span>${esc(k)}</span><span class="muted">${a.length} alt · ${b===null?"ölçüm yok":`%${b.toFixed(1)} · ${n}`}</span></div>`;}).join("")||'<div class="small">Henüz yok.</div>';};
  const VER={EK:"Ev takımı, kendi konumu (evde)",DK:"Deplasman takımı, kendi konumu (deplasmanda)",EKT:"EK, sadece aynı turnuva",DKT:"DK, sadece aynı turnuva",AK:"Aralarındaki maçlar, aynı düzen",AKT:"AK, sadece aynı turnuva",EKDK:"EK ve DK birlikte",EKTDKT:"EKT ve DKT birlikte",HEP:"Hepsi: ev, deplasman ve aralarındaki",HEPO:"Hepsi, O hesabıyla"};
  let body=(ui.scope==="boost"&&rows.length?`<button class="btn btn-red" style="margin-bottom:8px" onclick="resetBoost()">Tüm güçlendirmeleri sıfırla</button>`:"")+
   (rows.length?sec("Üreteçler",byG.size,mini(byG,"gen"),"gen")+sec("Protokoller",byP.size,mini(byP,"pro"),"pro")+sec("Ana protokoller (üreteç ürünleri, filtresiz)",gens.filter(x=>!isAlt1(x.b)).length,lim(gens.filter(x=>!isAlt1(x.b)),"alt"),"alt")+sec("Alt protokoller (koşullu: lig, uyum, dönem; UY-DA destek uyumu)",gens.filter(x=>isAlt1(x.b)).length,lim(gens.filter(x=>isAlt1(x.b)),"alt2"),"alt2")
