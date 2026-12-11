@@ -737,22 +737,28 @@ const DAYMS=864e5;
 const cutOf=list=>list.length?Math.max(...list.slice(-50).map(tOf)):0;
 const recIds=(list,cut)=>list.filter(m=>tOf(m)>cut-2*DAYMS).map(m=>String(m.id));
 function diffList(list,c){let s=new Set(c.rid||[]);return list.filter(m=>tOf(m)>c.cut||(tOf(m)>c.cut-2*DAYMS&&!s.has(String(m.id))));}
+/* Hız (açılış): başarı tablosu lig lig metin olarak saklanır; bir lig ancak ekranda gerekince çözülür (çoğunlukla sadece "*" genel).
+   Önceden her pencerede ~30 MB'lık tablonun tamamı açılışta çözülüyordu. Sonuçlar aynı. */
+function lazyS(jl){const S={};for(const lk in jl){const raw=jl[lk],fix=v=>{Object.defineProperty(S,lk,{value:v,writable:true,enumerable:true,configurable:true});return v;};
+  Object.defineProperty(S,lk,{enumerable:true,configurable:true,get(){return fix(JSON.parse(raw));},set:fix});}
+ Object.defineProperty(S,"__raw",{value:jl,enumerable:false});return S;}
+function packS(S){const raw=S.__raw||{},o={};for(const lk of Object.keys(S)){let d=Object.getOwnPropertyDescriptor(S,lk);o[lk]=d.get&&raw[lk]!=null?raw[lk]:JSON.stringify(S[lk]);}return o;}
 async function getStats(per,win,force,local,quiet){
  let key=statKeyOf(per,win);
- let c=null;if(!force){c=memStats.get(key)||null;if(!c){try{let k=await IDB.kget("S|"+key);if(k&&k.cut!=null&&k.j)c={S:JSON.parse(k.j),statInfo:k.info,cut:k.cut,rid:k.rid};}catch(e){}}}
+ let c=null;if(!force){c=memStats.get(key)||null;if(!c){try{let k=await IDB.kget("S|"+key);if(k&&k.cut!=null&&(k.jl||k.j)){c={S:k.jl?lazyS(k.jl):JSON.parse(k.j),statInfo:k.info,cut:k.cut,rid:k.rid};if(!k.jl)IDB.kset("S|"+key,{jl:packS(c.S),info:c.statInfo,cut:c.cut,rid:c.rid}).catch(()=>{});}}catch(e){}}}
  if(c){ /* kayıtlı hesap kullanılır; fark sadece izinliyse (ilk/günlük/elle/veri çekimi) eklenir */
   if(deltaOK&&!local){let list=periodList(per),nw=diffList(list,c);
    if(nw.length){await statsAdd(c.S,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
     if(GEN.list.length)await statsAdd(c.S,nw,WMAX,"gen",true,null,fwdCut(per));
     c.cut=Math.max(c.cut,cutOf(list));c.rid=recIds(list,c.cut);c.statInfo={count:list.length,pre:true};
-    try{await IDB.kset("S|"+key,{j:JSON.stringify(c.S),info:c.statInfo,cut:c.cut,rid:c.rid});}catch(e){}}}
+    try{await IDB.kset("S|"+key,{jl:packS(c.S),info:c.statInfo,cut:c.cut,rid:c.rid});}catch(e){}}}
   memPut(key,c);return c;}
  genSkipped=false;let list=periodList(per),R,pre=local?null:await preGet("S-"+per+"-"+win);
  if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
   if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
  else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per));if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
  let cut=cutOf(list),r={S:R,statInfo:{count:list.length,pre:!!pre},cut,rid:recIds(list,cut)};memPut(key,r);
- if(!local&&!genSkipped)try{await IDB.kset("S|"+key,{j:JSON.stringify(R),info:r.statInfo,cut:r.cut,rid:r.rid});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>40){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
+ if(!local&&!genSkipped)try{await IDB.kset("S|"+key,{jl:packS(R),info:r.statInfo,cut:r.cut,rid:r.rid});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>40){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
  return r;
 }
 /* Üretilmiş protokollerin başarısı pencereden bağımsız: dönem başına bir kez hesaplanır, her pencere tablosuna eklenir */
@@ -1178,8 +1184,8 @@ function renderGenBox(){if(!$("genBox"))return;
 /* Sonuç: "new" (yeni liste alındı), "same" (telefondaki zaten GitHub'ın son listesi), "fail" (ulaşılamadı). GitHub listesi her zaman önceliklidir */
 async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||navigator.onLine===false)return "fail";let u=(settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"gen.json";
  let r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return "fail";let j=await r.json();if(!j||!Array.isArray(j.list)||!j.at)return "fail";
- if(GEN.src==="gh"&&GEN.at===j.at&&GEN.list.length===j.list.length)return "same";
- normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh",std:j.std};genStd(GEN);
+ if(GEN.src==="gh"&&GEN.at===j.at&&(GEN.rn==null||GEN.rn===j.list.length))return "same"; /* hız: telefona eklenen KP ürünleri yüzünden sayı hep farklı çıkıp her açılışta baştan tarama yapılıyordu */
+ normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,rn:j.list.length,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh",std:j.std};genStd(GEN);
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
 /* Tara: internet varsa GitHub'ın günlük taramasını (ürünler + hazır başarılar) indirir, saniyeler sürer. İnternet yoksa her şey telefonda baştan taranır */
 function askScan(){if(genBusy||busy)return toast("Zaten çalışıyor");if(!confirm("Tarama / üretim başlasın mı? Uzun sürebilir; istersen ■ Durdur ile bırakabilirsin."))return;scanNow();}
