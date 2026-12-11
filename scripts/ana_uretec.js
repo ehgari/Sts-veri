@@ -51,7 +51,8 @@ WEAK.add("i05a");
     }
     if (ONLY_WEAK) for (const tt of Object.keys(cov)) if (!WEAK.has(tt)) done.add(tt);
     for (const tt of done) eff[tt] = { seeds: 0, depth: 0, nmin: 1e9 };
-    if (!res.added.length && r > 1) break;
+    if (!res.added.length || res.added.every(code =>
+      A.GEN.list.find(g => g.code === code)?.cut >= A.tOf(A.uniqFinished[0]))) break;
   }
   const G = A.GEN; G.at = Date.now(); G.last = `ana üreteç: ${totalAdded} yeni AĞN`;
   fs.writeFileSync(out, JSON.stringify({ at: G.at, last: G.last, std: G.std, list: G.list }));

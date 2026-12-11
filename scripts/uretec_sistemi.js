@@ -61,6 +61,11 @@ function protocolTasks(products) {
   for (const task of tasks.values()) {
     const { product, code } = task;
     if (!task.generator) issues.push({ code, reason: "Tanımsız üreteç: " + product.g });
+    if (product.agn){
+      for(const member of product.agn.mem||[]){
+        if(member===code||!tasks.has(member))issues.push({code,reason:"AĞN üyesi bulunamadı: "+member});
+      }
+    }
     if (!product.alt) continue;
     const parent = tasks.get(product.alt.p);
     if (!parent || parent.product.alt || parent === task) {
