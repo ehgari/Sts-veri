@@ -717,12 +717,15 @@ async function getStats(per,win,force,local,quiet){
  return r;
 }
 /* Üretilmiş protokollerin başarısı pencereden bağımsız: dönem başına bir kez hesaplanır, her pencere tablosuna eklenir */
-const genSC=new Map();
+const genSC=new Map();const GEN_LOCAL_MAX=1500;let genSkipped=false;
 /* 14.5: GitHub üretilmişlerin başarısını da hazır hesaplar (pre/G-<dönem>.json, aynı gen.json için); telefon sadece sonra biten maçları ekler */
 async function genStats(per,list,quiet,local){let k=per+"|"+settings.dataVer+"|"+GEN.ver;if(genSC.has(k))return genSC.get(k);
  let pre=local||!GEN.at?null:await preGet("G-"+per),G;
- if(pre&&pre.gat===GEN.at&&pre.S){G=pre.S;await statsAdd(G,list.filter(m=>tOf(m)>pre.cut),WMAX,"gen",true,quiet?null:"Üretilmiş protokoller (yeni maçlar)",fwdCut(per));}
- else G=await statsAdd({},list,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller hesaplanıyor",fwdCut(per));
+ /* 16.3: telefon ağır hesap yapmaz. Hazır dosya varsa (gat farklı olsa da) o kullanılır; sadece azıcık yeni maç eklenir.
+    Hazır dosya yoksa ve liste büyükse üretilmişlerin başarısı atlanır (bir sonraki GitHub hesabında gelir), uygulama kilitlenmez. */
+ if(pre&&pre.S){G=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);if(nw.length<=GEN_LOCAL_MAX)await statsAdd(G,nw,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller (yeni maçlar)",fwdCut(per));else genSkipped=true;}
+ else if(list.length<=GEN_LOCAL_MAX)G=await statsAdd({},list,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller hesaplanıyor",fwdCut(per));
+ else{G={};genSkipped=true;}
  genSC.clear();genSC.set(k,G);return G;}
 function mergeS(R,G){for(const lk in G){let x=R[lk]||(R[lk]={});for(const b in G[lk])x[b]=G[lk][b];}}
 let statSig="",swKey="";
@@ -1845,8 +1848,9 @@ function clean(m){let o={};for(const k in m)if(k[0]!=="_")o[k]=m[k];return o;}
 async function prepare(force){
  setBusy("İndeks hazırlanıyor...",0.1);await tick();
  parseAliases();let r=buildAutoAlias();buildIndex();
- 
- await computeStats(force);renderAll();splashOff();
+ renderAll();splashOff(); /* 16.3: Genel/Veri hemen açılır; başarı hesabı ilerleme çubuğuyla arkadan gelir */
+ await tick();await computeStats(force);renderAll();
+ if(genSkipped)toast("Üretilmiş protokollerin hazır hesabı henüz yok; GitHub günlük hesabıyla gelecek");
 }
 
 /* ---------- ZIP / CSV / JSON içe aktarma ---------- */
