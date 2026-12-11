@@ -15,6 +15,8 @@ let KAL = null; try { KAL = JSON.parse(fs.readFileSync(process.argv[7] || "ozell
 const KK = KAL && KAL.urunK && KAL.urunK.k != null ? Math.min(1, Math.max(0, KAL.urunK.k)) : null;   // kalibrasyon: ileri fark ≈ k × doğrulama farkı; ana üreteç ürünleri bu küçültülmüş tahminle sıralar
 const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 const WEAK = new Set(["u05", "r21", "r12", "r11", "r22", "r00", "hs", "fs", "hfs", "r10", "r20", "r01", "r02"]);   // kullanıcının zayıf türleri: 0-0, İY/MS 0/0, 0.5 alt, 2/1, 1/2, skorlar
+const ONLY_WEAK = process.env.ONLY_WEAK === "1";   // sadece zayıf türlere tur ver
+WEAK.add("i05a");
 (async () => {
   const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000);
   A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
@@ -38,6 +40,7 @@ const WEAK = new Set(["u05", "r21", "r12", "r11", "r22", "r00", "hs", "fs", "hfs
       const weak = WEAK.has(tt) || c.pozitif < 3 || c.enIyiLift < 1.15;
       eff[tt] = weak ? { seeds: 8 + 2 * r, depth: 20, nmin: 20, maxNew: 20 } : { seeds: 3 + r, depth: 12, nmin: 30, maxNew: 12 };
     }
+    if (ONLY_WEAK) for (const tt of Object.keys(cov)) if (!WEAK.has(tt)) done.add(tt);
     for (const tt of done) eff[tt] = { seeds: 0, depth: 0, nmin: 1e9 };
     if (!res.added.length && r > 1) break;
   }

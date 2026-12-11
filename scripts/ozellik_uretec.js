@@ -8,6 +8,8 @@
 const fs = require("fs"), path = require("path");
 const { load } = require("./headless.js");
 const dataPath = process.argv[2] || "sts-data.json", out = process.argv[3] || "gen.json", outDir = process.argv[4] || "ozellik", MAXC = +(process.argv[5] || 1e9);
+const ONLY_WEAK = process.env.ONLY_WEAK === "1";   // zayıf türlere hedefli üretim (zayif.yml)
+const WEAK = new Set(["u05", "i05a", "r21", "r12", "r11", "r22", "r00", "hs", "fs", "hfs", "r10", "r20", "r01", "r02"]);
 const A = load(path.join(__dirname, "..", "index.html"));
 A.__ctx.HEADLESS = true;
 const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
@@ -43,9 +45,9 @@ function fname(i) {
   const add = (t, cls, pr, y, grp) => classes.push({ t, cls, pr, y, grp });
   const cnt = (f) => { const c = new Map(); for (let i = 0; i < iVa; i++) { const k = f(act[i]); if (k !== null) c.set(k, (c.get(k) || 0) + 1); } return c; };
   const sc = (c, mn) => [...c].filter(x => x[1] >= mn).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  for (const k of sc(cnt(a => a.fok ? a.fH + "-" + a.fA : null), 12)) { const [h, aw] = k.split("-").map(Number); add("fs", k, { ft: [h, aw] }, a => a.fok ? +(a.fH === h && a.fA === aw) : -1, "fs"); }
-  for (const k of sc(cnt(a => a.hok ? a.hH + "-" + a.hA : null), 12)) { const [h, aw] = k.split("-").map(Number); add("hs", k, { ht: [h, aw] }, a => a.hok ? +(a.hH === h && a.hA === aw) : -1, "hs"); }
-  for (const k of sc(cnt(a => a.hok && a.fok ? a.hH + "-" + a.hA + "/" + a.fH + "-" + a.fA : null), 20)) { const [x, z] = k.split("/"), [h1, a1] = x.split("-").map(Number), [h2, a2] = z.split("-").map(Number);
+  for (const k of sc(cnt(a => a.fok ? a.fH + "-" + a.fA : null), ONLY_WEAK ? 8 : 12)) { const [h, aw] = k.split("-").map(Number); add("fs", k, { ft: [h, aw] }, a => a.fok ? +(a.fH === h && a.fA === aw) : -1, "fs"); }
+  for (const k of sc(cnt(a => a.hok ? a.hH + "-" + a.hA : null), ONLY_WEAK ? 8 : 12)) { const [h, aw] = k.split("-").map(Number); add("hs", k, { ht: [h, aw] }, a => a.hok ? +(a.hH === h && a.hA === aw) : -1, "hs"); }
+  for (const k of sc(cnt(a => a.hok && a.fok ? a.hH + "-" + a.hA + "/" + a.fH + "-" + a.fA : null), ONLY_WEAK ? 10 : 20)) { const [x, z] = k.split("/"), [h1, a1] = x.split("-").map(Number), [h2, a2] = z.split("-").map(Number);
     add("hfs", k, { ht: [h1, a1], ft: [h2, a2] }, a => a.hok && a.fok ? +(a.hH === h1 && a.hA === a1 && a.fH === h2 && a.fA === a2) : -1, "hfs"); }
   for (const r of ["1", "0", "2"]) { add("hr", r, { ht: PAIR[r] }, a => a.hok ? +(s0(a.hH, a.hA) === r) : -1, "hr"); add("fr", r, { ft: PAIR[r] }, a => a.fok ? +(s0(a.fH, a.fA) === r) : -1, "fr"); }
   for (const c of RTC) add("r" + c, c, { ht: PAIR[c[0]], ft: PAIR[c[1]] }, a => a.hok && a.fok ? +(s0(a.hH, a.hA) === c[0] && s0(a.fH, a.fA) === c[1]) : -1, "r");
@@ -54,7 +56,7 @@ function fname(i) {
   add("h25", "İY2.5Ü", { ht: [2, 1] }, a => a.hok ? +(a.hH + a.hA >= 3) : -1, "h25");
   for (const t in LNS) { const [pt, l, u] = LNS[t]; const pr = pt === "h" ? { ht: u ? [Math.floor(l) + 1, 0] : [0, 0] } : { ft: u ? [Math.floor(l) + 1, 0] : [0, 0] };
     add(t, t, pr, a => { if (pt === "h" ? !a.hok : !a.fok) return -1; const ta = pt === "h" ? a.hH + a.hA : a.fH + a.fA; return +(u ? ta > l : ta < l); }, t); }
-  const todo = classes.slice(0, MAXC);
+  const todo = classes.filter(c => !ONLY_WEAK || WEAK.has(c.t)).slice(0, MAXC);
   console.log(`Sınıf (tür×sonuç): ${todo.length}`);
   // LR
   const colsA = [...Array(30).keys()].map(i => 216 + i), colsB = [...[...Array(108).keys()], ...colsA], colsC = [...Array(F).keys()];
@@ -135,16 +137,16 @@ function fname(i) {
     let sxx = 0, sxy = 0; for (const x of pts) { sxx += x[2] * x[0] * x[0]; sxy += x[2] * x[0] * x[1]; } cal.urunK = { urun: pts.length, k: sxx ? +(sxy / sxx).toFixed(3) : null, aciklama: "ileri test farkı ≈ k × (doğrulama farkı); fark = yüzde − taban (puan). k<1: kart yüzdesi iyimser." }; }
   // yaz
   fs.mkdirSync(outDir, { recursive: true });
-  const keep = old.filter(g => g.g !== "ÖZ"), list = keep.concat(prod);
+  const keep = old.filter(g => g.g !== "ÖZ" || (ONLY_WEAK && !WEAK.has(g.t))), list = keep.concat(prod);
   let G = {}; try { G = JSON.parse(fs.readFileSync(out, "utf8")); } catch (e) { }
   fs.writeFileSync(out, JSON.stringify({ at: Date.now(), last: `ÖZ: ${prod.length} ürün`, std: G.std || 15, list }));
-  fs.writeFileSync(path.join(outDir, "kalibrasyon.json"), JSON.stringify(cal, null, 1));
-  fs.writeFileSync(path.join(outDir, "profil.json"), JSON.stringify(prof, null, 1));
+  if (!ONLY_WEAK || !fs.existsSync(path.join(outDir, "kalibrasyon.json"))) fs.writeFileSync(path.join(outDir, "kalibrasyon.json"), JSON.stringify(cal, null, 1));
+  fs.writeFileSync(path.join(outDir, ONLY_WEAK ? "profil_zayif.json" : "profil.json"), JSON.stringify(prof, null, 1));
   const by = {}; for (const r of rep) { const x = by[r.t] || (by[r.t] = { t: r.t, sinif: 0, urun: 0, guclu: 0, zayif: 0, bestLift: 0, base: r.base }); x.sinif++; x.urun += 2; for (const h of [r.h5, r.h20]) { if (h.zayif) x.zayif++; else x.guclu++; if (h.tn >= 15 && h.lift > x.bestLift) x.bestLift = h.lift; } }
   const md = ["# ÖZ (sonuç profili denklemi) raporu", "", `Satır ${N} · ileri test son %15 (${N - iVa} maç, eğitimde/doğrulamada hiç kullanılmadı) · ${el()} sn`, "",
     "| Tür | Sonuç sayısı | Ürün | Güçlü | Zayıf | En iyi ileri lift (n≥15) |", "|---|---|---|---|---|---|", ...Object.values(by).map(x => `| ${x.t} | ${x.sinif} | ${x.urun} | ${x.guclu} | ${x.zayif} | ${x.bestLift ? x.bestLift.toFixed(2) : "-"} |`), "",
     "## Sistem başarısı (her maçta ilk öneri, ileri test)", "| Grup | n | En olası sonuç (argmax P) % | En yüksek lift % | Hep en sık sonuç (taban) % |", "|---|---|---|---|---|", ...sysRows.map(x => `| ${x.grp} | ${x.n} | ${(x.argmaxP * 100).toFixed(1)} | ${(x.lift * 100).toFixed(1)} | ${(x.taban * 100).toFixed(1)} |`), "",
     `Kalibrasyon (tüm tahminler): gerçek ≈ ${cal.genel.a} + ${cal.genel.b} × tahmin. Ürün kartları: ileri fark ≈ ${cal.urunK.k} × doğrulama farkı (${cal.urunK.urun} ürün).`];
-  fs.writeFileSync(path.join(outDir, "rapor.md"), md.join("\n"));
+  fs.writeFileSync(path.join(outDir, ONLY_WEAK ? "rapor_zayif.md" : "rapor.md"), md.join("\n"));
   console.log(md.join("\n"));
 })().catch(e => { console.error(e); process.exit(1); });
