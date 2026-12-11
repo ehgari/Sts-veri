@@ -149,6 +149,7 @@ a{color:var(--acc2)}
  <div class="brand">STS<span>SKOR TAHMİN SİSTEMİ</span></div>
  <div class="sub"><span id="busyText">Yükleniyor...</span><button class="ib" id="stopBtn" onclick="stopJob()">■ Durdur</button></div>
  <div class="topbar"><i id="busyBar"></i></div>
+ <div id="sysRow" class="small" style="padding:2px 12px"></div>
 </header>
 
 <main>
@@ -185,7 +186,7 @@ a{color:var(--acc2)}
 </section>
 
 <section id="protocols" class="page">
- <h2>Protokoller</h2>
+ <h2>Protokoller <button class="chip" style="height:24px;padding:0 9px;font-size:13px;vertical-align:middle" onclick="infoOpen()" aria-label="Bilgi">ⓘ</button></h2>
  <div id="fs-protocols"></div>
  <div id="protocolList"></div>
 </section>
@@ -757,14 +758,13 @@ async function loadWins(tok,force){
 }
 function memPut(key,r){memStats.delete(key);memStats.set(key,r);while(memStats.size>16)memStats.delete(memStats.keys().next().value);}
 async function clearStatCache(){memStats.clear();genSC.clear();SCAN=null;bestCache.clear();SW.clear();statSig="";swKey="";settings.scIdx=[];try{await IDB.kclear();}catch(e){}}
-/* Sistem başarısı: seçili tür/filtrede, dönemin SON yarısında biten maçlarda her maçın ilk önerisini (eğitim yarısıyla seçilen) oynasaydın isabet */
+/* Sistem başarısı: filtreden seçilen TÜM biten maçlarda kartta görünen en iyi protokolün (bestFor) tutma oranı. İleri dönem kesintisi ve maç sınırı yok. */
 let sysTok=0,sysCache={};
-async function updateSys(){let k=sigNow()+"|"+F.type+"|"+F.leagueOn+"|"+(settings.dataGenerated||"")+"|"+matches.length,el=$("sysRow");if(!el)return;
- if(sysCache[k]){el.innerHTML=sysCache[k];return;}
- let tok=++sysTok,cut=fwdCut(F.period),L=uniqFinished.filter(m=>tOf(m)>=cut).sort((a,b)=>tOf(b)-tOf(a)).slice(0,500),h=0,n=0;el.textContent="Sistem başarısı hesaplanıyor...";
- for(let i=0;i<L.length;i++){let m=L[i],b=bestFor(m);if(b){let r=evalType(b,m,b.t);if(r===true)h++;if(r===true||r===false)n++;}if(i%25===24){await tick();if(tok!==sysTok)return;}}
- let t=n?`<b>Sistem başarısı</b> %${(h/n*100).toFixed(1)} <span style="opacity:.7">(${h}/${n} maç · her maçta ilk öneri · ${esc(TYPE_NAME[F.type||""])} · son ${F.period==="10w"?"5 hafta":PERIODS.find(p=>p[0]===F.period)[1].replace("1 yıl","6 ay").replace("2 yıl","1 yıl").replace("4 yıl","2 yıl")})</span>`:"Sistem başarısı: ölçülecek maç yok";
- sysCache[k]=t;el.innerHTML=t;}
+async function updateSys(){let k=sigNow()+"|"+F.type+"|"+F.leagueOn+"|"+(settings.dataGenerated||"")+"|"+matches.length+"|"+(F.period||""),el=$("sysRow");if(!el)return;
+ let tok=++sysTok,L=filteredMatches().filter(isFinished),h=0,n=0,ps=0,k2=k+"|"+L.length+"|"+(L[0]?L[0].id:"")+"|"+(L.length?L[L.length-1].id:"")+"|"+ui.day+"|"+(ui.league||"")+"|"+(ui.exact?1:0);if(sysCache[k2]){el.innerHTML=sysCache[k2];return;}el.textContent="Başarı hesaplanıyor...";
+ for(let i=0;i<L.length;i++){let m=L[i],b=bestFor(m);if(b){let r=evalType(b,m,b.t);if(r===true)h++;if(r===true||r===false){n++;let pl=pooledFor(m,b);ps+=pl?pl.pct:b.r.pct;}}if(i%25===24){await tick();if(tok!==sysTok)return;}}
+ let t=n?`<b>Sistem başarısı %${(h/n*100).toFixed(1)}</b> <span style="opacity:.7">(${h}/${n} biten maç tuttu · kartların ort. beklentisi %${(ps/n).toFixed(1)} · kartta gösterilen en iyi protokol${ui.capped?" · en yakın 400 maç":""})</span>`:"Sistem başarısı: ölçülecek biten maç yok";
+ sysCache[k2]=t;el.innerHTML=t;}
 function finishStats(){setTimeout(()=>{updateSys().catch(()=>{});},50);
  $("statAnalyzed").textContent=(statInfo.count||0).toLocaleString("tr-TR");
  let per=PERIODS.find(p=>p[0]===F.period);
@@ -1067,7 +1067,7 @@ function renderProtocols(){
   return `<div class="pc-card" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
   <div class="top"><div class="pcode">${esc(pn(b))}</div><div class="pct${green?" g":""}"${PAIRT[t]||(exOn()&&!SINGX())?' style="font-size:12px"':""}>${PAIRT[t]||(exOn()&&!SINGX())?sepTxt(q=>rate(b,q,F.protoLeague||null),exOn()?(F.type==="hs"||F.type==="fs"?F.type:"hfs"):t)+(r.boost?` <span class="bo">⚡+${r.boost}</span>`:""):pctTxt(r)}</div></div>
   <div class="bar"><i style="width:${Math.min(100,Math.max(0,r.pct+r.boost))}%"></i></div>
-  <div class="bot"><span class="small">${exOn()?"Tam isabet · skor "+r.hit+"/"+r.tot:esc(tgtName(t))+" · "+(PAIRT[t]?"":r.hit+"/"+r.tot)}</span><span class="acts" style="margin:0" onclick="event.stopPropagation()">
+  <div class="bot"><span class="small">${exOn()?"Tam isabet · skor "+r.hit+"/"+r.tot:esc(tgtName(t))+" · "+(PAIRT[t]?"":r.hit+"/"+r.tot+" maç")}</span><span class="acts" style="margin:0" onclick="event.stopPropagation()">
    ${r.boost?`<button class="ib" onclick="resetBoost('${b}')">↺</button>`:""}<button class="ib ${plHas(b,t)?"on":""}" onclick="boost('${b}','${t}')">⚡${plHas(b,t)?"✓":""}</button><button class="ib ${on?"on":""}" onclick="toggleSaved('${b}')">${on?"★":"☆"}</button></span></div>
   ${open?`<div class="desc"><p>${esc(describe(b))}</p><table>${[["skor",rate(b,"skor",F.protoLeague||null)],...STAT_TYPES.map(x=>[x,rate(b,x,F.protoLeague||null)])].filter(([,x])=>x.tot).sort((x,y)=>y[1].pct-x[1].pct).map(([x,q])=>`<tr${x===t?' style="color:var(--acc2)"':""}><td>${esc(tgtName(x))}</td><td>${q.hit}/${q.tot}</td><td>%${q.pct.toFixed(1)}</td></tr>`).join("")}</table></div>`:""}
  </div>`;};
@@ -1201,6 +1201,40 @@ function plLoad(n){let l=plNamed()[n];if(!l)return;plist=l.map(e=>[...e]);plSave
 function plDelNamed(n){delete plNamed()[n];storeSmall();renderPl();}
 function plRemove(i){plist.splice(i,1);plSave();bestCache.clear();renderAll();renderPl();}
 function plOpen(){ui.plOpen=true;renderPl();}
+
+/* Protokol bilgi ekranı: sadece kod ve docs/DEVIR.md'de yazanlar */
+function infoOpen(){let el=$("plModal");if(!el)return;
+ const row=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`;
+ el.innerHTML=`<div class="pkh"><b>ⓘ Protokol bilgisi</b><button class="chip" onclick="infoClose()">✕ Kapat</button></div><div class="desc" style="font-size:13px;line-height:1.5">
+ <p><b>Veri:</b> biten maçların İY/MS skorları. Her takım için son 10 maç kullanılır. Kaynak: Veri/API ekranındaki kayıtlar (tekrar eden maçlar sayılmaz).</p>
+ <p><b>Hesaplama:</b> bir protokol, iki takımın geçmiş maçlarından bir skor tahmini üretir. Başarı = o protokolün geçmiş biten maçlarda tutma oranı (kart yüzdesi). Ölçülürken maç, kendinden sonraki veriyi görmez.</p>
+ <p><b>Ana protokol:</b> geniş görev tanımı; tüm veride başarılı olan. <b>Alt protokol:</b> daha spesifik etkenler (koşullar: lig, dönem, filtre vb.) içerir; genelde değil, o koşulda başarılıdır.</p>
+ <p><b>%100 gösterenler:</b> örnek sayısı kartta "tutan/toplam maç" olarak yazar (ör. 15/15). Az örnekle %100, güçlü kanıt değildir.</p>
+ <p><b>Protokol adı:</b> HESAP + PENCERE + VERİ, bitişik. Örn. <code>O7EKDK</code> = O (ortalama) · 7 (son 7 maç) · EKDK (ev takımı evde + deplasman takımı depte).</p>
+ <table>
+ ${row("Hesap harfi","O ortalama · X çarpımsal/Maher (hücum × rakip savunma / lig ort.) · L lig oranlı · Ş eşleştirme (√)")}
+ ${row("Pencere","3-9: kaç son maça bakıldığı")}
+ ${row("Veri harfleri","E ev · D deplasman · A karşılıklı (iki takım)")}
+ ${row("","K kendi konumu · Z zıt konum · G genel · T aynı turnuva")}
+ ${row("Örnek veri kodları","EK ev takımı evde · DK dep takımı depte · AK karşılıklı · EKT/DKT/AKT aynı turnuvada · EKDK ikisi birlikte · HEP tüm veri ortalaması")}
+ </table>
+ <p><b>Üreteçler:</b> sürekli tarayıp yeni protokol bulur; ürünleri sisteme ayrı protokol olarak girer.</p>
+ <table>
+ ${row("OEN/XEN/LEN/ŞEN","en iyi en fazla N protokolün ortalaması")}
+ ${row("OFLT/XFLT/LFLT/ŞFLT","her tür için en yüksek başarılı sistemi seçer")}
+ ${row("UYO/UYX","protokoller aynı sonucu verince birleştirir (uyum)")}
+ ${row("KRM","Poisson yığınlama (karma)")}
+ ${row("DN / DA / DNDA","ağırlıklı denklem / ağaç / ikisi")}
+ ${row("AĞ / AĞK / AĞN","birlikte doğru sonuç veren etkenlerden ağ kurar; ortak halka ana, varyantlar alt protokol")}
+ ${row("KŞ","0-0 koşul kuralları")}
+ ${row("ZN","dönem kesişimi / zincirler")}
+ ${row("ÖZ","her tür için tüm pozitif maçlardan lojistik denklem")}
+ ${row("TİT / TİTD","tam isabet takibi")}
+ ${row("Ana üreteç","hangi üretecin hangi türe çalışacağını yönetir")}
+ </table>
+ <p class="small">Burada olmayan bir kodun tanımı: tanım bulunamadı.</p></div>`;
+ el.style.display="block";}
+function infoClose(){let el=$("plModal");if(el){el.style.display="none";el.innerHTML="";}}
 function plClose(){ui.plOpen=false;renderPl();}
 function renderPl(){let el=$("plModal");if(!el)return;if(!ui.plOpen){el.style.display="none";el.innerHTML="";return;}
  let nm=plNamed(),rows=plist.map((e,i)=>{let r=rate(e[0],e[1]||"skor",null);return `<div class="pl-row"><span><b>${esc(pn(e[0]))}</b><small>${e[1]?esc(tgtName(e[1])):"Her tür"} · %${r.pct.toFixed(1)} · ${r.hit}/${r.tot}</small></span><button class="ib" onclick="plRemove(${i})">✕</button></div>`;}).join("");
