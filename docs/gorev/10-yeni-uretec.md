@@ -15,4 +15,4 @@ Ağır hesap yerelde/telefonda DEĞİL: GitHub Actions'ta. DEVIR.md okunmaz; yal
 `ÜRETEÇ-HarfNAlan-Tür` (örn. `KRM-O7EKDK-İY0:0`). Kod kısa açıklamayla; detay dokununca.
 
 ## Durum
-- [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6
+- [x] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6
