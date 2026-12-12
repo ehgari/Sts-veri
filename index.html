@@ -772,7 +772,10 @@ function periodLabel(per){
  const custom=/^c([dwmy])(\d+)$/.exec(per);
  return custom?custom[2]+" "+durationUnits[custom[1]][0].toLocaleLowerCase("tr"):"Dönem";
 }
-const fwdCut=per=>Date.now()-periodDays(per)*864e5/2;
+function fwdCut(per,list){
+ const now=Date.now();
+ return per==="auto"?((list.length?tOf(list[0]):now)+now)/2:now-periodDays(per)*864e5/2;
+}
 /* mode: "all" = sabit + üreteç, "fixed" = sadece 1-9, "gen" = sadece üreteç protokolleri */
 function appendGenerated(m,T,c){
  if(!GEN.list.length)return;
@@ -807,7 +810,10 @@ async function statsAdd(R,list,n,mode,cond,label,fcut){
  }
  return R;
 }
-function periodList(per){let from=Date.now()-periodDays(per)*864e5;return uniqFinished.filter(m=>tOf(m)>=from).sort((a,b)=>tOf(a)-tOf(b));}
+function periodList(per){
+ const from=per==="auto"?-Infinity:Date.now()-periodDays(per)*864e5;
+ return uniqFinished.filter(m=>tOf(m)>=from).sort((a,b)=>tOf(a)-tOf(b));
+}
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* Hazır hesap (GitHub): IndexedDB'de saklanır; veri sürümü değişince yenisi indirilir */
 function preUrl(name){return (settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"pre/"+name+".json";}
@@ -878,16 +884,16 @@ async function getStats(per,win,force,local,quiet,cachedOnly){
  let c=null;if(!force){c=memStats.get(key)||null;if(!c){try{let k=await IDB.kget("S|"+key);if(k&&k.cut!=null&&(k.jl||k.j)){c={S:k.jl?lazyS(k.jl):JSON.parse(k.j),statInfo:k.info,cut:k.cut,rid:k.rid};if(!k.jl)IDB.kset("S|"+key,{jl:packS(c.S),info:c.statInfo,cut:c.cut,rid:c.rid}).catch(()=>{});}}catch(e){}}}
  if(c){ /* kayıtlı hesap kullanılır; fark sadece izinliyse (ilk/günlük/elle/veri çekimi) eklenir */
   if(deltaOK&&!local&&!cachedOnly){let list=periodList(per),nw=diffList(list,c);
-   if(nw.length){await statsAdd(c.S,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
-    if(GEN.list.length)await statsAdd(c.S,nw,WMAX,"gen",true,null,fwdCut(per));
+   if(nw.length){await statsAdd(c.S,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per,list));
+    if(GEN.list.length)await statsAdd(c.S,nw,WMAX,"gen",true,null,fwdCut(per,list));
     c.cut=Math.max(c.cut,cutOf(list));c.rid=recIds(list,c.cut);c.statInfo={count:list.length,pre:true};
     try{await IDB.kset("S|"+key,{jl:packS(c.S),info:c.statInfo,cut:c.cut,rid:c.rid});}catch(e){}}}
   memPut(key,c);return c;}
  if(cachedOnly)return null;
  genSkipped=false;let list=periodList(per),R,pre=local||settings.recheckHalftime?null:await preGet("S-"+per+"-"+win);
- if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
+ if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per,list));
   if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
- else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per));if(GEN.list.length)mergeS(R,settings.recheckHalftime?await statsAdd({},list,WMAX,"gen",true,null,fwdCut(per)):await genStats(per,list,quiet,local));}
+ else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per,list));if(GEN.list.length)mergeS(R,settings.recheckHalftime?await statsAdd({},list,WMAX,"gen",true,null,fwdCut(per,list)):await genStats(per,list,quiet,local));}
  let cut=cutOf(list),r={S:R,statInfo:{count:list.length,pre:!!pre},cut,rid:recIds(list,cut)};memPut(key,r);
  if(!local&&!genSkipped)try{await IDB.kset("S|"+key,{jl:packS(R),info:r.statInfo,cut:r.cut,rid:r.rid});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>40){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
  return r;
@@ -899,8 +905,8 @@ async function genStats(per,list,quiet,local){let k=per+"|"+settings.dataVer+"|"
  let pre=local||!GEN.at?null:await preGet("G-"+per),G;
  /* 16.3: telefon ağır hesap yapmaz. Üretim sürümü eşleşen hazır dosya kullanılır; sadece azıcık yeni maç eklenir.
     Hazır dosya yoksa ve liste büyükse üretilmişlerin başarısı atlanır (bir sonraki GitHub hesabında gelir), uygulama kilitlenmez. */
- if(pre&&pre.S&&pre.gat===GEN.at){G=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);if(nw.length<=GEN_LOCAL_MAX)await statsAdd(G,nw,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller (yeni maçlar)",fwdCut(per));else genSkipped=true;}
- else if(list.length<=GEN_LOCAL_MAX)G=await statsAdd({},list,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller hesaplanıyor",fwdCut(per));
+ if(pre&&pre.S&&pre.gat===GEN.at){G=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);if(nw.length<=GEN_LOCAL_MAX)await statsAdd(G,nw,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller (yeni maçlar)",fwdCut(per,list));else genSkipped=true;}
+ else if(list.length<=GEN_LOCAL_MAX)G=await statsAdd({},list,WMAX,"gen",true,quiet?null:"Üretilmiş protokoller hesaplanıyor",fwdCut(per,list));
  else{G={};genSkipped=true;}
  genSC.clear();genSC.set(k,G);return G;}
 function mergeS(R,G){for(const lk in G){let x=R[lk]||(R[lk]={});for(const b in G[lk])x[b]=G[lk][b];}}
@@ -917,14 +923,14 @@ function inStatContext(context,fn){
 }
 async function loadComparisonStats(period,win,request,force,local){
  const automatic=period==="auto"||!win;
- const periods=period==="auto"?PERIODS.map(p=>p[0]):[period];
+ const periods=period==="auto"?["auto",...PERIODS.map(p=>p[0])]:[period];
  const ns=win?[win]:[...WINS].reverse(),result=[];
  for(const per of periods){
   const windows=new Map(),counts=new Map(),previous=new Map();
   for(const n of ns){
    if(request!==statsRequest)return [];
    let row=await requestStats(per,n,force,local,true,!/^c/.test(per));
-   if(!row)row=await restoreMeasuredStats(per,n,true);
+   if(!row&&per!=="auto")row=await restoreMeasuredStats(per,n,true);
    if(row){windows.set(n,row.S);counts.set(n,row.statInfo?.count||0);previous.set(n,!!row.statInfo?.previous);}
   }
   for(const [n,S] of windows)result.push({period:per,win:n,S,windows,count:counts.get(n)||0,previous:previous.get(n)});
@@ -948,7 +954,7 @@ async function computeStats(force,local){
   comparisonStats=contexts;bestCache.clear();exCache.clear();
   const first=contexts[0];
   S=first?.S||{};SW.clear();for(const [n,table] of first?.windows||[])SW.set(n,table);
-  const widest=contexts.reduce((best,row)=>!best||periodDays(row.period)>periodDays(best.period)||row.period===best.period&&row.count>best.count?row:best,null);
+  const widest=contexts.find(row=>row.period==="auto")||contexts.reduce((best,row)=>!best||periodDays(row.period)>periodDays(best.period)||row.period===best.period&&row.count>best.count?row:best,null);
   statInfo={count:widest?.count||0,period:widest?.period,previous:contexts.some(row=>row.previous)};
   statSig=first?sig:"";finishStats();if(curPage==="protocols")refreshProtocolMeasurements().catch(console.warn);return;
  }
@@ -1586,8 +1592,8 @@ function renderStatNote(){
  const requested=selectedPeriod(),measured=statInfo.period||(requested==="auto"?"":requested);
  const label=measured?periodLabel(measured):"";
  const count=(statInfo.count||0).toLocaleString("tr-TR");
- const scope=requested==="auto"?(label?"en geniş hazır dönem ("+label+")":"Dönemsiz") : label;
- el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = ${scope} · ${count} biten maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).${statInfo.previous?" İlk yarı güncellemesinden önceki ölçümler gösteriliyor.":""}`;
+ const scope=requested==="auto"&&measured&&measured!=="auto"?"geçici hazır hesap ("+label+")":label||"Dönemsiz";
+ el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = ${scope} · ${count} biten maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).${statInfo.previous?" İlk yarı güncellemesinden önceki ölçümler gösteriliyor.":""}${requested==="auto"&&(measured!=="auto"||statInfo.count!==uniqFinished.length)&&uniqFinished.length?" Tüm bitmiş maçları ölçmek için Veri → Çevrimdışı hesapla.":""}`;
 }
 function renderAll(){
  $("statTotal").textContent=matches.length.toLocaleString("tr-TR");
@@ -1782,6 +1788,7 @@ async function refreshProtocolMeasurements(){
  protocolMeasurementPending.add(key);
  try{
   for(const period of periods){
+   if(period==="auto")continue;
    const fixed=await preGet("S-"+period+"-"+(selectedWindow()||9));
    if(!fixed?.generated)continue;
    const pack=await preGet("G-"+period,{at,generated:fixed.generated});
@@ -2856,11 +2863,11 @@ function renderCalcStatus(){
 async function calculateOffline(){
  if(busy||genBusy||isFetching)return toast("Zaten çalışıyor");
  if(!uniqFinished.length)return toast("Önce maç verisini yükleyin");
- const per=selectedPeriod()==="auto"?"4y":selectedPeriod(),win=selectedWindow()||9;
+ const per=selectedPeriod(),win=selectedWindow()||9;
  const job=$("btnOfflineCalc"),key=statKeyOf(per,win);
  busy=true;stopReq=false;job.disabled=true;jobUI();
  try{
-  const list=periodList(per),cut=cutOf(list),fwd=fwdCut(per);
+  const list=periodList(per),cut=cutOf(list),fwd=fwdCut(per,list);
   const result=await statsAdd({},list,win,"fixed",true,"Hesaplama protokolleri",fwd);
   if(GEN.list.length)await statsAdd(result,list,WMAX,"gen",true,"Üreteç protokolleri",fwd);
   await tick();
@@ -2892,17 +2899,17 @@ async function recalcNow(){
   return;
  }
  const period=selectedPeriod(),win=selectedWindow();
- const periods=period==="auto"?PERIODS.map(row=>row[0]):[period];
+ if(period==="auto")return calculateOffline();
  const windows=win?[win]:WINS;
  busy=true;stopReq=false;jobUI();
  try{
   setBusy("GitHub üretimleri yükleniyor…",0);
   await genFromGitHub(true);
   deltaOK=true;
-  for(const per of periods)for(const [i,x] of windows.entries()){
+  for(const [i,x] of windows.entries()){
    if(stopReq)throw Error("DURDURULDU");
    setBusy("Başarı hesabı "+(i+1)+"/"+windows.length,i/windows.length);
-   await requestStats(per,x,!!settings.recheckHalftime,false,true,false);
+   await requestStats(period,x,!!settings.recheckHalftime,false,true,false);
   }
   settings.calcAt=Date.now();storeSmall();
   toast("Hesap yenilendi");
