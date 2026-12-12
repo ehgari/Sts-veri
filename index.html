@@ -3046,14 +3046,17 @@ async function fillHalftime(){
  if(isFetching||busy||genBusy)return toast("Zaten çalışıyor");
  const button=$("btnHalftime"),status=$("halftimeStatus");
  const missing=uniqFinished.filter(m=>!hasPart(m,"HT")&&Number.isFinite(tOf(m)));
- const attempts=settings.halftimeAttempts||={},byDay=new Map();
+ const attempts=settings.halftimeAttempts||={},byDay=new Map(),today=halftimeDay(new Date());
+ const savedRange=settings.halftimeFreeRange;
+ const range=savedRange?.checked===today?savedRange:null;
  for(const m of missing){
   const day=halftimeDay(m.date);
+  if(range&&(day<range.from||day>range.to))continue;
   if(!byDay.has(day))byDay.set(day,[]);
   byDay.get(day).push(m);
  }
  const days=[...byDay.entries()].sort((a,b)=>(attempts[a[0]]||0)-(attempts[b[0]]||0)||b[1].length-a[1].length).slice(0,6);
- if(!days.length){status.textContent="Eksik ilk yarı skoru yok";return;}
+ if(!days.length){status.textContent=missing.length?"Ücretsiz API aralığında eksik skor yok. Geçmişte "+missing.length+" eksik · 0 istek":"Eksik ilk yarı skoru yok";return;}
  isFetching=true;button.disabled=true;
  const changes=[],notes=[];
  let requests=0;
@@ -3072,6 +3075,12 @@ async function fillHalftime(){
     else notes.push(day+" · "+verified.length+"/"+rows.length+" doğrulandı");
    }catch(error){
     const reason=String(error.message||error);
+    const restricted=/free plans? do not have access.*?(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2})/i.exec(reason);
+    if(restricted){
+     settings.halftimeFreeRange={from:restricted[1],to:restricted[2],checked:halftimeDay(new Date())};
+     notes.push("Ücretsiz plan yalnızca "+restricted[1]+" – "+restricted[2]+" tarihlerini açıyor. Eski tarihler atlandı.");
+     break;
+    }
     notes.push(day+" · API: "+reason);
     if(/quota|limit|429|401|403|key|token/i.test(reason))break;
    }
