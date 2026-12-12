@@ -1,0 +1,187 @@
+Üretildi: 2026-12-12T05:09:24Z
+Toplam 61949 maç, 113 grup (lig/kupa)
+
+football-data 2223: 7830
+football-data 2324: 7800
+football-data 2425: 7681
+football-data 2526: 7646
+football-data 2627: 3097
+openfootball 2022-23 UEFA Champions League: 117
+openfootball 2022-23 UEFA Europa League: 130
+openfootball 2022-23 UEFA Europa Conference League: 124
+openfootball 2023-24 UEFA Champions League: 117
+openfootball 2023-24 UEFA Europa League: 131
+openfootball 2023-24 UEFA Europa Conference League: 126
+openfootball 2024-25 UEFA Champions League: 178
+openfootball 2024-25 UEFA Europa League: 176
+openfootball 2024-25 UEFA Europa Conference League: 141
+openfootball 2025-26 UEFA Champions League: 176
+openfootball UEFA: +1416 yeni maç eklendi
+API: APIFOOTBALL_KEY secret yok -> API-Football geçmişi ve günlük arşiv atlandı
+API günlük arşiv: 0 maç
+API-Football: +0 yeni maç eklendi
+ESPN: 0 istek, 0 yeni maç, 220 lig kodu, 4 yılı tamamlanan lig: 0
+ESPN son 10 gün: 10 istek, 36 yeni maç
+ESPN arşiv: 1327 maç (1259 İY'li)
+ESPN: +545 yeni maç eklendi
+football-data ek ARG: 2559 (sadece MS)
+football-data ek AUT: 866 (sadece MS)
+football-data ek BRA: 1831 (sadece MS)
+football-data ek CHN: 1266 (sadece MS)
+football-data ek DNK: 873 (sadece MS)
+football-data ek FIN: 810 (sadece MS)
+football-data ek IRL: 817 (sadece MS)
+football-data ek JPN: 1419 (sadece MS)
+football-data ek MEX: 1526 (sadece MS)
+football-data ek NOR: 1132 (sadece MS)
+football-data ek POL: 1375 (sadece MS)
+football-data ek ROU: 1425 (sadece MS)
+football-data ek RUS: 986 (sadece MS)
+football-data ek SWE: 1130 (sadece MS)
+football-data ek SWZ: 965 (sadece MS)
+football-data ek USA: 2428 (sadece MS)
+football-data ek ligler: +21354 yeni maç eklendi
+openfootball Sweden · Allsvenskan: 3 dosya, 533 maç, 503 İY'li
+openfootball Finland · Veikkausliiga: 3 dosya, 366 maç, 342 İY'li
+openfootball Switzerland · Super League: 3 dosya, 456 maç, 435 İY'li
+openfootball Romania · Superliga: 2 dosya, 632 maç, 564 İY'li
+openfootball Denmark · Superliga: 2 dosya, 385 maç, 365 İY'li
+openfootball Norway · Eliteserien: 3 dosya, 524 maç, 494 İY'li
+openfootball Poland · Ekstraklasa: 2 dosya, 612 maç, 569 İY'li
+openfootball Russia · Premier League: 2 dosya, 480 maç, 440 İY'li
+openfootball Ireland · Premier Division: 3 dosya, 425 maç, 384 İY'li
+openfootball Austria · Bundesliga: 0 dosya, 0 maç, 0 İY'li
+openfootball USA · MLS: 4 dosya, 1696 maç, 1557 İY'li
+openfootball Mexico · Liga MX: 3 dosya, 1022 maç, 942 İY'li
+openfootball China · Super League: 4 dosya, 865 maç, 804 İY'li
+openfootball Japan · J1 League: 0 dosya, 0 maç, 0 İY'li
+openfootball Argentina · Liga Profesional: 4 dosya, 1374 maç, 1189 İY'li
+openfootball Brazil · Serie A: 5 dosya, 1797 maç, 1672 İY'li
+openfootball Iceland · Urvalsdeild: 3 dosya, 351 maç, 341 İY'li
+openfootball Czech-Republic · First League: 3 dosya, 553 maç, 511 İY'li
+openfootball Hungary · NB I: 2 dosya, 396 maç, 365 İY'li
+openfootball Croatia · HNL: 2 dosya, 360 maç, 328 İY'li
+openfootball Serbia · SuperLiga: 2 dosya, 592 maç, 552 İY'li
+openfootball Ukraine · Premier League: 2 dosya, 480 maç, 430 İY'li
+openfootball Bulgaria · First League: 2 dosya, 575 maç, 527 İY'li
+openfootball Cyprus · First Division: 2 dosya, 508 maç, 473 İY'li
+openfootball Australia · A-League: 3 dosya, 501 maç, 477 İY'li
+takım adı eşleme (maç skoru oyu): 204 ad çevrildi
+openfootball ülke ligleri (İY): +4580 yeni maç eklendi
+Kadın ligi adı etiketi (K): 116 ad
+Ad birleştirme: 33 ad, 0 çift satır, belirsiz 0: 
+
+Grup · maç · İY'li maç
+USA · MLS · 2601 · 1557
+England · National League · 2463 · 2463
+England · Championship · 2448 · 2448
+England · League Two · 2421 · 2421
+England · League One · 2412 · 2412
+Argentina · Liga Profesional · 2151 · 1189
+Spain · Segunda División · 2035 · 2035
+Brazil · Serie A · 1890 · 1672
+Italy · Serie B · 1680 · 1680
+Spain · La Liga · 1672 · 1672
+England · Premier League · 1660 · 1660
+Italy · Serie A · 1660 · 1660
+Mexico · Liga MX · 1521 · 942
+France · Ligue 2 · 1497 · 1495
+Turkey · Süper Lig · 1496 · 1465
+Romania · Superliga · 1425 · 564
+France · Ligue 1 · 1415 · 1415
+Japan · J1 League · 1408 · 0
+Poland · Ekstraklasa · 1375 · 569
+Netherlands · Eredivisie · 1358 · 1358
+Belgium · Jupiler Pro League · 1358 · 1355
+Germany · 2. Bundesliga · 1350 · 1350
+Portugal · Primeira Liga · 1340 · 1340
+Germany · Bundesliga · 1332 · 1331
+China · Super League · 1281 · 804
+Sweden · Allsvenskan · 1130 · 503
+Norway · Eliteserien · 1124 · 494
+Greece · Super League 1 · 1038 · 1037
+Scotland · Premiership · 1013 · 1013
+Russia · Premier League · 987 · 440
+Switzerland · Super League · 965 · 435
+Denmark · Superliga · 868 · 365
+Austria · Bundesliga · 859 · 0
+Ireland · Premier Division · 817 · 384
+Finland · Veikkausliiga · 810 · 342
+Scotland · League One · 804 · 804
+Scotland · Championship · 803 · 803
+Scotland · League Two · 799 · 799
+Serbia · SuperLiga · 592 · 552
+World · UEFA Champions League · 588 · 588
+Bulgaria · First League · 575 · 527
+Czech-Republic · First League · 553 · 511
+Cyprus · First Division · 508 · 473
+Australia · aus.1 · 506 · 482
+Ukraine · Premier League · 480 · 430
+World · UEFA Europa League · 437 · 437
+Argentina · Copa De La Liga Profesional · 407 · 0
+Hungary · NB I · 396 · 365
+World · UEFA Europa Conference League · 391 · 391
+Croatia · HNL · 360 · 328
+Iceland · Urvalsdeild · 350 · 340
+diger · 64 · 21
+Spain · esp.copa_del_rey · 28 · 26
+Netherlands · ned.2 · 24 · 24
+fifa.world.u17 · 22 · 17
+England · eng.fa · 20 · 18
+Bolivia · bol.1 · 19 · 19
+uefa.champions · 18 · 18
+uefa.europa · 18 · 18
+uefa.europa.conf · 18 · 18
+afc.champions · 16 · 16
+afc.cup · 16 · 16
+fifa.wworldq.uefa · 16 · 16
+Saudi-Arabia · ksa.1 · 16 · 16
+Colombia · col.1 · 12 · 12
+fifa.friendly.w · 12 · 12
+Netherlands · ned.cup · 12 · 9
+England · eng.trophy · 11 · 10
+Brazil · bra.1 · 10 · 10
+India · ind.1 · 10 · 10
+Japan · jpn.1 · 10 · 10
+caf.champions · 8 · 8
+caf.confed · 8 · 8
+Chile · chi.1 · 8 · 8
+Spain · esp.w.1 · 8 · 8
+Germany · ger.dfb_pokal · 8 · 8
+Norway · nor.1 · 8 · 8
+South-Africa · rsa.1 · 8 · 8
+Russia · rus.1 · 8 · 8
+Austria · aut.1 · 7 · 7
+Ecuador · ecu.1 · 7 · 7
+USA · usa.1 · 7 · 7
+concacaf.womens.championship · 6 · 5
+Denmark · den.1 · 6 · 6
+fifa.wwcq.ply · 6 · 6
+Paraguay · par.1 · 6 · 6
+France · fra.2 · 5 · 5
+India · ind.2 · 5 · 5
+Mexico · mex.1 · 5 · 5
+Argentina · arg.2 · 4 · 4
+Chile · chi.copa_chi · 4 · 4
+England · eng.2 · 4 · 4
+Italy · ita.coppa_italia · 3 · 3
+Argentina · arg.1 · 2 · 2
+Australia · aus.w.1 · 2 · 2
+concacaf.central.american.cup · 2 · 2
+England · eng.w.1 · 2 · 2
+Germany · ger.2 · 2 · 2
+Mexico · mex.w.1 · 2 · 2
+Peru · per.1 · 2 · 2
+Sweden · swe.1.promotion.relegation · 2 · 2
+USA · usa.w.usl.1 · 2 · 1
+Argentina · arg.copa · 1 · 1
+Belgium · bel.1 · 1 · 1
+Brazil · bra.copa_do_brazil · 1 · 1
+England · eng.3 · 1 · 1
+fifa.friendly · 1 · 1
+fifa.intercontinental_cup · 1 · 1
+France · fra.w.1 · 1 · 1
+Netherlands · ned.w.knvb_cup · 1 · 1
+Norway · nor.1.promotion.relegation · 1 · 1
+Scotland · sco.2 · 1 · 1
+Venezuela · ven.1 · 1 · 1

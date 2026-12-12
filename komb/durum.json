@@ -1,0 +1,900 @@
+{
+ "bitis": 1796947200000,
+ "kesim": 1789171200000,
+ "calisma": 1,
+ "urunler": {
+  "KOMB-İÖ90EG-MS1.1": {
+   "anahtar": "MS1|L5EKDK·6ay:1:0.776014&X20EGDG·4y:1:0.621237&İÖ90EG·4y:1:0.433333",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İG90EG-MS1.1": {
+   "anahtar": "MS1|X20EGDG·4y:1:0.621237&İG90EG·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İG90EG-MS1.2": {
+   "anahtar": "MS1|O10EKDK·4y:1:0.587077&X10EGDG·4y:1:0.660367&İG90EG·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDKT-IY1.1": {
+   "anahtar": "IYS1|O10EKDKT·1y:1:0.463599&İÖ90EG·4y:1:0.428571&Ş20EZDZ·4y:1:0.342489",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş20EZDZT-IY1.1": {
+   "anahtar": "IYS1|L20EKDG·4y:1:0.535629&İG90EK·4y:0:0.184615&Ş20EZDZT·4y:1:0.346405",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDKT-IY1.2": {
+   "anahtar": "IYS1|O10EKDKT·4y:1:0.462261&İÖ90EG·4y:1:0.428571&Ş20EZDZT·4y:1:0.346405",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EKDG-MSX.1": {
+   "anahtar": "MSX|L10EKDG·4y:1:0.328079",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MSX.1": {
+   "anahtar": "MSX|O10EKDG·4y:1:0.269633",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş20EGDG-MSX.1": {
+   "anahtar": "MSX|Ş20EGDG·4y:1:0.270954",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X10EKDKT-IYX.1": {
+   "anahtar": "IYSX|X10EKDKT·4y:1:0.595218",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EKDK-IYX.1": {
+   "anahtar": "IYSX|O40EKDK·4y:1:0.437864",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDK-IYX.1": {
+   "anahtar": "IYSX|Ş90EGDK·4y:1:0.439515",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MS2.1": {
+   "anahtar": "MS2|O10EKDG·4y:1:0.491952&ÖK90DG·4y:0:0.0416667",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40DK-MS2.1": {
+   "anahtar": "MS2|X5EZDZ·6ay:1:0.828822&İÖ40DK·4y:1:0.4",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X7EZDZ-MS2.1": {
+   "anahtar": "MS2|X7EZDZ·1y:1:0.806934&Ş10EKDK·4y:1:0.454132",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X40EGDGT-IY2.1": {
+   "anahtar": "IYS2|GD7DK·1y:1:0.285714&X40EGDGT·4y:1:0.461245",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L90EGDGT-IY2.1": {
+   "anahtar": "IYS2|L90EGDGT·4y:1:0.392217",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EGDGT-IY2.1": {
+   "anahtar": "IYS2|O90EGDGT·4y:1:0.367011",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EZDZT-IYMS1/1.1": {
+   "anahtar": "IYMS1/1|L20EZDZT·4y:1:0.349834&O5EKDKT·6ay:1:0.295664",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EZDZT-IYMS1/1.2": {
+   "anahtar": "IYMS1/1|L20EZDZT·4y:1:0.349834&O40EKDGT·4y:1:0.210305",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EKDGT-IYMS1/1.1": {
+   "anahtar": "IYMS1/1|O40EKDGT·4y:1:0.210305&Ş20EZDZ·4y:1:0.141683",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O5EGDG-IYMS1/X.1": {
+   "anahtar": "IYMS1/X|O5EGDG·10hf:0:0.0698502",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40DG-IYMS1/2.1": {
+   "anahtar": "IYMS1/2|İÖ40DG·1y:1:0.371429",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EGDK-IYMSX/1.1": {
+   "anahtar": "IYMSX/1|O40EGDK·4y:1:0.20988",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X40EGDGT-IYMSX/1.1": {
+   "anahtar": "IYMSX/1|X40EGDGT·1y:1:0.240724",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş40EGDGT-IYMSX/1.1": {
+   "anahtar": "IYMSX/1|Ş40EGDGT·4y:1:0.206121",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L90EGDG-IYMSX/2.1": {
+   "anahtar": "IYMSX/2|L90EGDG·4y:1:0.203596",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X90EGDG-IYMSX/2.1": {
+   "anahtar": "IYMSX/2|X90EGDG·4y:1:0.224533",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDGT-IYMSX/2.1": {
+   "anahtar": "IYMSX/2|Ş90EGDGT·4y:1:0.199587",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş20EZDZ-IYMS2/1.1": {
+   "anahtar": "IYMS2/1|Ş20EZDZ·4y:1:0.110463",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X40EGDG-IYMS2/1.1": {
+   "anahtar": "IYMS2/1|X40EGDG·4y:1:0.133574",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L7EGDGT-IYMS2/X.1": {
+   "anahtar": "IYMS2/X|L7EGDGT·2ay:1:0.122835",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EGDGT-IYMS2/X.1": {
+   "anahtar": "IYMS2/X|O10EGDGT·10hf:1:0.10403",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X7EGDGT-IYMS2/X.1": {
+   "anahtar": "IYMS2/X|X7EGDGT·2ay:1:0.126457",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L90EGDGT-IYMS2/2.1": {
+   "anahtar": "IYMS2/2|L90EGDGT·4y:1:0.199346",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDGT-IYMS2/2.1": {
+   "anahtar": "IYMS2/2|L40EGDGT·4y:1:0.216093",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDKT-IYMS2/2.1": {
+   "anahtar": "IYMS2/2|L40EGDKT·4y:1:0.211662",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EG-MSAU0.5Ü.1": {
+   "anahtar": "MSAU0.5Ü|X10EGDG·4y:1:0.978049&İÖ40EG·4y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-MSAU0.5Ü.1": {
+   "anahtar": "MSAU0.5Ü|X5EKDK·6ay:1:0.986015&İÖ90EG·4y:1:0.433333",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EG-MSAU0.5Ü.2": {
+   "anahtar": "MSAU0.5Ü|O10EGDG·4y:1:0.963117&İÖ40EG·4y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSAU0.5A.1": {
+   "anahtar": "MSAU0.5A|O10EKDK·4y:1:0.116484",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EKDK-MSAU0.5A.1": {
+   "anahtar": "MSAU0.5A|L10EKDK·4y:1:0.183486",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş5EKDK-MSAU0.5A.1": {
+   "anahtar": "MSAU0.5A|Ş5EKDK·6ay:1:0.159949",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-MSAU1.5Ü.1": {
+   "anahtar": "MSAU1.5Ü|İÖ90EG·4y:1:0.433333&Ş7EKDK·1y:1:0.838853",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-MSAU1.5Ü.2": {
+   "anahtar": "MSAU1.5Ü|İÖ90EG·4y:1:0.433333&Ş20EGDG·4y:1:0.823672",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş7EGDK-MSAU1.5Ü.1": {
+   "anahtar": "MSAU1.5Ü|Ş7EGDK·6ay:1:0.83787",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSAU1.5A.1": {
+   "anahtar": "MSAU1.5A|O10EKDK·4y:1:0.366925",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EKDG-MSAU1.5A.1": {
+   "anahtar": "MSAU1.5A|Ş10EKDG·4y:1:0.323844",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MSAU1.5A.1": {
+   "anahtar": "MSAU1.5A|O10EKDG·1y:1:0.366925",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EK-MSAU2.5Ü.1": {
+   "anahtar": "MSAU2.5Ü|İÖ40EK·4y:1:0.525&Ş10EGDG·4y:1:0.624968",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSAU2.5Ü.1": {
+   "anahtar": "MSAU2.5Ü|O10EKDK·4y:1:0.64391&O10EZDZ·4y:1:0.650516",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EK-MSAU2.5Ü.2": {
+   "anahtar": "MSAU2.5Ü|O10EGDG·1y:1:0.640574&İÖ40EK·4y:1:0.525",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MSAU2.5A.1": {
+   "anahtar": "MSAU2.5A|O10EKDG·4y:1:0.636149",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSAU2.5A.1": {
+   "anahtar": "MSAU2.5A|O10EKDK·4y:1:0.636149",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MSAU2.5A.2": {
+   "anahtar": "MSAU2.5A|O10EKDG·4y:1:0.569709",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EK-MSAU3.5Ü.1": {
+   "anahtar": "MSAU3.5Ü|O7EGDG·1y:1:0.432251&İÖ40EK·4y:1:0.525",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EK-MSAU3.5Ü.2": {
+   "anahtar": "MSAU3.5Ü|O10EGDG·1y:1:0.419662&İÖ40EK·4y:1:0.525",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-MSAU3.5Ü.1": {
+   "anahtar": "MSAU3.5Ü|O5EZDZ·6ay:1:0.463367&İÖ90EG·4y:1:0.433333",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O5EKDK-MSAU3.5A.1": {
+   "anahtar": "MSAU3.5A|O5EKDK·6ay:1:0.857123",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EGDK-MSAU3.5A.1": {
+   "anahtar": "MSAU3.5A|L10EGDK·1y:1:0.904175",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSAU3.5A.1": {
+   "anahtar": "MSAU3.5A|O10EKDK·4y:1:0.829093",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EG-MSAU4.5Ü.1": {
+   "anahtar": "MSAU4.5Ü|O5EZDZ·6ay:1:0.274555&İÖ40EG·1y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EG-MSAU4.5Ü.2": {
+   "anahtar": "MSAU4.5Ü|O7EZDZ·6ay:1:0.254492&İÖ40EG·1y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-MSAU4.5Ü.1": {
+   "anahtar": "MSAU4.5Ü|İÖ90EG·4y:1:0.433333&Ş20EGDG·4y:1:0.212515",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EGDK-MSAU4.5A.1": {
+   "anahtar": "MSAU4.5A|O10EGDK·1y:1:0.9328&İG90EG·4y:1:0.344444",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EKDG-MSAU4.5A.1": {
+   "anahtar": "MSAU4.5A|Ş10EKDG·4y:1:0.940011",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EKDG-MSAU4.5A.2": {
+   "anahtar": "MSAU4.5A|Ş10EKDG·4y:1:0.912624",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EK-IYAU0.5Ü.1": {
+   "anahtar": "IYAU0.5Ü|İÖ90EK·4y:1:0.5",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-IYAU0.5Ü.1": {
+   "anahtar": "IYAU0.5Ü|İÖ90EG·4y:1:0.428571",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EGDK-IYAU0.5Ü.1": {
+   "anahtar": "IYAU0.5Ü|O40EGDK·4y:1:0.762479",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDGT-IYAU0.5A.1": {
+   "anahtar": "IYAU0.5A|Ş90EGDGT·4y:1:0.362264",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X90EGDG-IYAU0.5A.1": {
+   "anahtar": "IYAU0.5A|X90EGDG·4y:1:0.39841",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDK-IYAU0.5A.1": {
+   "anahtar": "IYAU0.5A|Ş90EGDK·4y:1:0.332632",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EK-IYAU1.5Ü.1": {
+   "anahtar": "IYAU1.5Ü|İÖ90EK·4y:1:0.5",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90EG-IYAU1.5Ü.1": {
+   "anahtar": "IYAU1.5Ü|İÖ90EG·4y:1:0.428571",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EG-IYAU1.5Ü.1": {
+   "anahtar": "IYAU1.5Ü|İÖ40EG·1y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDGT-IYAU1.5A.1": {
+   "anahtar": "IYAU1.5A|Ş90EGDGT·4y:1:0.730101",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EKDG-IYAU1.5A.1": {
+   "anahtar": "IYAU1.5A|O90EKDG·4y:1:0.695823",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDG-IYAU1.5A.1": {
+   "anahtar": "IYAU1.5A|Ş90EGDG·4y:1:0.725731",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EGDKT-IYAU2.5Ü.1": {
+   "anahtar": "IYAU2.5Ü|O20EGDKT·1y:1:0.186981",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EGDG-IYAU2.5Ü.1": {
+   "anahtar": "IYAU2.5Ü|O90EGDG·4y:1:0.171898",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş40EGDG-IYAU2.5Ü.1": {
+   "anahtar": "IYAU2.5Ü|Ş40EGDG·1y:1:0.17123",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EZDZ-IYAU2.5A.1": {
+   "anahtar": "IYAU2.5A|L40EZDZ·4y:1:0.946768",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EKDG-IYAU2.5A.1": {
+   "anahtar": "IYAU2.5A|L40EKDG·4y:1:0.945655",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSSKOR0-0.1": {
+   "anahtar": "MSskor0-0|O10EKDK·4y:1:0.116484",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EKDK-MSSKOR0-0.1": {
+   "anahtar": "MSskor0-0|L10EKDK·4y:1:0.183486",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş5EKDK-MSSKOR0-0.1": {
+   "anahtar": "MSskor0-0|Ş5EKDK·6ay:1:0.159949",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDGT-IYSKOR0-0.1": {
+   "anahtar": "IYskor0-0|Ş90EGDGT·4y:1:0.362264",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X90EGDG-IYSKOR0-0.1": {
+   "anahtar": "IYskor0-0|X90EGDG·4y:1:0.39841",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDK-IYSKOR0-0.1": {
+   "anahtar": "IYskor0-0|Ş90EGDK·4y:1:0.332632",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EKDG-MSSKOR0-1.1": {
+   "anahtar": "MSskor0-1|L10EKDG·1y:1:0.163586&İG90DG·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X10EGDG-MSSKOR0-1.1": {
+   "anahtar": "MSskor0-1|X10EGDG·4y:1:0.17273&İG90DG·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EGDG-MSSKOR0-1.1": {
+   "anahtar": "MSskor0-1|Ş10EGDG·6ay:1:0.116583",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDGT-IYSKOR0-1.1": {
+   "anahtar": "IYskor0-1|Ş90EGDGT·4y:1:0.212196",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L90EGDGT-IYSKOR0-1.1": {
+   "anahtar": "IYskor0-1|L90EGDGT·4y:1:0.223699",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EKDG-IYSKOR0-1.1": {
+   "anahtar": "IYskor0-1|O90EKDG·4y:1:0.197039",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EGDG-MSSKOR0-2.1": {
+   "anahtar": "MSskor0-2|L20EGDG·4y:1:0.101009",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EKDG-MSSKOR0-2.1": {
+   "anahtar": "MSskor0-2|L10EKDG·1y:1:0.110057",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EGDG-MSSKOR0-2.1": {
+   "anahtar": "MSskor0-2|O20EGDG·4y:1:0.087615",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EGDKT-IYSKOR0-2.1": {
+   "anahtar": "IYskor0-2|O40EGDKT·4y:1:0.0735013",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L90EGDGT-IYSKOR0-2.1": {
+   "anahtar": "IYskor0-2|L90EGDGT·4y:1:0.0853168",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EGDGT-IYSKOR0-2.1": {
+   "anahtar": "IYskor0-2|O90EGDGT·4y:1:0.0775765",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EZDZ-MSSKOR0-3.1": {
+   "anahtar": "MSskor0-3|O10EZDZ·4y:1:0.0641711&İG40DK·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş5EZDZ-MSSKOR0-3.1": {
+   "anahtar": "MSskor0-3|İG40DK·4y:0:0.2&Ş5EZDZ·6ay:1:0.0735697",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EZDZ-MSSKOR0-3.1": {
+   "anahtar": "MSskor0-3|L10EZDZ·4y:1:0.0645024&İG40DK·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDGT-IYSKOR0-3.1": {
+   "anahtar": "IYskor0-3|L40EGDGT·1y:1:0.025919",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EGDKT-IYSKOR0-3.1": {
+   "anahtar": "IYskor0-3|L20EGDKT·4y:1:0.0305105",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EZDZT-IYSKOR0-3.1": {
+   "anahtar": "IYskor0-3|L10EZDZT·1y:1:0.0372694",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EGDG-MSSKOR0-4.1": {
+   "anahtar": "MSskor0-4|İG40DK·4y:0:0.2&Ş10EGDG·1y:1:0.0219754",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X10EGDG-MSSKOR0-4.1": {
+   "anahtar": "MSskor0-4|X10EGDG·6ay:1:0.0412024",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EGDG-MSSKOR0-4.1": {
+   "anahtar": "MSskor0-4|O10EGDG·4y:1:0.0222472",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X10EGDG-MSSKOR1-0.1": {
+   "anahtar": "MSskor1-0|GD40EG·1y:0:0.025&X10EGDG·6ay:1:0.170979",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X20EGDG-MSSKOR1-0.1": {
+   "anahtar": "MSskor1-0|X20EGDG·4y:1:0.121722",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş20EGDG-MSSKOR1-0.1": {
+   "anahtar": "MSskor1-0|Ş20EGDG·4y:1:0.109798",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EKDGT-IYSKOR1-0.1": {
+   "anahtar": "IYskor1-0|O20EKDGT·1y:1:0.232931",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş20EGDKT-IYSKOR1-0.1": {
+   "anahtar": "IYskor1-0|Ş20EGDKT·1y:1:0.234771",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X40EGDGT-IYSKOR1-0.1": {
+   "anahtar": "IYskor1-0|X40EGDGT·1y:1:0.213704",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L5EGDG-MSSKOR1-1.1": {
+   "anahtar": "MSskor1-1|L5EGDG·6ay:1:0.128186&O10EKDG·1y:1:0.131609",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EKDG-MSSKOR1-1.1": {
+   "anahtar": "MSskor1-1|Ş10EKDG·4y:1:0.127751",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EGDK-MSSKOR1-1.1": {
+   "anahtar": "MSskor1-1|Ş10EGDK·1y:1:0.120085",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L7EGDG-IYSKOR1-1.1": {
+   "anahtar": "IYskor1-1|L7EGDG·2ay:0:0.00715099",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İG10DK-MSSKOR1-2.1": {
+   "anahtar": "MSskor1-2|İG10DK·6ay:0:0.111111&İÖ90EG·4y:0:0.244444",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ90DG-MSSKOR1-2.1": {
+   "anahtar": "MSskor1-2|İÖ90DG·4y:1:0.355556",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EGDK-MSSKOR1-2.1": {
+   "anahtar": "MSskor1-2|Ş10EGDK·1y:1:0.0848791",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EGDK-IYSKOR1-2.1": {
+   "anahtar": "IYskor1-2|O90EGDK·4y:1:0.0414981",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EGDG-IYSKOR1-2.1": {
+   "anahtar": "IYskor1-2|O40EGDG·4y:1:0.0458851",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş40EGDGT-IYSKOR1-2.1": {
+   "anahtar": "IYskor1-2|Ş40EGDGT·4y:1:0.0438928",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X7EKDK-MSSKOR1-3.1": {
+   "anahtar": "MSskor1-3|X7EKDK·1y:1:0.0541473&İÖ10EK·1y:1:0.5",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş7EKDK-MSSKOR1-3.1": {
+   "anahtar": "MSskor1-3|İÖ10EK·1y:1:0.5&Ş7EKDK·1y:1:0.0483204",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O7EKDG-MSSKOR1-3.1": {
+   "anahtar": "MSskor1-3|O7EKDG·1y:1:0.0544089",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EGDG-MSSKOR1-4.1": {
+   "anahtar": "MSskor1-4|L20EGDG·4y:1:0.0265152",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MSSKOR1-4.1": {
+   "anahtar": "MSskor1-4|O10EKDG·4y:1:0.0229111",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EGDG-MSSKOR1-4.1": {
+   "anahtar": "MSskor1-4|O20EGDG·4y:1:0.0233878",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L10EKDK-MSSKOR2-0.1": {
+   "anahtar": "MSskor2-0|L10EKDK·4y:1:0.136146",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X20EGDG-MSSKOR2-0.1": {
+   "anahtar": "MSskor2-0|X20EGDG·4y:1:0.112405",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSSKOR2-0.1": {
+   "anahtar": "MSskor2-0|O10EKDK·4y:1:0.10729",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDGT-IYSKOR2-0.1": {
+   "anahtar": "IYskor2-0|L40EGDGT·1y:1:0.125028",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDG-IYSKOR2-0.1": {
+   "anahtar": "IYskor2-0|L40EGDG·1y:1:0.123276",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDKT-IYSKOR2-0.1": {
+   "anahtar": "IYskor2-0|L40EGDKT·4y:1:0.122676",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O40EGDGT-IYSKOR2-1.1": {
+   "anahtar": "IYskor2-1|O40EGDGT·1y:1:0.0449404",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş40EGDGT-IYSKOR2-1.1": {
+   "anahtar": "IYskor2-1|Ş40EGDGT·4y:1:0.0434703",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-X10EKDK-MSSKOR2-2.1": {
+   "anahtar": "MSskor2-2|O7EGDG·1y:0:0.0324669&X10EKDK·4y:1:0.0516989",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EGDK-MSSKOR2-2.1": {
+   "anahtar": "MSskor2-2|O10EGDK·4y:1:0.0596423",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40DK-MSSKOR2-3.1": {
+   "anahtar": "MSskor2-3|İÖ40DK·4y:1:0.4",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O7EKDG-MSSKOR3-0.1": {
+   "anahtar": "MSskor3-0|O7EKDG·1y:1:0.0597476",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSSKOR3-0.1": {
+   "anahtar": "MSskor3-0|O10EKDK·4y:1:0.0623268",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDG-MSSKOR3-0.1": {
+   "anahtar": "MSskor3-0|O10EKDG·1y:1:0.0569149",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EGDG-IYSKOR3-0.1": {
+   "anahtar": "IYskor3-0|O20EGDG·6ay:1:0.0234016",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EGDG-IYSKOR3-0.2": {
+   "anahtar": "IYskor3-0|O20EGDG·1y:1:0.0227899",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O90EGDGT-IYSKOR3-0.1": {
+   "anahtar": "IYskor3-0|O90EGDGT·4y:1:0.0195981",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş20EGDG-MSSKOR3-1.1": {
+   "anahtar": "MSskor3-1|Ş20EGDG·4y:1:0.0437926",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EGDG-MSSKOR3-1.1": {
+   "anahtar": "MSskor3-1|L20EGDG·4y:1:0.0552678",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EGDG-MSSKOR3-1.2": {
+   "anahtar": "MSskor3-1|L20EGDG·4y:1:0.0692498",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L90EGDGT-IYSKOR3-1.1": {
+   "anahtar": "IYskor3-1|L90EGDGT·4y:1:0.0171076",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş90EGDGT-IYSKOR3-1.1": {
+   "anahtar": "IYskor3-1|Ş90EGDGT·4y:1:0.0107857",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L40EGDG-IYSKOR3-1.1": {
+   "anahtar": "IYskor3-1|L40EGDG·4y:1:0.0178858",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40EG-MSSKOR3-2.1": {
+   "anahtar": "MSskor3-2|İÖ40EG·1y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İG40EG-MSSKOR3-2.1": {
+   "anahtar": "MSskor3-2|İG40EG·1y:0:0.175",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İG90EG-MSSKOR3-2.1": {
+   "anahtar": "MSskor3-2|İG90EG·4y:0:0.2",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş7EGDG-MSSKOR3-3.1": {
+   "anahtar": "MSskor3-3|Ş7EGDG·6ay:1:0.0183668",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L7EGDG-MSSKOR3-3.1": {
+   "anahtar": "MSskor3-3|L7EGDG·6ay:1:0.0217937",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O7EGDG-MSSKOR3-3.1": {
+   "anahtar": "MSskor3-3|O7EGDG·6ay:1:0.0200159",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O7EKDG-MSSKOR3-4.1": {
+   "anahtar": "MSskor3-4|O7EKDG·1y:1:0.00829753",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-ÖK20EG-MSSKOR3-4.1": {
+   "anahtar": "MSskor3-4|ÖK20EG·6ay:1:0.166667",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-İÖ40DG-MSSKOR3-4.1": {
+   "anahtar": "MSskor3-4|İÖ40DG·1y:1:0.45",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O5EGDG-MSSKOR4-0.1": {
+   "anahtar": "MSskor4-0|O5EGDG·6ay:1:0.0244701",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O5EGDK-MSSKOR4-0.1": {
+   "anahtar": "MSskor4-0|O5EGDK·6ay:1:0.0293957",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş5EGDG-MSSKOR4-0.1": {
+   "anahtar": "MSskor4-0|Ş5EGDG·6ay:1:0.0247705",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O20EGDG-MSSKOR4-1.1": {
+   "anahtar": "MSskor4-1|O20EGDG·4y:1:0.023274",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-L20EGDG-MSSKOR4-1.1": {
+   "anahtar": "MSskor4-1|L20EGDG·4y:1:0.0391565",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş7EKDG-MSSKOR4-1.1": {
+   "anahtar": "MSskor4-1|Ş7EKDG·1y:1:0.0280718",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-2P40DK-MSSKOR4-2.1": {
+   "anahtar": "MSskor4-2|2P40DK·4y:1:0.631982&X7EKDK·1y:1:0.0253357",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-O10EKDK-MSSKOR4-2.1": {
+   "anahtar": "MSskor4-2|O10EKDK·4y:1:0.0186848",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EKDK-MSSKOR4-2.1": {
+   "anahtar": "MSskor4-2|Ş10EKDK·4y:1:0.0173247",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  },
+  "KOMB-Ş10EKDK-MSSKOR4-3.1": {
+   "anahtar": "MSskor4-3|Ş10EKDK·4y:1:0.00765596",
+   "kesim": 1789171200000,
+   "eklendi": "2026-12-11"
+  }
+ },
+ "toplamDenenen": 18267419,
+ "toplamDogrulanan": 12095,
+ "toplamGecen": 2390,
+ "gecmis": [
+  {
+   "at": "2026-12-11T15:55:01.230Z",
+   "bitis": "2026-12-11",
+   "kesim": "2026-09-12",
+   "denenen": 18267419,
+   "dogrulanan": 12095,
+   "gecen": 2390,
+   "nullGecen": 172,
+   "nullDogrulanan": 11252,
+   "nullDenenen": 16007378,
+   "eklenen": 175,
+   "sn": 5113
+  }
+ ]
+}
