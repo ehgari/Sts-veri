@@ -3,7 +3,7 @@
 - `index.html`: STS uygulaması (https://ehgari.github.io/Sts-veri/).
 - Veri, GitHub Actions ("Gecmis veriyi guncelle", her gün) ile toplanır ve **`data` dalına** yazılır (her seferinde tek commit, depo şişmez):
   - `sts-data.json` (tüm geçmiş), `sts-recent.json` (son 14 gün), `coverage.txt` (hangi lig/kupada kaç maç, İY'li kaç maç, çalışma günlüğü)
-  - `pre/`: telefonda hız için hazır başarı sayımları (sabit protokoller 1-9 × son 3-9 × 4 dönem)
+  - `pre/`: telefonda hız için hazır başarı sayımları (hesap kartları, Son 1–10 ve Dönemsiz paket dahil)
   - `archive/`: kaynakların biriken arşivi (API-Football günlük maçlar, ESPN aylık parçalar)
 - Kaynaklar (hepsi ücretsiz): football-data.co.uk (22 ana lig İY+MS; 16 ek lig sadece MS), openfootball (UEFA, İY+MS),
   API-Football (secret `APIFOOTBALL_KEY`; sadece dünün maçları, günde 1 istek),
@@ -24,3 +24,5 @@
 - Üretim/Tara: onay sorusu + ■ Durdur. Veri: Canlı getir (sadece canlı maçlar, API-Football geçmişe dokunmaz).
 - Yeni üreteç TİT / TİTD (Tam isabet takibi, `titDiscover`, sadece Action'da çalışır) ve genişletilmiş KRM uyumu (L/Ş aileleri, O/X kart uyumu).
 - Testler: `scripts/uyum_test.js` (5=8, 4=6 vb.), `scripts/tit_test.js`; çıktılar `scripts/sonuc/`.
+
+[Güncel hesap protokolleri ve tanımları](docs/PROTOKOLLER.md)

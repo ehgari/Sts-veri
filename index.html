@@ -1177,8 +1177,35 @@ function actualHit(m,t){
  return false;
 }
 /* ---------- Protokol açıklamaları ---------- */
-const DESC={"1E":"Ev sahibinin evindeki son {n} maçının skor ortalaması.","2D":"Deplasman takımının deplasmandaki son {n} maçının skor ortalaması.","3ET":"Ev sahibinin evindeki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","4TD":"Deplasman takımının deplasmandaki, bu maçla aynı turnuva/ligde oynanan son {n} maçının ortalaması.","5ED":"İki takımın aynı ev/deplasman düzenindeki son {n} karşılaşmasının ortalaması.","6ETD":"5ED'nin aynısı; karşılaşmalar bu maçla aynı turnuva/ligde olmalı (son {n}).","71EO2D":"1E ve 2D'nin ortalaması (son {n}).","83TO4D":"3ET ve 4TD'nin ortalaması (son {n}).","9EOD":"Aynı pencerede 1E, 2D, 3ET, 4TD, 5ED ve 6ETD'nin ortalaması (son {n})."};
-Object.assign(DESC,{"X1E":"1E kapsamı, çarpımsal: ev takımının evdeki son {n} maçı, her maç o maçtaki rakibin (depteki) gücüne göre düzeltilir; bugünkü dep rakibin depteki gücüyle çarpılır, lig ortalamasına bölünür. Normal yuvarlama.","X2D":"2D kapsamı, çarpımsal: dep takımının depteki son {n} maçı, her maç o maçtaki ev rakibinin (evdeki) gücüne göre düzeltilir; bugünkü ev rakibin evdeki gücüyle çarpılır.","X3ET":"X1E, aynı turnuva/lig şartıyla (3ET kapsamı, son {n}).","X4TD":"X2D, aynı turnuva/lig şartıyla (4TD kapsamı, son {n}).","X5ED":"Maher, iki takımın aynı ev/dep düzenindeki karşılıklı son {n} maçıyla.","X6ETD":"X5ED, aynı turnuva/ligdeki karşılıklı maçlarla (son {n}).","X71EX2D":"Çapraz: X1E ve X2D'den ev takımının atak/savunması ve dep takımının atak/savunması ayrı ayrı ortalanır, skor çarpımla (Maher, son {n}).","X83TX4D":"Çapraz: X3ET ve X4TD'den ev atak/savunma ve dep atak/savunma ayrı ortalanır, skor çarpımla (son {n}).","X9EOD":"Aynı pencerede X1E…X6ETD'nin ortalaması (son {n}).","X9EXD":"Çapraz: X1E…X6ETD'den ev takımının atak ve savunması, dep takımının atak ve savunması ayrı ayrı ortalanır; skor bunların çarpımıyla (Maher), lig ortalamasına bölünerek (son {n}, ev evde, dep depte)."});
+const DESC={
+ "1E":"Ev sahibinin evindeki son {n} maçının İY ve MS skor ortalamaları.",
+ "2D":"Deplasman takımının deplasmandaki son {n} maçının İY ve MS skor ortalamaları.",
+ "3ET":"Ev sahibinin aynı lig veya turnuvada evinde oynadığı son {n} maçın İY ve MS skor ortalamaları.",
+ "4TD":"Deplasman takımının aynı lig veya turnuvada deplasmanda oynadığı son {n} maçın İY ve MS skor ortalamaları.",
+ "5ED":"İki takımın aynı ev sahibi ve deplasman düzenindeki son {n} karşılaşmasının İY ve MS skor ortalamaları.",
+ "6ETD":"OnAK kapsamı, yalnızca tahmin edilen maçla aynı lig veya turnuvadaki son {n} karşılaşma.",
+ "71EO2D":"OnEK ve OnDK skor tahminlerinin aynı penceredeki aritmetik ortalaması. İki bileşen de gerekir.",
+ "83TO4D":"OnEKT ve OnDKT skor tahminlerinin aynı penceredeki aritmetik ortalaması. İki bileşen de gerekir.",
+ "9EOD":"OnEK, OnDK, OnEKT, OnDKT, OnAK ve OnAKT arasından aynı pencerede hesabı olanların skor tahminlerini ortalar. İY ve MS ayrı ortalanır.",
+ "X1E":"OnEK kapsamındaki ev sahibinin atak ve savunması, geçmiş maçlardaki rakiplerin deplasman gücüne göre düzeltilir. Güncel deplasman takımının ham deplasman ortalamalarıyla Maher hesabı yapılır. Her gol tahmininde atak ve karşı savunmanın çarpımı ilgili lig gol ortalamasına bölünür.",
+ "X2D":"OnDK kapsamındaki deplasman takımının atak ve savunması, geçmiş maçlardaki ev sahibi rakiplerin ev gücüne göre düzeltilir. Güncel ev sahibinin ham ev ortalamalarıyla Maher hesabı yapılır. Her gol tahmininde atak ve karşı savunmanın çarpımı ilgili lig gol ortalamasına bölünür.",
+ "X3ET":"XnEK hesabı, ev sahibinin ve deplasman takımının aynı lig veya turnuvadaki uygun maçlarıyla yapılır.",
+ "X4TD":"XnDK hesabı, ev sahibinin ve deplasman takımının aynı lig veya turnuvadaki uygun maçlarıyla yapılır.",
+ "X5ED":"OnAK kapsamındaki karşılıklı maçların gol ortalamalarıyla Maher hesabı yapılır.",
+ "X6ETD":"OnAKT kapsamındaki aynı lig veya turnuva karşılaşmalarının gol ortalamalarıyla Maher hesabı yapılır.",
+ "X71EX2D":"XnEK ve XnDK bileşenlerinin ev ve deplasman atak ve savunma değerleri ayrı ayrı ortalanır, ardından Maher hesabı yapılır. İki bileşen de gerekir.",
+ "X83TX4D":"XnEKT ve XnDKT bileşenlerinin ev ve deplasman atak ve savunma değerleri ayrı ayrı ortalanır, ardından Maher hesabı yapılır. İki bileşen de gerekir.",
+ "X9EOD":"XnEK, XnDK, XnEKT, XnDKT, XnAK ve XnAKT arasından aynı pencerede hesabı olanların skor tahminlerini ortalar.",
+ "X9EXD":"XnEK, XnDK, XnEKT, XnDKT, XnAK ve XnAKT arasından hesabı olanların ev ve deplasman atak ve savunma değerlerini ayrı ayrı ortalar, ardından Maher hesabı yapar.",
+ "LEKDK":"Ev sahibinin ev ve deplasman takımının deplasman ham gol ortalamalarıyla lig oranlı hesap.",
+ "LEKTDKT":"LnEKDK hesabı, aynı lig veya turnuvada oynanan ev ve deplasman maçlarıyla yapılır.",
+ "LAK":"OnAK kapsamındaki karşılıklı maçların ham gol ortalamalarıyla lig oranlı hesap.",
+ "LAKT":"OnAKT kapsamındaki karşılıklı maçların ham gol ortalamalarıyla lig oranlı hesap.",
+ "LHEP":"LnEKDK, LnEKTDKT, LnAK ve LnAKT arasından aynı pencerede hesabı olanların skor tahminlerini ortalar.",
+ "ŞEKDK":"Ev ve deplasman için ilgili atak ve karşı tarafın savunma ortalamalarının çarpımının karekökünü alır. Ev sahibinin ev, deplasman takımının deplasman maçları kullanılır.",
+ "ŞEKTDKT":"ŞnEKDK hesabı, aynı lig veya turnuvada oynanan ev ve deplasman maçlarıyla yapılır.",
+ "ŞHEP":"ŞnEKDK ve ŞnEKTDKT arasından aynı pencerede hesabı olanların skor tahminlerini ortalar."
+};
 const GDESC={"10FLT":"Maçın durumuna (form farkı × gol seviyesi × İY hakimiyeti) göre en başarılı protokolü seçen düzeni arar.","11ENO6":"En başarılı (en fazla) 10 protokolün düz ortalamasını arar (O ailesi).","11ENX6":"En başarılı (en fazla) 10 X protokolünün çapraz birleşimini arar: ev atak/savunma ve dep atak/savunma ayrı ortalanır, skor çarpımla.","12UYO":"Tüm protokol-pencerelerde uyum arar (skor, İY/MS, MS, İYS, üst/alt sırasıyla); uyuşanların skor ortalamasını verir.","12UYX":"12UYO ile aynı uyum araması; uyuşanların skoru çapraz hesaplanır (ev atak/savunma, dep atak/savunma ortalanır, çarpım).","13KRM":"Tüm protokoller ve durum bilgileriyle Poisson modeli kurar; en olası skoru ve sonucu verir."};
 function outName(j){let [t,v]=OUTS[j];if(t==="hr"||t==="fr")return TYPE_NAME[t].split(" (")[0]+" "+(v===1?"1":v===2?"2":"0");return TYPE_NAME[t];}
 const tgtName=t=>t==="skor"?"Toplam skor":TYPE_NAME[t];
@@ -1199,7 +1226,7 @@ function describe(b){
  const windows=gmap().get(b)?.windowMatch;
  if(windows)return pn(FAMS[windows.family]+"9").replace(/9$/,"")+" · Son "+windows.ns.join(", ")+" maçta aynı tahmin";
  if(isGen(b)){let g=GEN.list.find(x=>x.code===b);return g?gnTxt(genDesc(g))+(isAltG(g)?"":" Ana protokol: filtre yok, ölçülen tüm maçlar; alt protokolleri ayrı sayılır.")+(g.won&&g.won.length?` Kazandığı birleşimler (${g.nw||g.won.length}): `+g.won.slice(0,4).map(w=>`${tgtName(w[0])} · son ${w[1]} · ${SLN2[w[2]]} %${w[3]}`).join("; "):""):"";}
- let k=famOf(b),n=String(winOf(b));return (DESC[k]||"").replace("{n}",n);
+ let k=famOf(b),n=String(winOf(b));return (DESC[k]||"").replaceAll("{n}",n);
 }
 
 /* ---------- Kartlar ---------- */
@@ -2064,7 +2091,7 @@ function infoOpen(){let el=$("plModal");if(!el)return;
  <p>Son 10 maç. Harfler: <b>E</b> ev takımı · <b>D</b> deplasman takımı · <b>A</b> aralarındaki maçlar; <b>K</b> kendi konumu (ev evde, dep depte) · <b>Z</b> zıt konum · <b>G</b> genel; sonuna <b>T</b> = sadece aynı turnuva.</p>
  <table>${["EK","DK","EZ","DZ","EG","DG","AK","AG"].map(k=>row(k+" / "+k+"T",({EK:"Ev takımı evde",DK:"Dep takımı depte",EZ:"Ev takımı deplasmanda",DZ:"Dep takımı evde",EG:"Ev takımı, tüm maçları",DG:"Dep takımı, tüm maçları",AK:"Karşılıklı, aynı ev/dep düzeni",AG:"Karşılıklı, her düzen"})[k]+(k==="EK"||k==="DK"||k==="AK"?" (uygulamada kullanılan)":""))).join("")}${row("EKDK / HEP","EK+DK birlikte / hepsinin ortalaması")}</table>
  ${H("3. Hesap protokolleri (hesap kartları)")}
- <p><b>Ana protokol adı = HESAP + PENCERE + VERİ</b>, bitişik: <code>O7EKDK</code>. Hesap: <b>O</b> ortalama · <b>X</b> çarpımsal/Maher (hücum × rakip savunma ÷ lig ort.) · <b>L</b> lig oranlı · <b>Ş</b> eşleştirme (√). Pencere 3-9 (son kaç maç; veri azsa mevcut en büyüğü, 3'ten azsa tahmin yok). Ev takımı evde, dep takımı depte.</p>
+ <p>Kod sırası hesap harfi, N ve veri kapsamıdır. Örnek O7EKDK. İY ve MS ayrı hesaplanır. X ve L, atak × rakip savunması çarpımını kendi lig golü ortalamasına böler. X ailesinde rakibe göre düzeltme ilgili bileşende uygulanır. Ş ailesi çarpımın karekökünü kullanır. Hesap kartlarında N 1–10 arasındadır. Seçilen N kadar uygun maç yoksa kart, yeterli geçmiş bulunduğunda daha küçük bir N kullanabilir. Bir tarafın uygun ev veya deplasman maç sayısı seçilen N ile 3’ün küçüğünden azsa kart tahmin üretmez.</p>
  <table>${fam}</table>
  ${H("4. Ana protokol · protokol · alt protokol (kod numarası)")}
  <table>${row("Ana protokol","Tüm veride başarılı; hesap kartı ya da üretecin geniş ürünü. Kod: <code>ÜRETEÇ-ANA-TÜR.no</code> örn. <code>ZN-O7EKDK-MS1.3</code>, <code>OEN-O7EKDK-MS1.2</code>.")}
