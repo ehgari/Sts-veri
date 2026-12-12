@@ -1876,32 +1876,29 @@ function pkDetailToggle(k){
  renderPicks();
 }
 function pkRow(q,k,m){
- const open=ui.pkDetail===q;
- return `<div class="mc pick-card ${q.on?"pick-active":""}">
- <div class="meta"><span class="lg">${esc(tgtName(q.t))}</span>${q.tot!=null?`<span class="tot" title="Toplam başarı">% ${(+q.tot).toFixed(1)}</span>`:""}</div>
- ${q.card?.score?`<div class="pl mk"><span class="pseg">${segHtml(q.card.score)}</span></div>`:""}
- <div class="pl mk"><span class="pseg">${q.txt?segHtml(q.txt):""}</span>${q.pct!=null?`<span class="pp" title="Kendi başarısı">%${(+q.pct).toFixed(1)}</span>`:""}${pickTick(q,m)}</div>
+ const open=ui.pkDetail===q,fin=isFinished(m),live=isStarted(m);
+ const ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
+ const mid=ftH!==null?`${ftH} : ${ftA}`:live?"●":"–";
+ const card=q.card||{};
+ return `<div class="mc ${live?"st-live":""} ${q.on?"pick-active":""}">
+ <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date))}${fin?" · Bitti":""}</span>${q.tot!=null?`<span class="tot" title="Kayıt anındaki toplam başarı">%${(+q.tot).toFixed(1)}</span>`:""}</div>
+ <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
+ <div class="pl mk"><span class="pseg">${segHtml(q.txt||card.score||"")}</span>${card.sample?`<span class="pp"><small>${esc(card.sample)}</small></span>`:""}${pickTick(q,m)}</div>
+ ${open?savedCardDetail(q):`<div class="pnote">${esc(q.code||pn(q.b||""))}${q.f?" · "+esc(q.f):""}</div>`}
  <div class="foot2"><button class="ib${q.on?" on":""}" onclick="pickOn(${k})">${q.on?"Aktif":"Pasif"}</button>
  <button class="ib more" aria-expanded="${open}" onclick="pkDetailToggle(${k})">${open?"▲ Kapat":"▼ Kart detayı"}</button>
- <button class="star on" aria-label="Seçimi kaldır" onclick="pickDel(${k})">★</button></div>
- ${open?savedCardDetail(q):""}</div>`;
+ <button class="star on" aria-label="Seçimi kaldır" onclick="pickDel(${k})">★</button></div></div>`;
 }
 function pickGroup(m){
- let id=fixtureId(m),rows=psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id).sort((a,b)=>pkSc(b[0])-pkSc(a[0])||(b[0].pct??-1)-(a[0].pct??-1));
- if(!rows.length)return "";
- let cl=!!(ui.pkClosed&&ui.pkClosed[id]),fin=isFinished(m),live=isStarted(m),ftH=sc(m,"FT","H"),ftA=sc(m,"FT","A"),htH=sc(m,"HT","H"),htA=sc(m,"HT","A");
- let mid=ftH!==null?`${ftH} : ${ftA}`:live?"●":"–";
- return `<div class="mc pkg-m ${live?"st-live":""}"><div class="pkgh" onclick="pkTog('${esc(id)}')">
- <div class="meta"><span class="lg">${esc(leagueOf(m))}</span><span class="dt">${esc(formatDateTime(m.date))}${fin?" · Bitti":""}</span></div>
- <div class="vs"><div class="tn h">${esc(m.home)}</div><div class="mid">${mid}${htH!==null?`<small>İY ${htH} : ${htA}</small>`:""}</div><div class="tn a">${esc(m.away)}</div></div>
- <span class="pkf">${cl?"▸":"▾"} ${rows.length} seçim</span></div>
- ${cl?"":rows.map(([q,k])=>pkRow(q,k,m)).join("")}</div>`;
+ const id=fixtureId(m);
+ return psel.map((q,k)=>[q,k]).filter(([q])=>q.id===id)
+  .sort((a,b)=>pkSc(b[0])-pkSc(a[0])||(b[0].pct??-1)-(a[0].pct??-1))
+  .map(([q,k])=>pkRow(q,k,m)).join("");
 }
-function pkTog(id){ui.pkClosed=ui.pkClosed||{};ui.pkClosed[id]=!ui.pkClosed[id];renderPicks();}
 function renderPkModal(){let el=$("pkModal");if(el){el.style.display="none";el.innerHTML="";}}
 function renderPicks(){
  let arr=matches.filter(m=>!m._dup&&picks.includes(fixtureId(m))&&(curPage!=="picks"||poolAccepts(m,"picks"))&&(!(F.custom||F.matched||F.boostOnly||F.favOnly)||cardOk(m))).sort(defOf("picks").sort==="success"?(a,b)=>bestPct(b)-bestPct(a):(a,b)=>tOf(b)-tOf(a));
- let html=arr.length?arr.map(m=>curPage==="picks"?matchCard(m):pickGroup(m)).join(""):'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
+ let html=arr.length?arr.map(pickGroup).join(""):'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
  $("pickList").innerHTML=html;$("overviewPicks").innerHTML=html;renderPkModal();
  let am=new Map(arr.map(m=>[fixtureId(m),m])),h=0,n=0,open=0;
  psel.forEach(q=>{let m=am.get(q.id);if(!m)return;let r=pickRes(q,m);if(r===null||r===undefined){open++;return;}n++;if(r)h++;});
