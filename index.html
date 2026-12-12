@@ -294,7 +294,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
  <div class="card">
   <h3>Hesap</h3>
   <div class="small" id="calcStatus"></div>
-  <button class="btn" id="btnHalftime" onclick="fillHalftime()">Eksik ilk yarı skorlarını tamamla</button><div class="small" id="halftimeStatus" aria-live="polite"></div>
+  <button class="btn" id="btnHalftime" onclick="fillHalftime()">Eksik ilk yarı skorlarını tamamla</button><div class="small" id="halftimeStatus" style="white-space:pre-line" aria-live="polite"></div>
   <button id="btnRecalc" class="btn btn-acc" onclick="recalcNow()">Hesapla / Yenile</button>
   <div class="small">GitHub’daki üretimleri alır ve seçili dönemin başarı hesabını günceller.</div>
  </div>
@@ -919,14 +919,14 @@ async function loadComparisonStats(period,win,request,force,local){
  const periods=period==="auto"?PERIODS.map(p=>p[0]):[period];
  const ns=win?[win]:[...WINS].reverse(),result=[];
  for(const per of periods){
-  const windows=new Map();
+  const windows=new Map(),counts=new Map();
   for(const n of ns){
    if(request!==statsRequest)return [];
    let row=await requestStats(per,n,force,local,true,!/^c/.test(per));
    if(!row&&!settings.recheckHalftime)row=await restoreMeasuredStats(per,n,true);
-   if(row)windows.set(n,row.S);
+   if(row){windows.set(n,row.S);counts.set(n,row.statInfo?.count||0);}
   }
-  for(const [n,S] of windows)result.push({period:per,win:n,S,windows});
+  for(const [n,S] of windows)result.push({period:per,win:n,S,windows,count:counts.get(n)||0});
  }
  return automatic||selectedPeriod()!==F.period||selectedWindow()!==F.win||/^c/.test(period)?result:[];
 }
@@ -947,7 +947,8 @@ async function computeStats(force,local){
   comparisonStats=contexts;bestCache.clear();exCache.clear();
   const first=contexts[0];
   S=first?.S||{};SW.clear();for(const [n,table] of first?.windows||[])SW.set(n,table);
-  statInfo={count:first?periodList(first.period).length:0};
+  const widest=contexts.reduce((best,row)=>!best||periodDays(row.period)>periodDays(best.period)||row.period===best.period&&row.count>best.count?row:best,null);
+  statInfo={count:widest?.count||0,period:widest?.period};
   statSig=first?sig:"";finishStats();return;
  }
  comparisonStats=[];
@@ -1577,8 +1578,15 @@ function renderPage(pg){
  else if(pg==="picks")renderPicks();
 }
 function renderCur(){FPAGES.forEach(p=>dirty.add(p));renderPage(viewPage);}
-function renderStatNote(){let el=$("statNote");if(!el)return;let per=(PERIODS.find(p=>p[0]===F.period)||PERIODS[0])[1],dup=matches.filter(m=>m._dup).length,pend=matches.filter(m=>!m._dup&&!isFinished(m)).length;
- el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = yalnız son ${per} içinde biten ${(statInfo.count||0).toLocaleString("tr-TR")} maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).`;}
+function renderStatNote(){
+ const el=$("statNote");if(!el)return;
+ const dup=matches.filter(m=>m._dup).length,pend=matches.filter(m=>!m._dup&&!isFinished(m)).length;
+ const requested=selectedPeriod(),measured=statInfo.period||(requested==="auto"?"":requested);
+ const label=measured?periodLabel(measured):"";
+ const count=(statInfo.count||0).toLocaleString("tr-TR");
+ const scope=requested==="auto"?(label?"en geniş hazır dönem ("+label+")":"Dönemsiz") : label;
+ el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = ${scope} · ${count} biten maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).`;
+}
 function renderAll(){
  $("statTotal").textContent=matches.length.toLocaleString("tr-TR");
  $("statUpcoming").textContent=matches.filter(m=>!m._dup&&isUpcoming(m)).length.toLocaleString("tr-TR");
@@ -3012,7 +3020,9 @@ async function autoFetchTick(){
  }
 }
 const apiTeamKey=name=>teamKey(name).replace(/\s+/g,"");
-const halfIdentity=m=>[ymd(new Date(m.date)),apiTeamKey(m.home),apiTeamKey(m.away),m.ftHome,m.ftAway].join("|");
+const halftimeDayFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"});
+function halftimeDay(date){const parts=halftimeDayFormatter.formatToParts(new Date(date));return ["year","month","day"].map(k=>parts.find(p=>p.type===k).value).join("-");}
+const halfIdentity=m=>[halftimeDay(m.date),apiTeamKey(m.home),apiTeamKey(m.away),m.ftHome,m.ftAway].join("|");
 function verifiedHalftime(existing,source){
  const byKey=new Map(),changes=[];
  for(const m of source){
@@ -3034,30 +3044,47 @@ function verifiedHalftime(existing,source){
 async function fillHalftime(){
  if(!settings.apiKey)return toast("Önce API anahtarını kaydedin");
  if(isFetching||busy||genBusy)return toast("Zaten çalışıyor");
- const button=$("btnHalftime"),status=$("halftimeStatus"),missing=uniqFinished.filter(m=>!hasPart(m,"HT"));
- const scanned=settings.halftimeScanned||={},byDay=new Map();
+ const button=$("btnHalftime"),status=$("halftimeStatus");
+ const missing=uniqFinished.filter(m=>!hasPart(m,"HT")&&Number.isFinite(tOf(m)));
+ const attempts=settings.halftimeAttempts||={},byDay=new Map();
  for(const m of missing){
-  const day=ymd(new Date(m.date));
-  if(scanned[day])continue;
+  const day=halftimeDay(m.date);
   if(!byDay.has(day))byDay.set(day,[]);
   byDay.get(day).push(m);
  }
- const days=[...byDay.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,6);
- if(!days.length){status.textContent=missing.length+" eksik skor · Yeni tarih kalmadı";return;}
+ const days=[...byDay.entries()].sort((a,b)=>(attempts[a[0]]||0)-(attempts[b[0]]||0)||b[1].length-a[1].length).slice(0,6);
+ if(!days.length){status.textContent="Eksik ilk yarı skoru yok";return;}
  isFetching=true;button.disabled=true;
- const changes=[];
+ const changes=[],notes=[];
+ let requests=0;
  try{
-  for(let i=0;i<days.length;i++){
-   const [day,rows]=days[i];status.textContent=day+" · "+(i+1)+"/"+days.length;
+  for(const [day,rows] of days){
+   requests++;
+   status.textContent=day+" · "+requests+"/"+days.length;
+   attempts[day]=Date.now();
    try{
     const source=await apiGet("fixtures?date="+day+"&timezone=Europe%2FIstanbul");
-    changes.push(...verifiedHalftime(rows,source));scanned[day]=1;
-   }catch(error){status.textContent="API: "+error.message;break;}
-   if(i<days.length-1)await new Promise(resolve=>setTimeout(resolve,6500));
+    const verified=verifiedHalftime(rows,source);
+    changes.push(...verified);
+    if(!source.length)notes.push(day+" · API maç döndürmedi");
+    else if(!source.some(m=>m.status==="FT"&&hasPart(m,"HT")))notes.push(day+" · API ilk yarı skoru döndürmedi");
+    else if(!verified.length)notes.push(day+" · Uygun maç eşleşmesi bulunamadı");
+    else notes.push(day+" · "+verified.length+"/"+rows.length+" doğrulandı");
+   }catch(error){
+    const reason=String(error.message||error);
+    notes.push(day+" · API: "+reason);
+    if(/quota|limit|429|401|403|key|token/i.test(reason))break;
+   }
+   if(requests<days.length)await new Promise(resolve=>setTimeout(resolve,6500));
   }
-  settings.halftimeScanned=scanned;
-  if(changes.length){settings.recheckHalftime=Date.now();upsert(changes);await afterDataChange(changes,true);}else storeSmall();
-  status.textContent=changes.length+" doğrulandı · "+(missing.length-changes.length)+" eksik";
+  settings.halftimeAttempts=attempts;
+  if(changes.length){
+   settings.recheckHalftime=Date.now();
+   upsert(changes);await afterDataChange(changes,true);
+  }else storeSmall();
+  status.textContent=[changes.length+" doğrulandı · "+(missing.length-changes.length)+" eksik · "+requests+" istek",...notes].join("\n");
+ }catch(error){
+  status.textContent=["İşlem tamamlanamadı: "+error.message,...notes].join("\n");
  }finally{isFetching=false;button.disabled=false;}
 }
 async function apiGet(path){
