@@ -31,6 +31,7 @@ WEAK.add("i05a");
     await stage("Temel üretim ve alt protokoller", () => A.runGen(true));
     console.log(`Tur 0 (temel üretim): ${A.GEN.list.length} ürün, ${el()} sn`);
   } else {
+    await stage("13KRM pencere uyumu", () => A.trainWindowProducts());
     await stage("Alt protokoller", () => A.runAlt());
   }
   const eff = {}, done = new Set(), hist = [];

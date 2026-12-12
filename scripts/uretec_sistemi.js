@@ -31,7 +31,8 @@ function verifyRegistry(codes) {
 
 function describeTask(task, families, calcOf, fields) {
   const { product, generator, children } = task;
-  const inputs = Array.isArray(product.mem) ? product.mem
+  const inputs = product.windowMatch ? product.windowMatch.ns.map(window => [product.windowMatch.family, window])
+    : Array.isArray(product.mem) ? product.mem
     : Number.isInteger(product.p) ? [[product.p, product.x1], [product.p2, product.x2]]
     : Number.isInteger(product.pf) ? [[product.pf, null]] : [];
   const sources = inputs.filter(input => Array.isArray(input) && families[input[0]]).map(([index, window]) => ({
