@@ -222,7 +222,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 .compact-filter .filter-line.second>button[aria-label="Tam isabet"],.compact-filter .filter-line.second>.filter-disabled:has([aria-label="Tam isabet"]),.compact-filter .filter-line.actions>*{flex:0 0 34px;width:34px}
 .compact-filter .filter-line.actions{justify-content:center}
 .compact-filter .filter-line button{text-align:center;padding-inline:3px}
-.compact-filter .filter-line.actions>*{flex:0 1 34px;width:34px}.compact-filter .filter-line.actions>button[aria-label="Eksik verileri gizle"],.compact-filter .filter-line.actions>.filter-disabled:has([aria-label="Eksik verileri gizle"]){flex:1 0 46px;width:auto}.compact-filter .filter-line.actions button{font-size:14px}.compact-filter .filter-line.actions [aria-label="Eksik verileri gizle"]{font-size:12px}</style>
+.compact-filter .filter-line.actions>*{flex:0 1 34px;width:34px}.compact-filter .filter-line.actions>button[aria-label="Eksik verileri gizle"],.compact-filter .filter-line.actions>.filter-disabled:has([aria-label="Eksik verileri gizle"]){flex:1 0 46px;width:auto}.compact-filter .filter-line.actions button{font-size:14px}.compact-filter .filter-line.actions [aria-label="Eksik verileri gizle"]{font-size:12px}.filter-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;font-size:12px;font-weight:600}.compact-filter .filter-line.calc{display:flex;align-items:center}.compact-filter .filter-line.calc>*{flex:1 1 0;min-width:0}.compact-filter .filter-line.calc>*:first-child{flex:2 1 0}</style>
 </head>
 <body>
 <header>
@@ -259,7 +259,6 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 
 <section id="protocols" class="page">
  <h2>Protokoller <button class="chip" style="height:24px;padding:0 9px;font-size:13px;vertical-align:middle" onclick="infoOpen()" aria-label="Bilgi">ⓘ</button></h2>
- <div id="pool-protocols"></div>
  <div id="fs-protocols"></div>
  <div id="protocolList"></div>
 </section>
@@ -1433,7 +1432,7 @@ function chooseSavedFilter(key){
  }
  pkOpen(key);
 }
-function leagueSel(){let d=dr();return pkBtn("pleague",d.protoLeague||"Tüm ligler");}
+function leagueSel(){let d=dr();return pkBtn("pleague",d.protoLeague||"Lig");}
 /* ---------- Kompakt seçim paneli (telefonun uzun açılır listesi yerine; tek ekranda düğmeler) ---------- */
 let PK=null;
 /* Filtre seçeneği durumu (sekme başına): a=aktif, p=pasif (silik), h=gizli. Ayarlar'dan */
@@ -1503,17 +1502,9 @@ function renderTop(){
  const pg=curPage;
  for(const page of FPAGES)if(page!==pg&&$("fs-"+page))$("fs-"+page).innerHTML="";
  const el=$("fs-"+pg);if(!el)return;
- const open=isFilterPanelOpen(pg);
  const count=[F.type||F.multiT?.length,F.win,F.period&&F.period!=="auto",F.leagueOn,F.exact,F.hideEks,F.custom,F.matched,F.boostOnly,F.favOnly,F.minPct,F.calc,F.protoLeague].filter(Boolean).length;
  const calc=pg==="protocols"?`<div class="filter-line calc">${filterControl("protocols",pkBtn("calc",dr().calc?pn(dr().calc+"9").replace(/9$/,""):"Hesaplama Protokolü · Seç",!!dr().calc))}${filterControl("protoLeague",leagueSel())}</div>`:"";
- el.innerHTML=`<button class="fsum filter-summary" aria-expanded="${open}" onclick="toggleFilterPanel()"><span>Filtreler</span><span class="filter-values"></span><span class="${count?"selected-count":"muted"}">${count?count+" seçili":"0 Seçim"}</span><span aria-hidden="true">${open?"▴":"▾"}</span></button>`+(open?`<div class="fpanel compact-filter">${filterRow()}${calc}</div>`:"");
-}
-function isFilterPanelOpen(pg){
- return ui.filterExpanded[pg]??settings.panelDefaults?.[pg]??(pg==="protocols");
-}
-function toggleFilterPanel(){
- ui.filterExpanded[curPage]=!isFilterPanelOpen(curPage);
- preserveScroll(renderTop);
+ el.innerHTML=`<div class="fpanel compact-filter"><div class="filter-caption"><span>Filtreler</span><span class="${count?"selected-count":"muted"}">${count?count+" seçili":"0 Seçim"}</span></div>${calc}${filterRow()}</div>`;
 }
 /* ---------- Ekranlar ---------- */
 function renderChips(id,items,cur,on){
@@ -1528,7 +1519,7 @@ function preserveScroll(draw){
 const DAY_L=[["yest","Dün"],["today","Bugün"],["tom","Yarın"],["week","Bu hafta"],["lastWeek","Geçen hafta"],["all","Tümü"]];
 const ST_L=[["all","Tümü"],["up","Bekleyen"],["live","Canlı"],["done","Biten"]];
 const SO_L=[["date","Tarihe göre"],["success","Başarıya göre"]];
-const poolValues={},poolDrafts={},poolOpen={},poolBusy=new Set();
+const poolValues={},poolDrafts={},poolBusy=new Set();
 function poolDefaults(page){
  const d=defOf(page);
  return {status:d.status||(page==="matches"?"up":"all"),day:d.day||(page==="matches"?"today":"all"),sort:d.sort||"success",since:d.since||"",league:"",team:""};
@@ -1536,7 +1527,6 @@ function poolDefaults(page){
 function poolApplied(page=curPage){return poolValues[page]||=(page==="matches"?{...poolDefaults(page),...Object.fromEntries(["status","day","sort","since","league","team"].filter(k=>ui[k]!==undefined).map(k=>[k,ui[k]]))}:poolDefaults(page));}
 function poolDraft(page=curPage){return poolDrafts[page]||={...poolApplied(page)};}
 function poolChange(key,value){poolDraft()[key]=value;}
-function togglePool(){poolOpen[curPage]=!(poolOpen[curPage]??(curPage==="matches"&&ui.ofOpen));preserveScroll(renderStatic);}
 async function applyPool(clear=false){
  const page=curPage;
  if(poolBusy.has(page))return;
@@ -1555,17 +1545,14 @@ function renderOF(){renderStatic();}
 function renderStatic(){
  const page=curPage,el=$("pool-"+page);
  if(!el||page==="overview")return;
- const draft=poolDraft(page),applied=poolApplied(page),open=poolOpen[page]??(page==="matches"&&ui.ofOpen);
- const label=(list,v)=>list.find(([key])=>key===v)?.[1]||"";
+ const draft=poolDraft(page);
  const option=(key,name,items)=>`<select aria-label="${name}" onchange="poolChange('${key}',this.value)">${items.map(([v,l])=>`<option value="${v}" ${draft[key]===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
  const btn=(reset,symbol,title)=>`<button class="chip ${reset?"":"apply"}" title="${title}" aria-label="${title}" onclick="applyPool(${reset})" ${poolBusy.has(page)?"disabled":""}>${symbol}</button>`;
  const actions=btn(true,"↻","Temizle")+btn(false,"✓","Uygula");
- const prot=page==="protocols";
  const since=`<input type="date" title="Başlangıç tarihi" aria-label="Başlangıç tarihi" value="${esc(draft.since)}" onchange="poolChange('since',this.value)">`;
  const first=filterControl("status",option("status","Durum",ST_L))+filterControl("day",option("day","Gün",DAY_L))+filterControl("since",since);
  const second=filterControl("league",pkBtn("league",draft.league||"Lig"))+filterControl("team",`<input type="search" aria-label="Takım ara" placeholder="Takım ara" value="${esc(draft.team)}" oninput="poolChange('team',this.value)">`)+actions;
- el.innerHTML=`<button class="fsum pool-summary" aria-expanded="${open}" onclick="togglePool()">${esc([label(ST_L,applied.status),label(DAY_L,applied.day),applied.league,applied.since].filter(Boolean).join(" · "))} ${open?"▴":"▾"}</button>`+(open?`<div class="fpanel compact-pool">
- <div class="pool-line ${prot?"protocol-pool":"pool-first"}">${first}${prot?actions:""}</div>${prot?"":`<div class="pool-line pool-second">${second}</div>`}</div>`:"");
+ el.innerHTML=`<div class="fpanel compact-pool"><div class="pool-line pool-first">${first}</div><div class="pool-line pool-second">${second}</div></div>`;
 }
 function poolAccepts(m,page=curPage){
  const {status,day,since,league,team}=poolApplied(page);
@@ -1749,12 +1736,12 @@ let protocolPoolCache;
 function visibleProtocolRows(){
  const rows=protoRows();
  if(curPage!=="protocols")return rows;
- const pool=poolApplied("protocols");
+ const pool={status:"all",day:"all",since:""};
  const match=F.matched&&activeRules("matched").find(r=>r.id===F.matched);
  if(!match&&pool.status==="all"&&pool.day==="all"&&!pool.since)return rows;
  const key=JSON.stringify([pool,match,F,GEN.ver,statSig,settings.dataVer,settings.pausedProtocols]);
  if(protocolPoolCache?.key===key)return rows.filter(row=>protocolPoolCache.codes.has(row.b));
- const filtered=matches.filter(m=>!m._dup&&poolAccepts(m,"protocols"));
+ const filtered=matches.filter(m=>!m._dup);
  const codes=new Set();
  for(const m of filtered){
   if(match){
@@ -3181,22 +3168,16 @@ function setFilterFlag(k,v){
  ui[k]=v;if(k==="exact")ui.exP={};
  storeSmall();renderTop();renderCur();renderPrefs();
 }
-function setPanelDefault(k,open){
- (settings.panelDefaults||(settings.panelDefaults={}))[k]=open;
- if(k==="pool"){ui.ofOpen=open;renderOF();}else{delete ui.filterExpanded[k];renderTop();}
- storeSmall();renderPrefs();
-}
 function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide||{},fd=settings.fdef||{},cs=cardShow(),df=defOf(ui.dtab||"overview"),th=settings.theme||"antrasit";
  const sw=(on,fn)=>`<button class="sw ${on?"on":""}" onclick="${fn}"></button>`,row=(t,sub,ctl)=>`<div class="srow"><span>${t}${sub?`<small>${sub}</small>`:""}</span>${ctl}</div>`;
  const seg=(k,vals,cur,lab)=>`<div class="seg">${vals.map(v=>`<button class="chip ${v===cur?"active":""}" onclick="setPref('${k}',${v})">${lab?lab(v):v}</button>`).join("")}</div>`;
  const pg=ui.dtab||"all";
  const tabs=[["all","Tümü"],["overview","Genel"],["matches","Maçlar"],["protocols","Protokol"],["picks","Seçimler"]];
  const common=[["type","Tür"],["win","Son N"],["period","Dönem"],["grp","Grup"],["custom","Özel"],["matched","Eşleşen"],["eks","Eksik"],["exact","Tam isabet"],["boostOnly","Güçlendirilmiş"],["favOnly","Favori"],["minPct","Yüzde"]];
- const poolControls=pg==="overview"?[]:[["status","Durum"],["day","Gün"],["since","Başlangıç tarihi"],...(["all","matches","picks"].includes(pg)?[["league","Lig"],["team","Takım ara"]]:[])];
+ const poolControls=pg==="overview"||pg==="protocols"?[]:[["status","Durum"],["day","Gün"],["since","Başlangıç tarihi"],...(["all","matches","picks"].includes(pg)?[["league","Lig"],["team","Takım ara"]]:[])];
  const protocolControls=["all","protocols"].includes(pg)?[["protocols","Hesaplama Protokolü"],["protoLeague","Protokol ligi"]]:[];
  const stateSelect=(value,handler)=>`<select class="prefs-select" onchange="${handler}">${[["a","Aktif"],["p","Pasif"],["h","Gizli"]].map(([v,label])=>`<option value="${v}"${v===value?" selected":""}>${label}</option>`).join("")}</select>`;
- const panels=[...tabs.slice(1),["pool","Maç havuzu"]];
- const panelRows=(pg==="all"?panels:panels.filter(([k])=>k===pg||pg==="matches"&&k==="pool")).map(([k,l])=>row(l+" filtresi","",`<select class="prefs-select" onchange="setPanelDefault('${k}',this.value==='1')"><option value="0">Kapalı</option><option value="1"${(settings.panelDefaults?.[k]??(k==="pool"&&fd.ofOpen))?" selected":""}>Açık</option></select>`)).join("");
+
  const CF=[["opt","Olası seçenekler"],["note","Protokol satırı (ad, son N, dönem)"],["cov","Eksik veri uyarısı"],["ht","İY skoru"],["boost","⚡ Güçlendir düğmesi"]];
  const sel=(k,vals,cur,lab)=>`<select class="prefs-select" aria-label="${k==="win"?"Son N":"Dönem"}" onchange="setDefs('${k}',this.value)">${vals.map(v=>`<option value="${v}"${String(v)===String(cur)?" selected":""}>${lab(v)}</option>`).join("")}</select>`;
  el.innerHTML=`<div class="card"><h3>Tema</h3><div class="themes">${THEMES.map(t=>`<button class="th ${t[0]===th?"on":""}" onclick="setPref('theme','${t[0]}')"><i style="background:linear-gradient(90deg,${t[2]} 60%,${t[3]} 60%)"></i>${t[1]}</button>`).join("")}</div>
@@ -3204,7 +3185,6 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
   ${row("Yazı boyutu","",seg("fz",[90,100,115,130],settings.fz||100,v=>v===100?"Normal":v<100?"Küçük":v===115?"Büyük":"Çok büyük"))}</div>
  <div class="card"><h3>Paylaş</h3><button class="btn btn-acc" onclick="shareApp()">Uygulama linkini paylaş</button></div>
  <div class="card compact-prefs"><h3>Filtre ayarları</h3><div class="seg prefs-tabs">${tabs.map(([k,l])=>`<button class="chip ${pg===k?"active":""}" onclick="ui.dtab='${k}';renderPrefs()">${l}</button>`).join("")}</div>
- ${panelRows}
  ${[...common,...protocolControls,...poolControls].map(([k,label])=>row(label,"",stateSelect(filterState(k,pg),`setFilterState('${k}',this.value)`))).join("")}
  ${pg==="all"?'<details><summary>Başlangıçta etkin filtreler</summary>'+[["exact","Tam isabet"],["hideEks","Eksik gizle"]].map(([k,l])=>row(l,"",`<input type="checkbox" class="prefs-toggle" ${(fd[k]??(k==="hideEks"))?"checked":""} onchange="setFilterFlag('${k}',this.checked)">`)).join("")+"</details>":""}</div>
  <div class="card"><h3>Kartta gösterilecekler</h3>${CF.map(([k,l])=>row(l,"",sw(cs[k]!==0&&cs[k]!==false,`togPref('cardShow','${k}',true)`))).join("")}
@@ -3212,7 +3192,7 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  <div class="card compact-prefs"><h3>Varsayılan filtre</h3>
  ${["custom","matched"].map(key=>row(key==="custom"?"Özel":"Eşleşen","",sel(key,["",...activeRules(key).map(r=>r.id)],df[key]||"",id=>esc(activeRules(key).find(r=>r.id===id)?.name||"Seç")))).join("")}
  ${pg==="protocols"?row("Gösterilecek protokol sayısı","",`<input type="number" min="1" max="2000" value="${Number(settings.protocolLimit||100)}" onchange="setPref('protocolLimit',Math.max(1,Math.min(2000,Number(this.value)||100)))">`):""}
- ${(pg==="matches"||pg==="picks"||pg==="protocols")?[["status","Durum",ST_L],["day","Gün",DAY_L]].map(([key,label,items])=>row(label,"",sel(key,items.map(x=>x[0]),df[key]||(key==="day"?"today":"up"),v=>items.find(x=>x[0]===v)[1]))).join(""):""}
+ ${(pg==="matches"||pg==="picks")?[["status","Durum",ST_L],["day","Gün",DAY_L]].map(([key,label,items])=>row(label,"",sel(key,items.map(x=>x[0]),df[key]||(key==="day"?"today":"up"),v=>items.find(x=>x[0]===v)[1]))).join(""):""}
  ${row("Sıralama","",sel("sort",(pg==="protocols"?[["b","Başarı ↓"],["asc","Başarı ↑"],["d","Varsayılan"],["m","Maç"]]:SO_L).map(x=>x[0]),df.sort||(pg==="protocols"?"b":"success"),v=>(pg==="protocols"?{b:"Başarı ↓",asc:"Başarı ↑",d:"Varsayılan",m:"Maç"}:{date:"Tarihe göre",success:"Başarıya göre"})[v]))}<div class="small">Her sekmenin kendi varsayılanı var (Genel, Maçlar, Protokol, Seçimler). Sekmeyi seç, sonra ayarla; Temizle o sekmenin değerlerine döner.</div>
 
   ${row("Tür","",`<button class="dsel pkb" style="width:auto" onclick="pkOpen('dtype')">${esc(TYPE_NAME[df.type||""])} ▾</button>`)}${row("Son N","",sel("win",[0,...WINS],df.win??0,v=>v||"Otomatik"))}${row("Dönem","",sel("period",["auto",...PERIODS.map(p=>p[0])],df.period||"auto",periodLabel))}${row("Grup","",`<div class="seg">${[[1,"Grup"],[0,"Genel"]].map(([v,l])=>`<button class="chip ${(df.leagueOn??FT[ui.dtab&&ui.dtab!=="all"?ui.dtab:"overview"].leagueOn?1:0)===v?"active":""}" onclick="setDefs('leagueOn',${v})">${l}</button>`).join("")}</div>`)}
