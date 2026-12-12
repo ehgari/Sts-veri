@@ -1837,11 +1837,11 @@ async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||naviga
  if(GEN.src==="gh"&&GEN.at===j.at&&(GEN.rn==null||GEN.rn===j.list.length))return "same"; /* hız: telefona eklenen KP ürünleri yüzünden sayı hep farklı çıkıp her açılışta baştan tarama yapılıyordu */
  normGen(j.list);GEN={ver:(GEN.ver||1)+1,at:j.at,rn:j.list.length,list:j.list,last:"GitHub: "+last15(j.last||""),src:"gh",std:j.std};genStd(GEN);
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
-async function checkReadyRelease(){
- if(!matches.length||navigator.onLine===false||busy||Date.now()-(settings.releaseChecked||0)<DAYMS)return;
+async function checkReadyRelease(manual=false){
+ if(!matches.length||navigator.onLine===false||busy||!manual&&Date.now()-(settings.releaseChecked||0)<DAYMS)return;
  const stamp=Date.now(),per=selectedPeriod()==="auto"?"4y":selectedPeriod(),win=selectedWindow()||9;
  const get=async url=>{
-  const r=await fetch(url,{cache:"no-cache"});
+  const r=await fetch(url,{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(15000)});
   return r.ok?r.json():null;
  };
  try{
@@ -1849,6 +1849,10 @@ async function checkReadyRelease(){
   if(!release||release.ver!==PRE_VER||!release.at)return;
   if(release.at<=Math.max(settings.readyReleaseAt||0,GEN.at||0)){
    settings.releaseChecked=stamp;storeSmall();return;
+  }
+  if(settings.recheckHalftime){
+   const data=await get(settings.dataUrl||DEFAULT_DATA_URL);
+   if(data?.generated!==release.generated||!(data.coverage?.halftimeRepairs>0))return false;
   }
   const genUrl=preUrl("release").replace(/pre\/release\.json$/,"gen.json");
   const [catalog,fixed,generated]=await Promise.all([get(genUrl),get(preUrl("S-"+per+"-"+win)),get(preUrl("G-"+per))]);
@@ -1865,9 +1869,9 @@ async function checkReadyRelease(){
   await IDB.kset("S|"+key,{jl:packS(Sx),info,cut,rid});
   if(busy||(selectedPeriod()!=="auto"&&selectedPeriod()!==per)||(selectedWindow()&&selectedWindow()!==win)||GEN.at>=release.at)return;
   localStorage.setItem(GENKEY,JSON.stringify(next));
-  GEN=next;settings.readyReleaseAt=release.at;settings.releaseChecked=stamp;storeSmall();
+  GEN=next;delete settings.recheckHalftime;settings.readyReleaseAt=release.at;settings.releaseChecked=stamp;storeSmall();
   predCache.clear();bestCache.clear();statSig="";
-  await computeStats();renderAll();
+  await computeStats();renderAll();return true;
  }catch(e){console.warn("Hazır başarı paketi alınamadı",e);}
 }
 function weekStart(t){let d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
@@ -2851,6 +2855,20 @@ function renderCalcStatus(){
 async function recalcNow(){
  if(busy||genBusy||isFetching||$("btnAuto").disabled)return toast("Zaten çalışıyor");
  if(!matches.length)return toast("Önce maç verisini indir veya yükle");
+ if(settings.recheckHalftime){
+  if(ui.readyCheckBusy)return;
+  ui.readyCheckBusy=true;
+  const button=$("btnRecalc");
+  button.disabled=true;
+  try{
+   const refreshed=await checkReadyRelease(true);
+   if(!refreshed||settings.recheckHalftime){
+    $("calcStatus").textContent="Yeni hazır hesap bekleniyor. Mevcut ölçümler korunuyor.";
+    toast("Yeni hazır hesap henüz yayımlanmadı");
+   }
+  }finally{ui.readyCheckBusy=false;button.disabled=false;}
+  return;
+ }
  const period=selectedPeriod(),win=selectedWindow();
  const periods=period==="auto"?PERIODS.map(row=>row[0]):[period];
  const windows=win?[win]:WINS;
