@@ -147,7 +147,7 @@ a{color:var(--acc2)}
 :root[data-theme=gun],:root[data-theme=krem]{--plbl:#7a5f00;--pval:#7a5f00}
 .sg{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.sg+.sg{margin-left:8px}
 .sg .sl{color:var(--plbl);font-weight:600;opacity:.8}.sg .sv{color:var(--pval);font-weight:800}.sg .sp{color:var(--pval);font-size:11px;font-weight:600;opacity:.8}
-.pl.mk .pseg{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.pl.mk .pseg{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .opt b{opacity:1!important}
 .pl.mk .pp{color:var(--pval);opacity:.85}.pl.mk .pp small,.mrow.dm .nn{color:var(--muted);opacity:.8;font-weight:500}
 .opt i{color:var(--pval)!important;opacity:.85}
@@ -213,7 +213,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 #ofPanel .lrow>*{min-width:0}
 #fs-matches .fpanel{padding:5px}
 #fs-matches .fpanel .chip,#fs-matches .fpanel .dsel{min-height:27px;height:27px;font-size:12px}
-.pool-actions{grid-column:1/-1}.pool-actions button{flex:1}.chip:disabled{opacity:.4;cursor:wait}.filter-values{min-width:0}.pred-filters>.pkb{width:auto;flex:1}#durationSize{width:100%}</style>
+.pool-actions{grid-column:1/-1}.pool-actions button{flex:1}.chip:disabled{opacity:.4;cursor:wait}.filter-values{min-width:0}.pred-filters>.pkb{width:auto;flex:1}#durationSize{width:100%}.compact-filter{display:grid;gap:4px}.filter-line{display:grid;gap:4px;min-width:0}.filter-line.first{grid-template-columns:repeat(4,minmax(0,1fr))}.filter-line.second{grid-template-columns:38px repeat(3,minmax(0,1fr))}.filter-line.actions{grid-template-columns:repeat(5,minmax(0,1fr))}.filter-line.calc{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.filter-line>button,.filter-line>span{min-width:0;max-width:100%;width:100%;margin:0;height:34px;border:1px solid var(--line);font-size:clamp(11px,3vw,14px)}.filter-line button.active,.selected-count{color:var(--acc2)}.filter-line button.dim{opacity:.52}.match-count{display:flex;justify-content:space-between;margin:4px 0 6px;color:var(--muted)}.pl.mk .pp,.pl.mk .tick{flex:none;white-space:nowrap}.pl.mk .pseg{overflow:visible;white-space:normal}.pl.mk .pseg>*{white-space:nowrap}.compact-pool{display:grid;gap:4px}.pool-line{display:grid;gap:4px;align-items:center;min-width:0}.pool-first{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr)}.pool-second{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr) 32px 32px}.protocol-pool{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) 29px 29px}.pool-line>*{min-width:0;width:100%;margin:0;height:32px;font-size:clamp(10px,2.8vw,13px);padding:0 3px}.pool-summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.filter-line .pkb{padding:0 3px}.filter-line.actions button{font-size:16px}.filter-line .apply.on{color:var(--onacc)}.mc .pl.mk{min-width:0}.pl.mk .pp{margin-left:auto}html{overflow-anchor:none}</style>
 </head>
 <body>
 <header>
@@ -242,13 +242,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 
 <section id="matches" class="page">
  <h2>Maç Havuzu</h2>
- <button class="fsum" id="ofBtn" onclick="ui.ofOpen=!ui.ofOpen;renderStatic()"></button>
- <div id="ofPanel" class="fpanel pool-grid" style="display:none">
- <label id="statusChips"></label><label id="dayChips"></label>
- <label id="sortChips"></label><label id="sinceFilter">Başlangıç tarihi<input id="sinceDate" type="date"></label>
- <div class="row lrow"><span id="leagueBtn"></span><input id="teamSearch" type="search" placeholder="Takım ara"></div>
- <div class="row pool-actions"><button class="chip" onclick="applyPool(true)">Temizle</button><button class="chip apply" onclick="applyPool()">Uygula</button></div>
- </div>
+ <div id="pool-matches"></div>
  <div id="fs-matches"></div>
  <div id="matchList"></div>
  <button class="btn" id="moreBtn" style="display:none">Daha fazla</button>
@@ -256,12 +250,14 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 
 <section id="protocols" class="page">
  <h2>Protokoller <button class="chip" style="height:24px;padding:0 9px;font-size:13px;vertical-align:middle" onclick="infoOpen()" aria-label="Bilgi">ⓘ</button></h2>
+ <div id="pool-protocols"></div>
  <div id="fs-protocols"></div>
  <div id="protocolList"></div>
 </section>
 
 <section id="picks" class="page">
  <h2>Seçimlerim</h2>
+ <div id="pool-picks"></div>
  <div id="fs-picks"></div>
  <div id="pickList"></div>
 </section>
@@ -273,7 +269,9 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   <input id="apiKey" type="password" placeholder="API anahtarı">
   <label>Elle çekim aralığı</label>
   <select id="apiRange"><option value="1">Dün · Bugün · Yarın (API)</option><option value="3">±3 gün (dış kaynak)</option><option value="7">±7 gün (dış kaynak)</option></select>
-  <div class="row"><button class="btn" onclick="saveSettings()">Kaydet</button><button class="btn" onclick="testApi()">Test</button><button class="btn btn-acc" id="btnFetch" onclick="fetchRecent()">Getir</button><button class="btn btn-acc" id="btnLive" onclick="liveNow()">Canlı getir</button></div>
+  <div class="row"><button class="btn" onclick="saveSettings()">Kaydet</button><button class="btn" onclick="testApi()">Test</button><button class="btn btn-acc" id="btnFetch" onclick="fetchRecent()">Maçları getir</button><button class="btn btn-acc" id="btnLive" onclick="liveNow()">Canlı getir</button></div>
+  <div class="row"><label>Maçlar (dakika)<input id="autoMatchMinutes" type="number" min="0" max="1440" inputmode="numeric"></label><label>Canlı (dakika)<input id="autoLiveMinutes" type="number" min="0" max="1440" inputmode="numeric"></label></div>
+  <div class="small">0 kapalı · Otomatik çekim uygulama açıkken çalışır.</div>
   <div class="small" style="margin-top:6px">Getir: dün/bugün/yarın (API) veya dış kaynak. Canlı getir: sadece şu an oynanan maçlar (tek istek). Geçmiş sezon çekilmez. </div>
   <div id="apiStatus" class="small" style="margin-top:8px"></div>
  </div>
@@ -288,6 +286,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
  <div class="card">
   <h3>Hesap</h3>
   <div class="small" id="calcStatus"></div>
+  <button class="btn" id="btnHalftime" onclick="fillHalftime()">Eksik ilk yarı skorlarını tamamla</button><div class="small" id="halftimeStatus" aria-live="polite"></div>
   <button id="btnRecalc" class="btn btn-acc" onclick="recalcNow()">Hesapla / Yenile</button>
   <div class="small">GitHub’daki üretimleri alır ve seçili dönemin başarı hesabını günceller.</div>
  </div>
@@ -815,7 +814,7 @@ async function preGet(name){
 /* Seçili dönem için her pencerenin (3-9) başarı tablosu: veri eksik maçta protokol, mevcut en büyük penceresiyle (ör. 1E5) gösterilir */
 let SW=new Map();let swTok=0;
 /* 16.5: kalıcı hesap anahtarında veri sürümü YOK: yeni maç gelince baştan hesaplanmaz, sadece yeni maçlar eklenir (fark) */
-function statKeyOf(per,win){return "p17|"+PRE_VER+"|"+GEN.ver+"|"+per+"|"+win;}
+function statKeyOf(per,win){return "p17|"+PRE_VER+"|"+GEN.ver+"|"+per+"|"+win+(settings.recheckHalftime?"|HT"+settings.recheckHalftime:"");}
 let deltaOK=false; /* Kayıtlı hesaba yeni maçlar yalnızca elle yenilemede eklenir. */
 const DAYMS=864e5;
 const cutOf=list=>list.length?Math.max(...list.slice(-50).map(tOf)):0;
@@ -876,10 +875,10 @@ async function getStats(per,win,force,local,quiet,cachedOnly){
     try{await IDB.kset("S|"+key,{jl:packS(c.S),info:c.statInfo,cut:c.cut,rid:c.rid});}catch(e){}}}
   memPut(key,c);return c;}
  if(cachedOnly)return null;
- genSkipped=false;let list=periodList(per),R,pre=local?null:await preGet("S-"+per+"-"+win);
+ genSkipped=false;let list=periodList(per),R,pre=local||settings.recheckHalftime?null:await preGet("S-"+per+"-"+win);
  if(pre){R=pre.S;let nw=list.filter(m=>tOf(m)>pre.cut);await statsAdd(R,nw,win,"fixed",true,quiet?null:"Yeni maçlar ekleniyor",fwdCut(per));
   if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
- else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per));if(GEN.list.length)mergeS(R,await genStats(per,list,quiet,local));}
+ else{R=await statsAdd({},list,win,"fixed",true,quiet?null:undefined,fwdCut(per));if(GEN.list.length)mergeS(R,settings.recheckHalftime?await statsAdd({},list,WMAX,"gen",true,null,fwdCut(per)):await genStats(per,list,quiet,local));}
  let cut=cutOf(list),r={S:R,statInfo:{count:list.length,pre:!!pre},cut,rid:recIds(list,cut)};memPut(key,r);
  if(!local&&!genSkipped)try{await IDB.kset("S|"+key,{jl:packS(R),info:r.statInfo,cut:r.cut,rid:r.rid});let idx=(settings.scIdx||[]).filter(k=>k!==key);idx.push(key);while(idx.length>40){let d=idx.shift();IDB.kdel("S|"+d).catch(()=>{});}settings.scIdx=idx;storeSmall();}catch(e){}
  return r;
@@ -916,7 +915,7 @@ async function loadComparisonStats(period,win,request,force,local){
   for(const n of ns){
    if(request!==statsRequest)return [];
    let row=await requestStats(per,n,force,local,true,!/^c/.test(per));
-   if(!row)row=await restoreMeasuredStats(per,n,true);
+   if(!row&&!settings.recheckHalftime)row=await restoreMeasuredStats(per,n,true);
    if(row)windows.set(n,row.S);
   }
   for(const [n,S] of windows)result.push({period:per,win:n,S,windows});
@@ -948,7 +947,7 @@ async function computeStats(force,local){
  const cachedOnly=!(force||local||globalThis.HEADLESS);
  if(cachedOnly&&sig===statSig&&SW.has(win))return;
  let r=await requestStats(per,win,force,local,!!statSig,cachedOnly);
- if(!r&&cachedOnly&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
+ if(!r&&cachedOnly&&!settings.recheckHalftime&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
  if(req!==statsRequest||sig!==sigNow()||curPage==="picks"&&cachedOnly)return;
  const k=settings.dataVer+"|"+GEN.ver+"|"+per;
  if(force||local||swKey!==k){SW.clear();swKey=k;}
@@ -975,7 +974,7 @@ async function loadWins(tok,per,win,force,cachedOnly){
   if(tok!==swTok)return;
   if(SW.has(x))continue;
   let r=await requestStats(per,x,force,false,true,cachedOnly);
-  if(!r&&cachedOnly)r=await restoreMeasuredStats(per,x,false);
+  if(!r&&cachedOnly&&!settings.recheckHalftime)r=await restoreMeasuredStats(per,x,false);
   if(tok!==swTok)return;
   if(r)SW.set(x,r.S);
  }
@@ -999,7 +998,7 @@ function finishStats(){
  }
  $("statAnalyzed").textContent=(statInfo.count||0).toLocaleString("tr-TR");
  let per=PERIODS.find(p=>p[0]===F.period);
- setBusy(matches.length.toLocaleString("tr-TR")+" maç · son "+F.win+" maç · "+(per?per[1]:"")+(settings.lastUpdate?" · API: "+settings.lastUpdate:""),0);
+ setBusy(matches.length.toLocaleString("tr-TR")+" maç · "+(F.win?"son "+F.win+" maç":"N otomatik")+" · "+periodLabel(F.period)+(settings.lastUpdate?" · API: "+settings.lastUpdate:""),0);
 }
 const MIN_N=20,KSH=20;
 function cntOf(Sx,lk,b,t){let o=(lk?Sx[lk]:Sx["*"])||{},q=o[b]||{};let c=q[t];return c?(c.length>=4?c:[c[0],c[1],0,0]):[0,0,0,0];}
@@ -1049,13 +1048,7 @@ function statLeague(m){const mode=savedCustom()?.mode;return (mode?mode==="group
 let SCAN=null;const bestCache=new Map();
 function rateX(Sx,b,t,lk){let c;if(!t||t==="skor"){let a=cntOf(Sx,lk,b,"hs"),d=cntOf(Sx,lk,b,"fs");c=[a[0]+d[0],a[1]+d[1]];}else c=cntOf(Sx,lk,b,t);return {pct:c[1]?c[0]/c[1]*100:0,hit:c[0],tot:c[1]};}
 function outTxt(b,t){let P=pairs(b,t)||[null,null],H=P[0],Fv=P[1];if(t&&t[0]==="r")return "· "+s0(H)+"/"+s0(Fv);if(t==="hr")return "· "+s0(H);if(t==="fr")return "· "+s0(Fv);if(t==="o35"||t==="h25")return "· Üst";if(t==="u05")return "· 0-0";if(LN[t])return "· "+(LN[t][2]?"Üst":"Alt");if(b.zOnly){if(t==="hs"&&H)return "· "+H.join("-");if(t==="fs"&&Fv)return "· "+Fv.join("-");}return "";}
-function renderPred(){
- const el=$("predRow");if(!el)return;
- const d=dr();
- const toggle=(key,field,label)=>filterControl(key,`<button class="chip ${d[field]?"active":"dim"}" aria-pressed="${!!d[field]}" onclick="draftToggle('${field}')">${label}</button>`);
- const compact=curPage==="matches"?pkBtn("pct","%"):"";
- el.innerHTML=`<div class="chips pred-filters">${toggle("selected","boostOnly","⚡")}${toggle("selected","favOnly","☆")}${pkBtn("custom","Özel")}${pkBtn("matched","Eşleşen")}</div><div class="chips pred-filters">${toggle("exact","exact","Tam isabet")}${filterControl("eks",pkBtn("missing","Eksik"))}${filterControl("minPct",compact)}</div>`;
-}
+function renderPred(){}
 function draftToggle(field){const d=dr();d[field]=!d[field];afterDraft();}
 /* İYS+MS (hfr) ve İY+MS skor (hfs): İY ve MS başarısı AYRI yazılır, toplam yazılmaz. Sıralama yine ikisinin birlikte tutmasına göre. Tek başına sonuç veren türlerde (MS, İYS, 3.5Ü...) toplam yoktur zaten */
 const PAIRT={hfr:["hr","fr"],hfs:["hs","fs"]};
@@ -1115,7 +1108,7 @@ const EXACT_SCORE_TYPES=new Set(["hs","fs","hfs"]);
 const SINGX=()=>F.type==="hs"||F.type==="fs";
 const exOn=()=>!!(F.exact??ui.exact)&&filterState("exact")==="a";
 function cardB(m){if(!statSig&&!globalThis.HEADLESS)return null;if(exOn()&&!comparisonStats.length)return exactFor(m);return !comparisonStats.length&&(F.matched||curPage==="matches"&&ui.uyumSel)?uyumFor(m):bestFor(m);}
-function bestPct(m){let b=cardB(m);if(!b)return 0;const p=pooledFor(m,b);return tpu(p,b.r,b.t);} /* sıralama: toplam başarı puanı (Wilson alt sınır / tür tabanı) */
+function bestPct(m){let b=cardB(m);if(!b)return 0;const p=pooledFor(m,b);return p?.pct??b.r.pct;} /* sıralama: toplam başarı puanı (Wilson alt sınır / tür tabanı) */
 /* Biten maçta gerçek sonuç seçili türle eşleşiyor mu (İY/MS dönüşleri, 0.5 Alt, Üst/Alt türleri) */
 function actualHit(m,t){
  if(!isFinished(m))return false;
@@ -1345,7 +1338,7 @@ function matchCard(m,o){o=o||{};
   let r=b.r,inf=b.info||{n:b.w||F.win,pi:PERIODS.findIndex(p=>p[0]===F.period),lg:F.leagueOn?"g":"*"};
   let sp=sepTxt(q=>rateM(b,q,statLeague(m)),b.t),pool=pooledFor(m,b),pt_=`<span class="tot${eks(b)||r.weak?" pe":""}" title="TOPLAM başarı: bu maçta aynı sonucu veren ${pool?pool.k:1} protokolün seçili dönemdeki birleşik isabeti (${pool?pool.n:r.nn} maç)">%${(pool?pool.pct:r.pct).toFixed(1)}</span>`;top=pt_;
   let xt=b.uy?`<div class="xtag">Uyum: ${esc(b.uy.name)}</div>`:b.xe&&curPage!=="picks"?(b.xh?`<div class="xtag" style="color:var(--green);border-color:var(--green)">Tam isabet: tuttu</div>`:fin||!exStrong(b)?"":`<div class="xtag">Tam isabet ihtimali</div>`):exTag(m,fin);
-  body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><span class="pseg">${predSegs(b,b.t,q=>rateM(b,q,statLeague(m)))}</span><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)">%${r.pct.toFixed(1)} <small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
+  body+=xt+`<div class="pl mk${r.weak?" zayif":""}"><span class="pseg">${predSegs(b,b.t,q=>rateM(b,q,statLeague(m)))}</span><span class="pp" title="KENDİ başarısı: bu protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti (tutan/maç)"><small>${r.nn!==r.ng?"lig "+r.nh+"/"+r.nn+" · genel "+r.gh+"/"+r.ng:r.nh+"/"+r.nn}${r.ng<MIN_N?" · az veri":""}</small></span>${r.weak?'<span class="eks">zayıf</span>':""}${tickHtml(evalType(b,m,b.t),m)}</div>`;
   if(CS.note)note=`<div class="pnote">${esc(pn(b.base))} · ${esc(tgtName(b.t))}${saved.includes(b.base)?" ★":""}${r.boost?` <span class="bo">⚡</span>`:""} ${inf.n==="-"?"":" · son "+inf.n} · ${periodLabel(b.pickedPeriod||F.period)} · ${inf.lg==="*"?"Genel":"Grup"}${sp?"":" · "+r.hit+"/"+r.tot+" tutarlı"}${eks(b)?' · <span class="eks">Eksik veri</span>':""}</div>`;
   if(CS.opt){let alt=b.context?inStatContext(b.context,()=>altOpts(m,b)):altOpts(m,b);
    if(alt.length)opts=`<div class="opts"><div class="olbl">Olası seçenekler</div>${alt.map(x=>`<div class="opt"><b>${segHtml(predTxt(x.p,x.t))}</b><span>${esc(pn(x.p.base))}</span><i>%${x.r.pct.toFixed(0)}</i></div>`).join("")}</div>`;}
@@ -1375,7 +1368,7 @@ async function applyF(){
  const pg=curPage;
  if(ui.applying?.[pg])return;
  (ui.applying||={})[pg]=true;
- const pending=ui.dr[pg];
+ const pending=ui.dr[pg],previous={...F},active=F;
  ui.dr[pg]=null;
  if(pending){Object.assign(F,pending);saveF();}
  ui.shown=40;
@@ -1383,7 +1376,9 @@ async function applyF(){
  renderTop();
  try{
   await new Promise(resolve=>setTimeout(resolve,32));
-  if(curPage===pg)await refresh();
+  if(curPage===pg){const y=window.scrollY;await refresh();if(Number.isFinite(y)&&window.scrollY!==y)window.scrollTo(0,y);toast("Uygulandı");}
+ }catch(error){
+  Object.assign(active,previous);storeSmall();ui.dr[pg]=pending;toast("Filtre uygulanamadı");
  }finally{
   delete ui.applying[pg];
   renderTop();
@@ -1393,11 +1388,11 @@ function defOf(pg){return Object.assign({},settings.defs||{},(settings.defsP||{}
 function clearF(){
  if(ui.applying?.[curPage])return;
  const defaults=defOf(curPage);
- ui.dr[curPage]={type:"",multiT:[],win:0,period:"auto",leagueOn:false,protoLeague:"",calc:"",exact:false,hideEks:false,minPct:0,boostOnly:false,favOnly:false,matched:"",custom:"",...defaults};
+ ui.dr[curPage]={type:"",multiT:[],win:0,period:"auto",leagueOn:false,protoLeague:"",calc:"",exact:false,hideEks:false,minPct:0,boostOnly:false,favOnly:false,matched:"",custom:"",...defaults,period:"auto",custom:"",matched:"",calc:""};
  return applyF();
 }
-function pkBtn(kind,label){return `<button class="dsel pkb" onclick="event.stopPropagation();pkOpen('${kind}')">${esc(label)} ▾</button>`;}
-function typeSelHtml(){const d=dr();return pkBtn("type",(d.multiT||[]).length?"Tür: Çoklu ("+d.multiT.length+")":d.type?TYPE_NAME[d.type]:"Tür: Filtresiz");}
+function pkBtn(kind,label,active=false,title=label){return `<button class="dsel pkb ${active?"active":""}" aria-label="${esc(title)}" title="${esc(title)}" onclick="event.stopPropagation();pkOpen('${kind}')">${esc(label)}${kind==="pct"?"":" ▾"}</button>`;}
+function typeSelHtml(){return pkBtn("type",dr().type||dr().multiT?.length?"Tür":"Tür · Seç",!!(dr().type||dr().multiT?.length),"Tür seç");}
 function filterState(k,pg=curPage){
  const all=settings.filterStates||{};
  return all[pg]?.[k]||all.all?.[k]||(settings.fhide?.[k]?"h":"a");
@@ -1407,14 +1402,27 @@ function filterControl(k,html){
  if(state==="h"||!html)return "";
  return state==="p"?`<span class="filter-disabled" inert>${html}</span>`:html;
 }
-function filterRow(extra,top){
- const d=dr();
- return `<div class="frow" onclick="event.stopPropagation()">
- ${filterControl("type",typeSelHtml())}${filterControl("win",pkBtn("win",d.win?"Son "+d.win:"N"))}
- ${filterControl("period",pkBtn("period",periodLabel(d.period)))}${filterControl("grp",extra)}
- <button class="chip apply${ui.dr[curPage]&&JSON.stringify(ui.dr[curPage])!==JSON.stringify(F)?" on":""}" onclick="applyF()" ${ui.applying?.[curPage]?"disabled":""}>Uygula</button>${top?`<button class="chip" onclick="clearF()" ${ui.applying?.[curPage]?"disabled":""}>Temizle</button>`:""}</div>`;
+function filterRow(){
+ const d=dr(),busy=!!ui.applying?.[curPage],pending=JSON.stringify(d)!==JSON.stringify(F);
+ const toggle=(field,label,title)=>`<button class="chip ${d[field]?"active":"dim"}" aria-label="${title}" title="${title}" aria-pressed="${!!d[field]}" onclick="draftToggle('${field}')">${label}</button>`;
+ const record=(key,label)=>`<button class="chip ${d[key]?"active":"dim"}" aria-pressed="${!!d[key]}" onclick="chooseSavedFilter('${key}')">${label}</button>`;
+ const controls=(key,html)=>filterControl(key,html);
+ return `<div class="filter-line first">
+ ${controls("type",typeSelHtml())}${controls("win",pkBtn("win",d.win?"N":"N · Seç",!!d.win,d.win?"Son "+d.win:"N seç"))}
+ ${controls("grp",toggle("leagueOn","Grup","Grup"))}${controls("period",pkBtn("period",d.period!=="auto"?"Dönem":"Dönem · Seç",d.period!=="auto",periodLabel(d.period)))}</div>
+ <div class="filter-line second">${controls("exact",toggle("exact","🎯","Tam isabet"))}${controls("eks",toggle("hideEks","Eksik","Eksik verileri gizle"))}${record("custom","Özel")}${record("matched","Eşleşen")}</div>
+ <div class="filter-line actions">${toggle("boostOnly","⚡","Güçlendirilmiş")}${toggle("favOnly","☆","Favori")}${controls("minPct",pkBtn("pct","%",!!d.minPct,d.minPct?"%"+d.minPct+" ve üzeri":"Yüzde seç"))}
+ <button class="chip" aria-label="Temizle" title="Temizle" onclick="clearF()" ${busy?"disabled":""}>↻</button><button class="chip apply ${pending?"on":""}" aria-label="Uygula" title="Uygula" onclick="applyF()" ${busy?"disabled":""}>✓</button></div>`;
 }
-function grpChip(){return pkBtn("mode","Mod");}
+function activeRules(key){return (key==="custom"?customRules():uyumRules()).filter(rule=>rule.active!==false);}
+function chooseSavedFilter(key){
+ const rules=activeRules(key);
+ if(!rules.length){toast("Etkin kayıt yok");return;}
+ if(rules.length===1){
+  dset(key,dr()[key]===rules[0].id?"":rules[0].id);afterDraft();return;
+ }
+ pkOpen(key);
+}
 function leagueSel(){let d=dr();return pkBtn("pleague",d.protoLeague||"Tüm ligler");}
 /* ---------- Kompakt seçim paneli (telefonun uzun açılır listesi yerine; tek ekranda düğmeler) ---------- */
 let PK=null;
@@ -1431,28 +1439,28 @@ function setOst(k,v,st){
  const pg=ui.dtab||"all",all=settings.ost||(settings.ost={}),row=all[pg]||(all[pg]={});
  row[k+":"+v]=st;bestCache.clear();exCache.clear();storeSmall();renderPrefs();
 }
-function afterDraft(){renderTop();}
+function afterDraft(){preserveScroll(renderTop);}
 function pkDef(kind){
  const d=dr(),D=(k,v)=>{dset(k,v);afterDraft();};
- if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["","Filtresiz"],["__multi",MT().length?"Çoklu seçim ("+MT().length+")":"Çoklu seçim…"]]],["Sonuç",TYPES.slice(0,3)],["Skor",TYPES.slice(15,18)],["Üst / Alt",UAL],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>{if(v==="__multi")return pkOpen("multi");D("multiT",[]);D("type",v);}};
+ if(kind==="type")return {title:"Tür",cur:d.type,cols:3,groups:[["",[["__multi",MT().length?"Çoklu seçim ("+MT().length+")":"Çoklu seçim…"]]],["Sonuç",TYPES.slice(0,3)],["Skor",TYPES.slice(15,18)],["Üst / Alt",UAL],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>{if(v==="__multi")return pkOpen("multi");D("multiT",[]);D("type",v);}};
  if(kind==="multi")return {title:"Çoklu tür: hepsi tam renk, bir kısmı silik",cur:null,cols:3,multi:true,groups:[["",[["__clr","Seçimi temizle"]]],["Sonuç",TYPES.slice(0,3)],["Skor",[...TYPES.slice(15,18),["hs00",MTN.hs00],["fs00",MTN.fs00]]],["Üst / Alt",UAL],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>{if(v==="__clr")dr().multiT=[];else{let a=(d.multiT||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);dr().multiT=a;}afterDraft();}};
- if(kind==="win")return {title:"Son kaç maç",cur:d.win,cols:5,groups:[["",[[0,"Otomatik"],...WINS.map(n=>[n,"Son "+n])]]],set:v=>D("win",v)};
- if(kind==="period")return {title:"Dönem",cur:d.period,cols:4,groups:[["",[["auto","Dönemsiz"],...PERIODS.map(p=>[p[0],p[1]]),["__duration","Özel süre"]]]],set:v=>v==="__duration"?openDuration(d.period):D("period",v)};
+ if(kind==="win")return {title:"Son kaç maç",cur:d.win,cols:5,groups:[["",WINS.map(n=>[n,"Son "+n])]],set:v=>D("win",v)};
+ if(kind==="period")return {title:"Dönem",cur:d.period,cols:4,groups:[["",PERIODS.map(p=>[p[0],p[1]])]],set:v=>openDuration(v)};
  if(kind==="pct")return {title:"Asgari başarı",cur:d.minPct||0,cols:4,groups:[["",[0,20,30,40,50,60,70,80].map(v=>[v,v?"%"+v+"+":"Hepsi"]) ]],set:v=>D("minPct",v)};
  if(kind==="missing")return {title:"Eksik veri",cur:!!d.hideEks,cols:2,groups:[["",[[false,"Göster"],[true,"Gizle"]]]],set:v=>D("hideEks",v)};
  if(kind==="mode")return {title:"Mod",cur:!!d.leagueOn,cols:2,groups:[["",[[false,"Genel"],[true,"Grup"]]]],set:v=>D("leagueOn",v)};
  if(kind==="custom"||kind==="matched"){
-  const rules=kind==="custom"?customRules():uyumRules();
-  return {title:kind==="custom"?"Özel":"Eşleşen",cur:d[kind]||"",cols:2,groups:[["",[["","Filtresiz"],...rules.map(rule=>[rule.id,rule.name])]]],set:v=>D(kind,v)};
+  const rules=activeRules(kind);
+  return {title:kind==="custom"?"Özel":"Eşleşen",cur:d[kind]||"",cols:2,groups:[["",rules.map(rule=>[rule.id,rule.name])]],set:v=>D(kind,v)};
  }
- if(kind==="calc")return {title:"Hesaplama Protokolü",cur:d.calc||"",cols:3,groups:[["",[["","Filtresiz"],...FAMS.map(f=>[f,pn(f+"9").replace(/9$/,"")])]]],set:v=>D("calc",v)};
+ if(kind==="calc")return {title:"Hesaplama Protokolü",cur:d.calc||"",cols:3,groups:[["",FAMS.map(f=>[f,pn(f+"9").replace(/9$/,"")])]],set:v=>D("calc",v)};
  if(kind==="pleague")return {title:"Lig / grup",cur:d.protoLeague,cols:1,search:true,groups:[["",[["","Tüm ligler"],...Object.keys(S).filter(k=>k!=="*").sort().map(l=>[l,l])]]],set:v=>D("protoLeague",v)};
- if(kind==="league")return {title:"Lig / grup",cur:poolDraft().league,cols:1,search:true,groups:[["",[["","Tüm ligler"],...(ui.leagues||[]).map(l=>[l,l])]]],set:v=>{poolDraft().league=v;renderLeagues();}};
+ if(kind==="league")return {title:"Lig / grup",cur:poolDraft().league,cols:1,search:true,groups:[["",[...new Set(matches.map(leagueOf))].filter(Boolean).sort().map(l=>[l,l])]],set:v=>{poolChange("league",v);preserveScroll(renderStatic);}};
  if(kind==="dtype")return {title:"Varsayılan tür",cur:defOf(ui.dtab||"overview").type||"",cols:3,groups:[["",[["","Tümü"]]],["Sonuç",TYPES.slice(0,3)],["Skor",TYPES.slice(15,18)],["Üst / Alt",TYPES.slice(3,6)],["İY/MS dönüşleri",TYPES.slice(6,15)]],set:v=>setDefs("type",v)};
  if(kind==="plimit")return {title:"Kaç protokol",cur:ui.plimit,cols:5,groups:[["",[[10,"İlk 10"],[20,"İlk 20"],[50,"İlk 50"],[200,"İlk 200"],[9999,"Hepsi"]]]],set:v=>{ui.plimit=v;renderLimit();renderProtocols();}};
  return null;
 }
-function pkOpen(kind){PK=pkDef(kind);if(PK)PK.kind=kind;ui.pkq="";if(!PK)return;let el=$("pk");
+function pkOpen(kind){if(kind==="period")return openDuration(dr().period);PK=pkDef(kind);if(PK)PK.kind=kind;ui.pkq="";if(!PK)return;let el=$("pk");
  el.innerHTML=`<div class="pkbox" onclick="event.stopPropagation()"><div class="pkh"><b>${esc(PK.title)}</b><button class="ib" onclick="pkClose()">✕</button></div>${PK.search?`<input type="search" placeholder="Ara" oninput="ui.pkq=this.value;pkList()">`:""}<div id="pkl"></div></div>`;
  el.style.display="block";pkList();}
 function pkList(){if(!PK)return;let q=norm(ui.pkq||"");PK.flat=[];let shown=0;
@@ -1461,20 +1469,20 @@ function pkList(){if(!PK)return;let q=norm(ui.pkq||"");PK.flat=[];let shown=0;
  $("pkl").innerHTML=shown?h:'<div class="empty">Sonuç yok</div>';}
 function pkSet(i){if(!PK)return;let v=PK.flat[i],f=PK.set;if(v===undefined||ostOf(PK.kind,v)==="h")return;if(PK.multi){f(v);pkList();return;}pkClose();f(v);}
 function openDuration(period){
- const current=/^c([dwmy])(\d+)$/.exec(period),unit=current?.[1]||"w",n=Number(current?.[2]||1);
+ const current=/^c([dwmy])(\d+)$/.exec(period),unit=current?.[1]||(period.endsWith("y")?"y":"w"),n=Number(current?.[2]||(period==="10w"?10:parseInt(period,10)||1));
  const el=$("pk");
  el.innerHTML=`<div class="pkbox" onclick="event.stopPropagation()"><div class="pkh"><b>Özel süre</b><button class="ib" onclick="pkClose()">✕</button></div>
  <select id="durationUnit" aria-label="Süre birimi" onchange="durationPreview()">${Object.entries(durationUnits).map(([k,[label]])=>`<option value="${k}" ${k===unit?"selected":""}>${label}</option>`).join("")}</select>
  <input id="durationSize" type="range" aria-label="Süre" min="1" max="${durationUnits[unit][2]}" value="${n}" oninput="durationPreview()"><output id="durationText"></output>
- <div class="row"><button class="chip" onclick="resetDuration()">Temizle</button><button class="chip apply" onclick="applyDuration()">Uygula</button></div></div>`;
+ <div class="row"><button class="chip" aria-label="Dönemi temizle" onclick="resetDuration()">↻</button><button class="chip apply" aria-label="Dönemi seç" onclick="applyDuration()">✓</button></div></div>`;
  el.style.display="block";durationPreview();
 }
 function durationPreview(){
  const unit=$("durationUnit").value,input=$("durationSize");
  input.max=durationUnits[unit][2];$("durationText").textContent=input.value+" "+durationUnits[unit][0];
 }
-function resetDuration(){dset("period",defOf(curPage).period||"auto");pkClose();afterDraft();}
-function applyDuration(){dset("period","c"+$("durationUnit").value+$("durationSize").value);pkClose();return applyF();}
+function resetDuration(){dset("period","auto");pkClose();afterDraft();}
+function applyDuration(){dset("period","c"+$("durationUnit").value+$("durationSize").value);pkClose();afterDraft();}
 function pkClose(){PK=null;ui.pkq="";let el=$("pk");el.style.display="none";el.innerHTML="";}
 function renderLimit(){if(!$("plimitBtn"))return;let v=ui.plimit||9999;$("plimitBtn").innerHTML=pkBtn("plimit",v>=9999?"Hepsi":"İlk "+v);}
 function fsum(){
@@ -1482,56 +1490,85 @@ function fsum(){
  return `${F.type?TYPE_NAME[F.type]:"Filtresiz"} · ${F.win?"Son "+F.win:"N otomatik"} · ${period} · ${curPage==="protocols"?(F.protoLeague||"Tüm ligler"):(F.leagueOn?"Grup":"Genel")}`;
 }
 function renderTop(){
- let pg=curPage;FPAGES.forEach(p=>{if(p!==pg&&$("fs-"+p))$("fs-"+p).innerHTML="";});
+ const pg=curPage;
+ for(const page of FPAGES)if(page!==pg&&$("fs-"+page))$("fs-"+page).innerHTML="";
  const el=$("fs-"+pg);if(!el)return;
  const open=isFilterPanelOpen(pg);
- const summary=`<button class="fsum filter-summary" aria-expanded="${open}" onclick="toggleFilterPanel()"><span>Filtreler</span><span class="filter-values">${esc(fsum())}</span><span aria-hidden="true">${open?"▴":"▾"}</span></button>`;
- el.innerHTML=summary+(open?`<div class="fpanel"><div id="predRow"></div>${filterRow(pg==="protocols"?leagueSel():grpChip(),true)}${pg==="protocols"?filterControl("protocols",pkBtn("calc",dr().calc?pn(dr().calc+"9").replace(/9$/,""):"Hesaplama Protokolü"))+'<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span id="plimitBtn" style="flex:0 0 86px;min-width:86px;margin-bottom:8px"></span></div>':""}</div>`:"");
- if(open)renderPred();if(pg==="protocols"&&open){renderLimit();}
+ const count=[F.type||F.multiT?.length,F.win,F.period&&F.period!=="auto",F.leagueOn,F.exact,F.hideEks,F.custom,F.matched,F.boostOnly,F.favOnly,F.minPct,F.calc,F.protoLeague].filter(Boolean).length;
+ const calc=pg==="protocols"?`<div class="filter-line calc">${filterControl("protocols",pkBtn("calc",dr().calc?pn(dr().calc+"9").replace(/9$/,""):"Hesaplama Protokolü · Seç",!!dr().calc))}${leagueSel()}</div>`:"";
+ el.innerHTML=`<button class="fsum filter-summary" aria-expanded="${open}" onclick="toggleFilterPanel()"><span>Filtreler</span><span class="filter-values"></span><span class="${count?"selected-count":"muted"}">${count?count+" seçili":"0 Seçim"}</span><span aria-hidden="true">${open?"▴":"▾"}</span></button>`+(open?`<div class="fpanel compact-filter">${filterRow()}${calc}</div>`:"");
 }
 function isFilterPanelOpen(pg){
  return ui.filterExpanded[pg]??settings.panelDefaults?.[pg]??(pg==="protocols");
 }
 function toggleFilterPanel(){
  ui.filterExpanded[curPage]=!isFilterPanelOpen(curPage);
- renderTop();
+ preserveScroll(renderTop);
 }
 /* ---------- Ekranlar ---------- */
 function renderChips(id,items,cur,on){
  $(id).innerHTML=items.map(([v,t])=>`<button class="chip ${v===cur?"active":""}" data-v="${v}">${t}</button>`).join("");
  $(id).querySelectorAll(".chip").forEach(b=>b.onclick=()=>on(b.dataset.v));
 }
-function renderOF(){if(!$("ofBtn"))return;const N=(L,v)=>(L.find(x=>x[0]===v)||[,""])[1];
- $("ofBtn").innerHTML=esc([N(ST_L,ui.status),ui.league||"Tüm ligler",N(SO_L,ui.sort),N(DAY_L,ui.day)].join(" · "))+` <span class="muted">${ui.ofOpen?"▴":"▾"}</span>`;$("ofBtn").setAttribute("aria-expanded",String(!!ui.ofOpen));$("ofPanel").style.display=ui.ofOpen?"grid":"none";}
-const DAY_L=[["yest","Dün"],["today","Bugün"],["tom","Yarın"],["week","±7 Gün"],["lastWeek","Geçen hafta"],["all","Tümü"]],ST_L=[["all","Tümü"],["up","Bekleyen"],["live","Canlı"],["done","Biten"]],SO_L=[["date","Tarihe göre"],["success","Başarıya göre"]];
-function poolDraft(){return ui.poolDraft||={status:ui.status,day:ui.day,sort:ui.sort,since:ui.since,league:ui.league||"",team:ui.team||""};}
+function preserveScroll(draw){
+ const y=window.scrollY;
+ draw();
+ if(Number.isFinite(y)&&window.scrollY!==y)window.scrollTo(0,y);
+}
+const DAY_L=[["yest","Dün"],["today","Bugün"],["tom","Yarın"],["week","Bu hafta"],["lastWeek","Geçen hafta"],["all","Tümü"]];
+const ST_L=[["all","Tümü"],["up","Bekleyen"],["live","Canlı"],["done","Biten"]];
+const SO_L=[["date","Tarihe göre"],["success","Başarıya göre"]];
+const poolValues={},poolDrafts={},poolOpen={},poolBusy=new Set();
+function poolDefaults(page){
+ const d=defOf(page);
+ return {status:d.status||(page==="matches"?"up":"all"),day:d.day||(page==="matches"?"today":"all"),sort:d.sort||"success",since:d.since||"",league:"",team:""};
+}
+function poolApplied(page=curPage){return poolValues[page]||=(page==="matches"?{...poolDefaults(page),...Object.fromEntries(["status","day","sort","since","league","team"].filter(k=>ui[k]!==undefined).map(k=>[k,ui[k]]))}:poolDefaults(page));}
+function poolDraft(page=curPage){return poolDrafts[page]||={...poolApplied(page)};}
+function poolChange(key,value){poolDraft()[key]=value;}
+function togglePool(){poolOpen[curPage]=!(poolOpen[curPage]??(curPage==="matches"&&ui.ofOpen));preserveScroll(renderStatic);}
 async function applyPool(clear=false){
- if(ui.poolBusy)return;
- ui.poolBusy=true;
- const buttons=[...document.querySelectorAll(".pool-actions button")];
- buttons.forEach(b=>b.disabled=true);
- const defaults=defOf("matches");
- const next=clear?{status:defaults.status||"up",day:defaults.day||"today",sort:defaults.sort||"success",since:defaults.since||"",league:defaults.league||"",team:""}:poolDraft();
+ const page=curPage;
+ if(poolBusy.has(page))return;
+ poolBusy.add(page);renderStatic();
+ const before=poolApplied(page);
  try{
   await new Promise(resolve=>setTimeout(resolve,32));
-  Object.assign(ui,next);ui.poolDraft=null;ui.shown=40;
-  $("teamSearch").value=ui.team;
-  renderLeagues();renderStatic();renderMatches();
- }finally{ui.poolBusy=false;buttons.forEach(b=>b.disabled=false);}
+  const next=clear?poolDefaults(page):{...poolDraft(page),sort:defOf(page).sort||poolDraft(page).sort};
+  poolValues[page]=next;delete poolDrafts[page];ui.shown=40;
+  if(page==="matches")Object.assign(ui,next);
+  if(page===curPage){preserveScroll(renderCur);toast("Uygulandı");}
+ }catch(e){poolValues[page]=before;if(page==="matches")Object.assign(ui,before);toast("Filtre uygulanamadı");}
+ finally{poolBusy.delete(page);if(page===curPage)preserveScroll(renderStatic);}
 }
+function renderOF(){renderStatic();}
 function renderStatic(){
- renderPred();renderLimit();renderOF();
- const input=(id,key,label,choices)=>{
-  const el=$(id);if(!el)return;
-  el.innerHTML=`${label}<select aria-label="${label}">${choices.map(([v,l])=>`<option value="${v}"${poolDraft()[key]===v?" selected":""}>${l}</option>`).join("")}</select>`;
-  const select=el.querySelector("select");
-  if(select)select.onchange=()=>{poolDraft()[key]=select.value;};
- };
- input("statusChips","status","Durum",ST_L);
- input("dayChips","day","Gün",DAY_L);
- input("sortChips","sort","Sıralama",SO_L);
- $("sortChips").style.display=filterState("sort","matches")==="h"?"none":"";
- if($("sinceDate")&&$("sinceDate").value!==poolDraft().since)$("sinceDate").value=poolDraft().since;
+ const page=curPage,el=$("pool-"+page);
+ if(!el||page==="overview")return;
+ const draft=poolDraft(page),applied=poolApplied(page),open=poolOpen[page]??(page==="matches"&&ui.ofOpen);
+ const label=(list,v)=>list.find(([key])=>key===v)?.[1]||"";
+ const option=(key,name,items)=>`<select aria-label="${name}" onchange="poolChange('${key}',this.value)">${items.map(([v,l])=>`<option value="${v}" ${draft[key]===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+ const btn=(reset,symbol,title)=>`<button class="chip ${reset?"":"apply"}" title="${title}" aria-label="${title}" onclick="applyPool(${reset})" ${poolBusy.has(page)?"disabled":""}>${symbol}</button>`;
+ const actions=btn(true,"↻","Temizle")+btn(false,"✓","Uygula");
+ const prot=page==="protocols";
+ const since=`<input type="date" title="Başlangıç tarihi" aria-label="Başlangıç tarihi" value="${esc(draft.since)}" onchange="poolChange('since',this.value)">`;
+ const first=filterControl("status",option("status","Durum",ST_L))+filterControl("day",option("day","Gün",DAY_L))+filterControl("since",since);
+ const second=filterControl("league",pkBtn("league",draft.league||"Lig"))+`<input type="search" aria-label="Takım ara" placeholder="Takım ara" value="${esc(draft.team)}" oninput="poolChange('team',this.value)">`+actions;
+ el.innerHTML=`<button class="fsum pool-summary" aria-expanded="${open}" onclick="togglePool()">${esc([label(ST_L,applied.status),label(DAY_L,applied.day),applied.league,applied.since].filter(Boolean).join(" · "))} ${open?"▴":"▾"}</button>`+(open?`<div class="fpanel compact-pool">
+ <div class="pool-line ${prot?"protocol-pool":"pool-first"}">${first}${prot?actions:""}</div>${prot?"":`<div class="pool-line pool-second">${second}</div>`}</div>`:"");
+}
+function poolAccepts(m,page=curPage){
+ const {status,day,since,league,team}=poolApplied(page);
+ if(league&&leagueOf(m)!==league)return false;
+ const q=norm(team||"");
+ if(q&&!norm(m.home+" "+m.away).includes(q))return false;
+ if(status==="up"&&!isUpcoming(m)||status==="live"&&!isLive(m)||status==="done"&&!isFinished(m))return false;
+ const d=new Date(),dayStart=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ const shift=(from,n)=>new Date(from.getFullYear(),from.getMonth(),from.getDate()+n).getTime();
+ const monday=(dayStart.getDay()+6)%7;
+ const range={yest:[-1,0],today:[0,1],tom:[1,2],week:[-monday,7-monday],lastWeek:[-monday-7,-monday]}[day];
+ const t=tOf(m),min=since?new Date(since+"T00:00:00").getTime():-Infinity;
+ return !(t<min||range&&(t<shift(dayStart,range[0])||t>=shift(dayStart,range[1])));
 }
 
 const dirty=new Set();let viewPage="overview";
@@ -1575,7 +1612,7 @@ function shownPct(m,b){let p=pooledFor(m,b);return p?p.pct:b.r.pct;}
 /* Hız: "En iyi N" listesi parça parça (ekran kilitlenmeden) hesaplanır ve sonucu saklanır; aynı ayar/veriyle açılışta hazır gelir. Sıralama aynı. */
 let bulTok=0;const BULKEY="STS_BUL_V6";
 function openMatchesTab(){
- ui.status="up";ui.day="all";ui.shown=40;
+ ui.status="up";ui.day="all";ui.shown=40;delete poolValues.matches;delete poolDrafts.matches;
  document.querySelector('nav [data-page="matches"]')?.click();
  renderStatic();renderCur();
 }
@@ -1601,7 +1638,7 @@ function renderBulletin(){
  (async()=>{
  let budget=Date.now(),preview=false;
  for(let i=0;i<up.length;i++){let m=up[i];
-   if(cardOk(m)){let b=cardB(m),v=b&&b.r.tot>0?tpu(pooledFor(m,b),b.r,b.t):0;if(v>0)res.push([m,v]);}
+   if(cardOk(m)){let b=cardB(m),v=b&&b.r.tot>0?shownPct(m,b):0;if(v>0)res.push([m,v]);}
    if(!preview&&res.length>=N){draw([...res].sort((a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]));preview=true;}
    if(Date.now()-budget>=12){
     await new Promise(r=>setTimeout(r,0));if(tok!==bulTok)return;
@@ -1611,15 +1648,10 @@ function renderBulletin(){
   let arr=res.sort(defOf("overview").sort==="date"?(a,b)=>tOf(a[0])-tOf(b[0]):(a,b)=>b[1]-a[1]).slice(0,N).map(x=>x[0]);draw(arr);
   try{let o=load(BULKEY,{});if(!o||Array.isArray(o)||o.k)o={};o[key]={ids:arr.map(m=>m.id),at:Date.now()};let ks=Object.keys(o).sort((a,b)=>o[b].at-o[a].at);ks.slice(12).forEach(k=>delete o[k]);localStorage.setItem(BULKEY,JSON.stringify(o));}catch(e){}})().catch(e=>{if(tok===bulTok){console.warn(e);draw([]);}});
 }
-function renderLeagues(){
- let set=new Set(),now=Date.now();
- matches.forEach(m=>{if(Math.abs(tOf(m)-now)<8*864e5)set.add(leagueOf(m));});
- ui.leagues=[...set].filter(Boolean).sort();if(ui.league&&!set.has(ui.league))ui.league="";
- $("leagueBtn").innerHTML=pkBtn("league",poolDraft().league||"Tüm ligler");
-}
+function renderLeagues(){renderStatic();}
 function filteredMatches(raw){
  let now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),D=864e5,from=-Infinity,to=Infinity;
- if(ui.day==="yest"){from=d0-D;to=d0;}else if(ui.day==="today"){from=d0;to=d0+D;}else if(ui.day==="tom"){from=d0+D;to=d0+2*D;}else if(ui.day==="lastWeek"){const offset=(new Date(d0).getDay()+6)%7;to=d0-offset*D;from=to-7*D;}else if(ui.day==="week"){from=d0-7*D;to=d0+8*D;}
+ if(ui.day==="yest"){from=d0-D;to=d0;}else if(ui.day==="today"){from=d0;to=d0+D;}else if(ui.day==="tom"){from=d0+D;to=d0+2*D;}else if(ui.day==="lastWeek"){const offset=(new Date(d0).getDay()+6)%7;to=d0-offset*D;from=to-7*D;}else if(ui.day==="week"){from=d0-((new Date(d0).getDay()+6)%7)*D;to=from+7*D;}
  if(ui.since){let sd=new Date(ui.since+"T00:00:00").getTime();if(!isNaN(sd))from=Math.max(from,sd);}
  let L=ui.league||"",q=norm((ui.team||""));
  let arr=matches.filter(m=>{if(m._dup)return false;let t=tOf(m);if(t<from||t>=to)return false;if(L&&leagueOf(m)!==L)return false;
@@ -1640,18 +1672,18 @@ function plainFixture(m){
 }
 function resetMatchFilters(){
  Object.assign(ui,{status:"all",day:"all",league:"",since:"",exact:false,hideEks:false,bst:false,minPct:0,selOnly:false,favOnly:false,uyumSel:null,multiT:[],shown:40,sort:"date"});
- $("teamSearch").value="";ui.team="";ui.poolDraft=null;renderStatic();return clearF();
+ ui.team="";delete poolValues.matches;delete poolDrafts.matches;renderStatic();return clearF();
 }
 function renderMatches(){
  const candidates=filteredMatches(true),arr=sortMatches(candidates.filter(cardOk));
- if(!arr.length&&candidates.length){
-  $("matchList").innerHTML=`<div class="empty">${candidates.length} maç var, tahmin filtreleriyle eşleşme yok. <button class="ib" onclick="resetMatchFilters()">Filtreleri temizle</button></div>`+candidates.slice(0,10).map(plainFixture).join("");
-  $("moreBtn").style.display="none";return;
- }
- drawMatches(arr);
+ drawMatches(arr,candidates);
 }
-function drawMatches(arr){
- $("matchList").innerHTML=arr.length?`<div class="small" style="margin-bottom:6px">${arr.length.toLocaleString("tr-TR")} maç${ui.capped?" (bugüne en yakın 400 taranır; tarih seç)":""}</div>`+arr.slice(0,ui.shown).map(matchCard).join(""):'<div class="empty">Filtreye uygun maç yok. <button class="ib" onclick="resetMatchFilters()">Filtreleri temizle</button></div>';
+function drawMatches(arr,candidates=arr){
+ const before=F.type?candidates.filter(m=>!!bestFor(m,F.type,true)).length:candidates.length;
+ const label=F.type?TYPE_NAME[F.type]:"";
+ const counts=`<div class="match-count"><span>${label?esc(label)+" ":""}${arr.length}/${before}</span><span>${candidates.length}</span></div>`;
+
+  $("matchList").innerHTML=counts+(arr.length?``+arr.slice(0,ui.shown).map(matchCard).join(""):'<div class="empty">Eşleşme yok.</div>');
  $("moreBtn").style.display=arr.length>ui.shown?"flex":"none";
 }
 const validCode=b=>isGen(b)?GEN.list.some(g=>g.code===b):FAMS.includes(famOf(b))&&WINS.includes(winOf(b));
@@ -1703,8 +1735,39 @@ function pauseProtocol(code){
  settings.pausedProtocols=[...paused];storeSmall();
  bestCache.clear();exCache.clear();renderCur();
 }
+let protocolPoolCache;
+function visibleProtocolRows(){
+ const rows=protoRows();
+ if(curPage!=="protocols")return rows;
+ const pool=poolApplied("protocols");
+ const match=F.matched&&activeRules("matched").find(r=>r.id===F.matched);
+ if(!match&&pool.status==="all"&&pool.day==="all"&&!pool.since)return rows;
+ const key=JSON.stringify([pool,match,F,GEN.ver,statSig,settings.dataVer,settings.pausedProtocols]);
+ if(protocolPoolCache?.key===key)return rows.filter(row=>protocolPoolCache.codes.has(row.b));
+ const filtered=matches.filter(m=>!m._dup&&poolAccepts(m,"protocols"));
+ const codes=new Set();
+ for(const m of filtered){
+  if(match){
+   const b=uyumFor(m,match);
+   if(!b)continue;
+   const family=match.family||FAMS[match.p],ns=match.ns||[match.a,match.b];
+   for(const n of ns)codes.add(family+n);
+   for(const row of rows){
+    const product=gmap().get(row.b)?.windowMatch;
+    if(product&&FAMS[product.family]===family&&ns.length===product.ns.length&&ns.every(n=>product.ns.includes(n)))codes.add(row.b);
+   }
+  }else{
+   for(const p of predsFor(m,undefined,true).values()){
+    if(!F.type||signals(p,F.type))codes.add(p.base);
+   }
+  }
+  if(rows.every(row=>codes.has(row.b)))break;
+ }
+ protocolPoolCache={key,codes};
+ return rows.filter(row=>codes.has(row.b));
+}
 function renderProtocols(){
- let rows=protoRows(),LIM=Number(ui.plimit||50),green=true;ui.sec=ui.sec||{gen:0,pro:0,alt:0,alt2:0,fam:1,ver:0};ui.ss=ui.ss||{};
+ let rows=visibleProtocolRows(),LIM=Number(settings.protocolLimit||100),green=true;ui.sec=ui.sec||{gen:0,pro:0,alt:0,alt2:0,fam:1,ver:0};ui.ss=ui.ss||{};
  const card=row=>row.context?inStatContext(row.context,()=>drawCard(row)):drawCard(row);
  const drawCard=({b,r,t})=>{let on=saved.includes(b),open=ui.openProto===b,paused=(settings.pausedProtocols||[]).includes(b);
   return `<div class="pc-card" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
@@ -1717,7 +1780,7 @@ function renderProtocols(){
  const SS=[["b","Başarı ↓"],["asc","Başarı ↑"],["d","Varsayılan"],["m","Maç"]];
  const sec=(h,n,body,key)=>{let o=ui.sec[key],cur=ui.ss[key]||defOf("protocols").sort||"b";return `<div class="sec-h" onclick="ui.sec['${key}']=ui.sec['${key}']?0:1;renderProtocols()"><b><span class="car">${o?"▼":"▶"}</span>${h}</b><span class="muted">${n}</span></div>`+(o?`<div class="ssort">${SS.map(([v,l])=>`<button class="chip ${v===cur?"active":""}" onclick="ui.ss['${key}']='${v}';renderProtocols()">${l}</button>`).join("")}</div>${body}`:"");};
  const srt=(a,key)=>{let m=ui.ss[key]||defOf("protocols").sort||"b";return [...a].sort(m==="b"?(x,y)=>y.r.score-x.r.score||y.r.tot-x.r.tot:m==="asc"?(x,y)=>Number(x.r.low)-Number(y.r.low)||x.r.pct-y.r.pct||y.r.tot-x.r.tot:m==="d"?(x,y)=>x.i-y.i:(x,y)=>y.r.tot-x.r.tot);};
- const lim=(a,key)=>{let v=srt(a,key),n=v.length;return v.slice(0,LIM).map(card).join("")+(n>LIM?`<div class="small" style="text-align:center;padding:6px">+${n-LIM} protokol daha (yukarıdan "İlk N" seç)</div>`:"")||'<div class="small">Henüz yok.</div>';};
+ const lim=(a,key)=>{let v=srt(a,key),n=v.length;return v.slice(0,LIM).map(card).join("")+(n>LIM?`<div class="small" style="text-align:center;padding:6px">+${n-LIM} protokol daha</div>`:"")||'<div class="small">Henüz yok.</div>';};
  let gens=rows.filter(x=>isGen(x.b)),fams=rows.filter(x=>!isGen(x.b));
  const best=a=>{let v=a.reduce((m,x)=>x.r.low?m:Math.max(m,x.r.pct||0),-Infinity);return Number.isFinite(v)?v:null;},bestN=a=>{let q=null;for(const x of a)if(!x.r.low&&(!q||x.r.pct>q.r.pct))q=x;return q?q.r.fn:null;};
  let byG=new Map();
@@ -1832,8 +1895,8 @@ function pickGroup(m){
 function pkTog(id){ui.pkClosed=ui.pkClosed||{};ui.pkClosed[id]=!ui.pkClosed[id];renderPicks();}
 function renderPkModal(){let el=$("pkModal");if(el){el.style.display="none";el.innerHTML="";}}
 function renderPicks(){
- let arr=matches.filter(m=>!m._dup&&picks.includes(fixtureId(m))&&(!(F.custom||F.matched||F.boostOnly||F.favOnly)||cardOk(m))).sort(defOf("picks").sort==="success"?(a,b)=>bestPct(b)-bestPct(a):(a,b)=>tOf(b)-tOf(a));
- let html=arr.length?arr.map(pickGroup).join(""):'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
+ let arr=matches.filter(m=>!m._dup&&picks.includes(fixtureId(m))&&(curPage!=="picks"||poolAccepts(m,"picks"))&&(!(F.custom||F.matched||F.boostOnly||F.favOnly)||cardOk(m))).sort(defOf("picks").sort==="success"?(a,b)=>bestPct(b)-bestPct(a):(a,b)=>tOf(b)-tOf(a));
+ let html=arr.length?arr.map(m=>curPage==="picks"?matchCard(m):pickGroup(m)).join(""):'<div class="empty">Henüz seçim yok. Maç kartındaki ☆ ile ekleyin.</div>';
  $("pickList").innerHTML=html;$("overviewPicks").innerHTML=html;renderPkModal();
  let am=new Map(arr.map(m=>[fixtureId(m),m])),h=0,n=0,open=0;
  psel.forEach(q=>{let m=am.get(q.id);if(!m)return;let r=pickRes(q,m);if(r===null||r===undefined){open++;return;}n++;if(r)h++;});
@@ -1962,7 +2025,7 @@ function renderPl(){let el=$("plModal");if(!el)return;if(!ui.plOpen){el.style.di
 const UYT=[["fs","MS skor"],["hs","İY skor"],["hr","İYS"],["fr","MS 1X2"],["hfr","İY/MS"],...UAL.map(x=>[x[0],x[1]]),...TYPES.slice(6,15)];
 function uyumRules(){return settings.uyum||(settings.uyum=[]);}
 function customRules(){return settings.customFilters||(settings.customFilters=[]);}
-function savedCustom(){return F.custom?(settings.customFilters||[]).find(rule=>rule.id===F.custom):null;}
+function savedCustom(){return F.custom?(settings.customFilters||[]).find(rule=>rule.id===F.custom&&rule.active!==false):null;}
 function filterRegistry(match){
  const key=match?"matched":"custom",rules=match?uyumRules():customRules();
  const title=match?"Eşleşen Filtre Kaydı":"Özel Filtre Kaydı";
@@ -1978,7 +2041,7 @@ function filterRegistry(match){
  <label title="Güçlendirilmiş"><input type="checkbox" name="boost">⚡</label>
  <label title="Favori"><input type="checkbox" name="fav">★</label></div>
  <div class="row"><input name="name" required placeholder="Filtre adı"><button class="btn btn-acc">Kaydet</button></div></form>
- ${rules.map(rule=>`<div class="pc-mini"><span>${esc(rule.name)}</span><button class="ib" onclick="deleteRegistry('${key}','${rule.id}')">✕</button></div>`).join("")}</details>`;
+ ${rules.map(rule=>`<div class="pc-mini"><span>${esc(rule.name)}</span><button class="chip ${rule.active===false?"dim":"active"}" onclick="toggleRegistry('${key}','${rule.id}')">${rule.active===false?"Pasif":"Aktif"}</button><button class="ib" onclick="deleteRegistry('${key}','${rule.id}')">✕</button></div>`).join("")}</details>`;
 }
 function rememberRegistry(key,open){(ui.registry||={})[key]=open;}
 function saveRegistry(event,key){
@@ -1990,17 +2053,29 @@ function saveRegistry(event,key){
  (key==="matched"?uyumRules():customRules()).push(rule);
  storeSmall();renderTop();renderProtocols();
 }
+function toggleRegistry(key,id){
+ const rule=(key==="matched"?uyumRules():customRules()).find(r=>r.id===id);
+ if(!rule)return;
+ rule.active=rule.active===false;
+ if(!rule.active)for(const page of FPAGES){
+  if(FT[page][key]===id)FT[page][key]="";
+  if(ui.dr[page]?.[key]===id)ui.dr[page][key]="";
+  if(settings.defsP?.[page]?.[key]===id)delete settings.defsP[page][key];
+ }
+ storeSmall();bestCache.clear();renderTop();renderCur();
+}
 function deleteRegistry(key,id){
  const k=key==="matched"?"uyum":"customFilters";
  settings[k]=(settings[k]||[]).filter(rule=>rule.id!==id);
  for(const page of FPAGES){
   if(FT[page][key]===id)FT[page][key]="";
   if(ui.dr[page]?.[key]===id)ui.dr[page][key]="";
+  if(settings.defsP?.[page]?.[key]===id)delete settings.defsP[page][key];
  }
  storeSmall();renderTop();renderCur();
 }
 function uyumFor(m,rule){
- rule=rule||uyumRules().find(r=>r.id===(F.matched||ui.uyumSel));
+ rule=rule||uyumRules().find(r=>r.id===(F.matched||ui.uyumSel)&&r.active!==false);
  if(!rule||rule.league&&leagueOf(m)!==rule.league)return null;
  const family=rule.family||FAMS[rule.p],p=FAMS.indexOf(family),T=tab(m);
  const ns=rule.ns||[rule.a,rule.b],cap=Math.min(capP(T,p),T[168],T[169]);
@@ -2729,13 +2804,12 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  b.classList.add("active");$(b.dataset.page).classList.add("active");let pg=b.dataset.page;viewPage=pg;window.scrollTo(0,0);
  if(!FT[pg]){if(pg==="prefs")renderPrefs();if(pg==="settings")renderCalcStatus();return;}
  let sw=pg!==curPage;if(sw){(ui.exP||(ui.exP={}))[curPage]=ui.exact;ui.exact=pg in ui.exP?ui.exP[pg]:!!(settings.fdef||{}).exact;curPage=pg;F=FT[pg];}
- renderTop();
+ renderTop();renderStatic();
  if((pg!=="picks"||F.custom||F.matched)&&statSig!==sigNow()){refresh().catch(e=>{if(!isStop(e))toast(e.message);});return;} /* sadece pencere/dönem farklıysa yeniden hesap; yoksa kayıtlı sonuç kullanılır */
  renderPage(pg);
 });
 $("moreBtn").onclick=()=>{ui.shown+=40;renderMatches();};
-$("sinceDate").onchange=()=>{poolDraft().since=$("sinceDate").value;};
-$("teamSearch").oninput=()=>{poolDraft().team=$("teamSearch").value;};
+
 
 /* ---------- Veri birleştirme ---------- */
 function upsert(list){
@@ -2760,17 +2834,18 @@ function renderCalcStatus(){
 async function recalcNow(){
  if(busy||genBusy||isFetching||$("btnAuto").disabled)return toast("Zaten çalışıyor");
  if(!matches.length)return toast("Önce maç verisini indir veya yükle");
- const {period,win}=F;
- const windows=[win,...WINS.filter(x=>x!==win)];
+ const period=selectedPeriod(),win=selectedWindow();
+ const periods=period==="auto"?PERIODS.map(row=>row[0]):[period];
+ const windows=win?[win]:WINS;
  busy=true;stopReq=false;jobUI();
  try{
   setBusy("GitHub üretimleri yükleniyor…",0);
   await genFromGitHub(true);
   deltaOK=true;
-  for(const [i,x] of windows.entries()){
+  for(const per of periods)for(const [i,x] of windows.entries()){
    if(stopReq)throw Error("DURDURULDU");
    setBusy("Başarı hesabı "+(i+1)+"/"+windows.length,i/windows.length);
-   await requestStats(period,x,false,false,true,false);
+   await requestStats(per,x,!!settings.recheckHalftime,false,true,false);
   }
   settings.calcAt=Date.now();storeSmall();
   toast("Hesap yenilendi");
@@ -2928,11 +3003,77 @@ function espnToMatches(j){
 async function espnDay(d){let r=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?limit=1000&dates="+ymd(d).replace(/-/g,""),{cache:"no-store"});if(!r.ok)throw Error("ESPN HTTP "+r.status);return espnToMatches(await r.json());}
 /* ---------- API-Football ---------- */
 function apiToMatch(x){return {id:x.fixture.id,date:x.fixture.date,league:(x.league?.country?x.league.country+" · ":"")+(x.league?.name||""),home:x.teams?.home?.name||"",away:x.teams?.away?.name||"",htHome:x.score?.halftime?.home??null,htAway:x.score?.halftime?.away??null,ftHome:x.goals?.home??null,ftAway:x.goals?.away??null,status:x.fixture?.status?.short||"",src:"api"};}
-function saveSettings(){settings.apiKey=$("apiKey").value.trim();settings.apiRange=$("apiRange").value;storeSmall();$("apiStatus").textContent="Kaydedildi.";toast("Ayarlar kaydedildi");}
-function loadSettings(){$("apiKey").value=settings.apiKey||"";$("apiRange").value=settings.apiRange||"1";}
+function saveSettings(){settings.apiKey=$("apiKey").value.trim();settings.apiRange=$("apiRange").value;settings.autoMatchMinutes=intervalMinutes("autoMatchMinutes");settings.autoLiveMinutes=intervalMinutes("autoLiveMinutes");nextAuto={};storeSmall();$("apiStatus").textContent="Kaydedildi.";toast("Ayarlar kaydedildi");}
+function loadSettings(){$("apiKey").value=settings.apiKey||""; $("apiRange").value=settings.apiRange||"1";for(const id of ["autoMatchMinutes","autoLiveMinutes"])$(id).value=settings[id]||0;}
 /* ---------- Otomatik: açılışta bugünün maçları, canlıyken seçilen aralıkla yenileme ---------- */
+function intervalMinutes(id){return Math.max(0,Math.min(1440,Math.floor(Number($(id).value)||0)));}
+let nextAuto={};
+async function autoFetchTick(){
+ if(document.hidden||navigator.onLine===false||isFetching||busy||genBusy||!settings.apiKey)return;
+ const now=Date.now();
+ for(const [key,run] of [["autoMatchMinutes",fetchRecent],["autoLiveMinutes",liveNow]]){
+  const minutes=Number(settings[key]);
+  if(!minutes){delete nextAuto[key];continue;}
+  if(!nextAuto[key])nextAuto[key]=now+minutes*60000;
+  if(now<nextAuto[key])continue;
+  nextAuto[key]=now+minutes*60000;
+  try{await run();}catch(e){console.warn(e);}
+  break;
+ }
+}
+const apiTeamKey=name=>teamKey(name).replace(/\s+/g,"");
+const halfIdentity=m=>[ymd(new Date(m.date)),apiTeamKey(m.home),apiTeamKey(m.away),m.ftHome,m.ftAway].join("|");
+function verifiedHalftime(existing,source){
+ const byKey=new Map(),changes=[];
+ for(const m of source){
+  if(m.status!=="FT"||!hasPart(m,"HT")||m.htHome>m.ftHome||m.htAway>m.ftAway)continue;
+  const k=halfIdentity(m),items=byKey.get(k)||[];
+  items.push(m);byKey.set(k,items);
+ }
+ for(const m of existing){
+  if(!isFinished(m)||hasPart(m,"HT"))continue;
+  const candidates=(byKey.get(halfIdentity(m))||[]).filter(x=>
+   String(x.id)===String(m.id)||norm(leagueOf(x))===norm(leagueOf(m)));
+  if(candidates.length!==1)continue;
+  const hit=candidates[0];
+  if(m.htHome!=null&&m.htHome!==hit.htHome||m.htAway!=null&&m.htAway!==hit.htAway)continue;
+  changes.push({...m,htHome:hit.htHome,htAway:hit.htAway});
+ }
+ return changes;
+}
+async function fillHalftime(){
+ if(!settings.apiKey)return toast("Önce API anahtarını kaydedin");
+ if(isFetching||busy||genBusy)return toast("Zaten çalışıyor");
+ const button=$("btnHalftime"),status=$("halftimeStatus"),missing=uniqFinished.filter(m=>!hasPart(m,"HT"));
+ const scanned=settings.halftimeScanned||={},byDay=new Map();
+ for(const m of missing){
+  const day=ymd(new Date(m.date));
+  if(scanned[day])continue;
+  if(!byDay.has(day))byDay.set(day,[]);
+  byDay.get(day).push(m);
+ }
+ const days=[...byDay.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,6);
+ if(!days.length){status.textContent=missing.length+" eksik skor · Yeni tarih kalmadı";return;}
+ isFetching=true;button.disabled=true;
+ const changes=[];
+ try{
+  for(let i=0;i<days.length;i++){
+   const [day,rows]=days[i];status.textContent=day+" · "+(i+1)+"/"+days.length;
+   try{
+    const source=await apiGet("fixtures?date="+day+"&timezone=Europe%2FIstanbul");
+    changes.push(...verifiedHalftime(rows,source));scanned[day]=1;
+   }catch(error){status.textContent="API: "+error.message;break;}
+   if(i<days.length-1)await new Promise(resolve=>setTimeout(resolve,6500));
+  }
+  settings.halftimeScanned=scanned;
+  if(changes.length){settings.recheckHalftime=Date.now();upsert(changes);await afterDataChange(changes,true);}else storeSmall();
+  status.textContent=changes.length+" doğrulandı · "+(missing.length-changes.length)+" eksik";
+ }finally{isFetching=false;button.disabled=false;}
+}
 async function apiGet(path){
- let r=await(await fetch("https://v3.football.api-sports.io/"+path,{headers:{"x-apisports-key":settings.apiKey}})).json();
+ const response=await fetch("https://v3.football.api-sports.io/"+path,{headers:{"x-apisports-key":settings.apiKey},signal:globalThis.AbortSignal?.timeout?.(15000)});
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const r=await response.json();
  if(r.errors&&Object.keys(r.errors).length)throw Error(Object.values(r.errors).join(" ").slice(0,120));
  return (r.response||[]).map(apiToMatch);
 }
@@ -3020,7 +3161,7 @@ function applyPrefs(){
 }
 function setPref(k,v){settings[k]=v;storeSmall();if(k==="theme")applyTheme(v);if(k==="listN"){LIST_N=v;}if(k==="exK"){exCache.clear();renderAll();}if(k==="fz"||k==="theme"||k==="cardShow"||k==="bestN"||k==="optN"||k==="listN"){applyPrefs();renderCur();}renderPrefs();}
 function togPref(grp,k,def){let g=settings[grp]||(settings[grp]={});g[k]=!(k in g?g[k]:def);storeSmall();applyPrefs();renderTop();renderCur();renderPrefs();}
-function setDefs(k,v){if(k==="win")v=+v;if(k==="sort"&&ui.dtab==="matches")ui.sort=v;if(k==="leagueOn")v=!!+v;let pg=ui.dtab&&ui.dtab!=="all"?ui.dtab:"overview",dp=settings.defsP||(settings.defsP={}),d=dp[pg]||(dp[pg]={});d[k]=v;FT[pg][k]=v;settings.FT=FT;storeSmall();ui.dr={};bestCache.clear();renderTop();if(sigNow()!==statSig)refresh();else renderCur();renderPrefs();}
+function setDefs(k,v){if(k==="win")v=+v;if(k==="sort"&&ui.dtab==="matches"){ui.sort=v;delete poolValues.matches;delete poolDrafts.matches;}if(k==="leagueOn")v=!!+v;let pg=ui.dtab&&ui.dtab!=="all"?ui.dtab:"overview",dp=settings.defsP||(settings.defsP={}),d=dp[pg]||(dp[pg]={});d[k]=v;if(!["custom","matched","status","day"].includes(k))FT[pg][k]=v;settings.FT=FT;storeSmall();ui.dr={};bestCache.clear();renderTop();if(sigNow()!==statSig)refresh();else renderCur();renderPrefs();}
 function shareApp(){let url=location.href.replace(/[#?].*$/,"");if(navigator.share)navigator.share({title:"STS",text:"STS Skor Tahmin Sistemi",url}).catch(()=>{});else{try{navigator.clipboard.writeText(url);}catch(e){}toast("Link kopyalandı: "+url);}}
 function exportSel(){let blob=new Blob([JSON.stringify({kind:"sts-secim",picks,psel,saved,boosts,plist,plists:settings.plists||{},uyum:settings.uyum||[],customFilters:settings.customFilters||[],prefs:{theme:settings.theme,fz:settings.fz,fhide:settings.fhide,filterStates:settings.filterStates,panelDefaults:settings.panelDefaults,ost:settings.ost,fdef:settings.fdef,cardShow:settings.cardShow,bestN:settings.bestN,optN:settings.optN,listN:settings.listN,defs:settings.defs,liveRefresh:settings.liveRefresh}})],{type:"application/json"});
  let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sts-secimler-"+ymd(new Date())+".json";a.click();toast("Seçimler indirildi");}
@@ -3067,6 +3208,9 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
  <div class="card"><h3>Kartta gösterilecekler</h3>${CF.map(([k,l])=>row(l,"",sw(cs[k]!==0&&cs[k]!==false,`togPref('cardShow','${k}',true)`))).join("")}
   ${row("Tam isabet ihtimali: en az kaç protokol aynı skoru vermeli","Önerilen 14 (sızıntısız testte tam skor %12.6, taban %10.9). 1 = her maçta gösterir",seg("exK",[1,8,10,12,14,16],settings.exK||14))}${row("Olası seçenek sayısı","",seg("optN",[1,2,3,4],settings.optN||3))}${row("Kart başına protokol (En iyi N)","",seg("listN",[5,9,12,20],LIST_N))}${row("Genel: En iyi yaklaşan maç sayısı","Genel, kendi filtresine (Tür / Son N / Dönem) göre sıralar",seg("bestN",[3,5,8,10],settings.bestN||5))}</div>
  <div class="card compact-prefs"><h3>Varsayılan filtre</h3>
+ ${["custom","matched"].map(key=>row(key==="custom"?"Özel":"Eşleşen","",sel(key,["",...activeRules(key).map(r=>r.id)],df[key]||"",id=>esc(activeRules(key).find(r=>r.id===id)?.name||"Seç")))).join("")}
+ ${pg==="protocols"?row("Gösterilecek protokol sayısı","",`<input type="number" min="1" max="2000" value="${Number(settings.protocolLimit||100)}" onchange="setPref('protocolLimit',Math.max(1,Math.min(2000,Number(this.value)||100)))">`):""}
+ ${(pg==="matches"||pg==="picks"||pg==="protocols")?[["status","Durum",ST_L],["day","Gün",DAY_L]].map(([key,label,items])=>row(label,"",sel(key,items.map(x=>x[0]),df[key]||(key==="day"?"today":"up"),v=>items.find(x=>x[0]===v)[1]))).join(""):""}
  ${row("Sıralama","",sel("sort",(pg==="protocols"?[["b","Başarı ↓"],["asc","Başarı ↑"],["d","Varsayılan"],["m","Maç"]]:SO_L).map(x=>x[0]),df.sort||(pg==="protocols"?"b":"success"),v=>(pg==="protocols"?{b:"Başarı ↓",asc:"Başarı ↑",d:"Varsayılan",m:"Maç"}:{date:"Tarihe göre",success:"Başarıya göre"})[v]))}<div class="small">Her sekmenin kendi varsayılanı var (Genel, Maçlar, Protokol, Seçimler). Sekmeyi seç, sonra ayarla; Temizle o sekmenin değerlerine döner.</div>
   <div class="seg">${[["overview","Genel"],["matches","Maçlar"],["protocols","Protokol"],["picks","Seçimler"]].map(([k,l])=>`<button class="chip ${(ui.dtab||"overview")===k?"active":""}" onclick="ui.dtab='${k}';renderPrefs()">${l}</button>`).join("")}</div>
   ${row("Tür","",`<button class="dsel pkb" style="width:auto" onclick="pkOpen('dtype')">${esc(TYPE_NAME[df.type||""])} ▾</button>`)}${row("Son N","",sel("win",[0,...WINS],df.win??0,v=>v||"Otomatik"))}${row("Dönem","",sel("period",["auto",...PERIODS.map(p=>p[0])],df.period||"auto",periodLabel))}${row("Mod","",`<div class="seg">${[[1,"Grup"],[0,"Genel"]].map(([v,l])=>`<button class="chip ${(df.leagueOn??FT[ui.dtab&&ui.dtab!=="all"?ui.dtab:"overview"].leagueOn?1:0)===v?"active":""}" onclick="setDefs('leagueOn',${v})">${l}</button>`).join("")}</div>`)}
@@ -3088,6 +3232,7 @@ function renderPrefs(){let el=$("prefsBody");if(!el)return;let h=settings.fhide|
   setTimeout(()=>{if(!matches.length&&!$("btnAuto").disabled)updateMatchData().catch(e=>console.warn(e));},0);
  }
  setTimeout(checkReadyRelease,1500);
+ setInterval(autoFetchTick,15000);
  /* Çevrimdışı açılış + verinin tarayıcı tarafından silinmemesi için kalıcı depolama */
  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
