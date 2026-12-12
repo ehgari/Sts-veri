@@ -1,0 +1,24 @@
+# Veri denetimi (2026-12-11) — sadece ölçüm, kod/veri değiştirilmedi
+
+Kaynak: `data` dalı `sts-data.json` (üretim 2026-12-11 05:25 UTC). Sayılar scriptle gerçek dosyadan hesaplandı.
+
+## Kısa sonuç
+- Toplam **57.343 maç**, 100 grup (lig/kupa), tarih 2022-05-25 → 2026-12-11. Çift kayıt, bozuk skor, İY>MS yok; tarih hatası yok.
+- **Sorun 1 — İY eksik:** maçların **%37,4'ünde (21.461) İY yok**. 17 lig %100 İY'siz: MLS, Arjantin (Liga + Copa), Brezilya A, Meksika, Romanya, Japonya, Polonya, Çin, İsveç, Norveç, Rusya, İsviçre, Danimarka, Avusturya, İrlanda, Finlandiya. Bu liglerde İY/MS, İY skor protokolleri hesaplanamaz. İY'li maç: 35.882.
+- **Sorun 2 — takım başına veri dengesiz:** 1.374 takım adı; medyan 68 maç, en çok 539, en az 1. **484 takımın <10 maçı var**, 539'un <20. Bunlar neredeyse tamamen kupa/UEFA/ESPN tek-seferlik takımlar (ör. 2 de Mayo, Al Ain, AS FAR). 22 ana ligin takımları sağlam: main'deki dosyada (22 lig, 33.978 maç) en az 13, medyan 154, en çok 205; <20 maçlı 14 takım (terfi/düşme: Beveren, Iraklis, Amedspor, Arezzo, Vicenza...). 100+ maçı olan 610 takım var.
+- **Sorun 3 — ad eşleme:** aynı takım farklı yazım (8 kesin çift): Bayern München/FC Bayern München, Shakhtar Donetsk, Crvena Zvezda, Slovan Bratislava, Sturm Graz, Slavia Praha, Al Faisaly/Al-Faisaly SC, Ham-Kam/HamKam. Ayrıca UEFA'da yazım farkı: Jagiellonia/Jagiellonia Bialystok/Białystok (152+1+11), Ferencvaros/Ferencvárosi TC, Rapid Wien/Rapid Vienna/SK Rapid, AEK Athen/AEK Athens, Djurgarden/Djurgårdens IF, Lazio/Lazio Roma. Sonuç: bu takımların geçmişi bölünüyor, "az maç" görünüyor.
+- **Sorun 4 — farklı takım, benzer ad (karışma riski):** Inter (İtalya) / Internacional (Brezilya), Independiente (Arjantin) / Independiente Medellín/Santa Fe..., Deportivo / Deportivo Cali..., Lille / Lillestrom, Kansas / Kansas City, Peru / Perugia. Takım anahtarı (teamKey) tam eşleşme kullanıyorsa sorun yok; kısaltmalı ESPN adları risk (ör. "Deportivo" 2 maç, "Kansas" 1 maç).
+- **Sorun 5 — kadın/erkek karışıklığı gerçek:** 8 kadın grubu var (esp.w.1, mex.w.1, usa.w.usl.1, kadın UEFA elemeleri, kadın hazırlık). Adlarda "(K)/W" yok: **Barcelona, Real Madrid, Sevilla, Valencia, Granada, Ath Madrid, Ath Bilbao, Sociedad, Alaves, Eibar, Tenerife (esp.w.1) ve Guadalajara, Monterrey (mex.w.1)** erkek takımlarıyla aynı ada sahip; kadın maçları erkek geçmişine karışıyor olabilir (tek tek 1-8 maç; küçük ama gerçek). Ayrıca U17/U21 takımları ("Chelsea U21", "Brazil U17") ayrı adlı, karışmıyor; ama "Brazil" gibi milli takım adı hem kadın hazırlık hem diğer grupta.
+- **Tarih boşluğu:** 7 günden uzun boşluk yok (tek: 2026-06-01→06-12, 11 gün). Düşük aylar normal yaz arası: 2026-06: 52, 2026-07: 281 (2025-06: 217, 2024-06: 329).
+
+## Ayrıntı
+### Lig bazında maç / İY yok (en büyükler)
+EC 2463·E1 2448·MLS 2422 (İY %100 yok)·E3 2421·E2 2412·Arjantin Liga 2150 (%100 yok)·SP2 2035·Brezilya A 1821 (%100 yok)·I2 1680·SP1 1672·E0 1660·I1 1660·Meksika 1521 (%100 yok)·F2 1497·T1 1496 (%2 İY yok)·Romanya 1425 (%100)·Japonya 1416 (%100)·F1 1415·Polonya 1375 (%100)·N1 1358·B1 1358·D2 1350·P1 1340·D1 1332·Çin 1266 (%100)·İsveç 1130 (%100)·Norveç 1129 (%100)·G1 1038·SC0 1013·Rusya 988 (%100)·İsviçre 965 (%100)·Danimarka 868 (%100)·Avusturya 859 (%100)·İrlanda 817 (%100)·Finlandiya 810 (%100)·SC2 804·SC1 803·SC3 799·UCL 588·UEL 437·Conference 391. Kalan ~60 grup ESPN'den, 1-60 maç. Tam liste `data` dalı `coverage.txt`.
+### Skor kalitesi
+MS skoru eksik: 0. İY'nin yalnız bir tarafı eksik: 0. MS>12 gol: 0. İY>MS: 0. Aynı gün+takım çifti: 0. Aynı çift ±1 gün: 0.
+### Ev / deplasman ayrı (kullanıcı sorusu)
+Veri her maçta ev ve deplasman takımını ayrı tutuyor, yani evde/depte ayrı sayım var. Takım başına evde maç: min 0, medyan 34, max 266; depte: min 0, medyan 34, max 273 (176 takımın hiç ev, 173'ünün hiç dep maçı yok = tek maçlık kupa takımları). 100+ maçlı 610 takımda evde medyan 81 (min 50), depte medyan 81 (min 51).
+Uygulama bunu kullanıyor (index.html): ana protokol 1E = ev takımının EVDEKİ son n maçı, 2D = dep takımının DEPTEKİ son n maçı (satır 857); veri harfleri EK/DK (ev evde, dep depte), EKT/DKT (aynı turnuva), AK karşılıklı aynı düzen (satır 1101, 1235-1237); M/X (Maher) setinde ev golü = ev takımı evdeki atak × dep takımı depteki savunma (satır 517-519); ev evde/dep depte <3 maçsa tahmin üretilmiyor (satır 576); ayrıca EZ/DZ (ev takımı depte, dep takımı evde) kaynak listeleri var (satır 1509). Kartta "Eksik veri: Ev x/n · Dep y/n" uyarısı var (satır 901).
+### Diğer notlar
+- `main` dalındaki `sts-data.json` eski/küçük (33.978 maç, 22 lig, 2022-07→2026-12-07); asıl veri `data` dalında (57.343). Hangisinin uygulamaya yüklendiği bu denetimde doğrulanmadı.
+- Yaklaşık takım eşleştirmesi basit normalleştirme + önek karşılaştırmasıyla yapıldı; liste kesin değil, tam ad-eşleme tablosu ayrı iş.
