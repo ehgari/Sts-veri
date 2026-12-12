@@ -119,7 +119,8 @@ def main():
                     up.append([r["Date"], r.get("Time") or "", r["Div"], r["HomeTeam"].strip(), r["AwayTeam"].strip()])
         except Exception as e:
             log.append(f"fixtures: HATA {e}")
-    log.append(f"Football Charts (Devetak, CC BY 4.0): {apply_halftime_repairs(rows)} ilk yarı skoru · https://doi.org/10.5281/zenodo.23348754")
+    halftime_repairs = apply_halftime_repairs(rows)
+    log.append(f"Football Charts (Devetak, CC BY 4.0): {halftime_repairs} ilk yarı skoru · https://doi.org/10.5281/zenodo.23348754")
     # Kapsam özeti (uygulamada ve raporda gösterilir)
     cov = {}
     for r in rows:
@@ -127,7 +128,7 @@ def main():
     out = {"format": "sts-fd-1", "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "cols": ["date","time","div","home","away","htHome","htAway","ftHome","ftAway"],
            "rows": rows, "fixtures": up, "coverage": {"groups": len(cov), "matches": len(rows),
-           "withHT": sum(c[1] for c in cov.values()), "noHT": sorted(g for g, c in cov.items() if c[1] == 0)}}
+           "withHT": sum(c[1] for c in cov.values()), "halftimeRepairs": halftime_repairs, "noHT": sorted(g for g, c in cov.items() if c[1] == 0)}}
     with open("sts-data.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     with open("coverage.txt", "w", encoding="utf-8") as f:
