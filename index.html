@@ -3041,10 +3041,41 @@ function verifiedHalftime(existing,source){
  }
  return changes;
 }
+async function applyArchivedHalftime(){
+ if(navigator.onLine===false)return 0;
+ try{
+  const response=await fetch("./halftime-repairs.json",{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(10000)});
+  if(!response.ok)return 0;
+  const pack=await response.json();
+  if(!Array.isArray(pack.rows))return 0;
+  const matchKey=m=>halfIdentity(m)+"|"+norm(leagueOf(m));
+  const index=new Map(fdPackToMatches(pack).map(m=>[matchKey(m),m]));
+  const changes=[];
+  for(const m of matches){
+   if(!isFinished(m)||hasPart(m,"HT"))continue;
+   const fixed=index.get(matchKey(m));
+   if(!fixed||!hasPart(fixed,"HT")||m.htHome!=null&&m.htHome!==fixed.htHome||m.htAway!=null&&m.htAway!==fixed.htAway)continue;
+   changes.push({...m,htHome:fixed.htHome,htAway:fixed.htAway});
+  }
+  if(changes.length){
+   settings.recheckHalftime=Date.now();
+   upsert(changes);await afterDataChange(changes,true);
+  }
+  return changes.length;
+ }catch(error){console.warn("İlk yarı arşivi:",error);return 0;}
+}
 async function fillHalftime(){
- if(!settings.apiKey)return toast("Önce API anahtarını kaydedin");
  if(isFetching||busy||genBusy)return toast("Zaten çalışıyor");
  const button=$("btnHalftime"),status=$("halftimeStatus");
+ isFetching=true;button.disabled=true;
+ status.textContent="Geçmiş skor arşivi denetleniyor…";
+ let archiveCount;
+ try{archiveCount=await applyArchivedHalftime();}finally{isFetching=false;button.disabled=false;}
+ if(archiveCount){
+  status.textContent=archiveCount.toLocaleString("tr-TR")+" ilk yarı skoru arşivden eklendi · 0 API isteği";
+  return;
+ }
+ if(!settings.apiKey){status.textContent="Arşivde eklenecek skor kalmadı. API anahtarı kayıtlı değil.";return;}
  const missing=uniqFinished.filter(m=>!hasPart(m,"HT")&&Number.isFinite(tOf(m)));
  const attempts=settings.halftimeAttempts||={},byDay=new Map(),today=halftimeDay(new Date());
  const savedRange=settings.halftimeFreeRange;
