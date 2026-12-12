@@ -505,8 +505,20 @@ function dedupeMatches(list){
  for(const m of order){
   let d=dayKey(tOf(m)),keep=null;
   for(let o=-1;o<=1&&!keep;o++){let arr=byDay.get(d+o);if(!arr)continue;
-   for(const k of arr){if(k.src===m.src)continue;if(sameMatch(k,m)){keep=k;break;}}}
-  if(!keep){let arr=byDay.get(d);if(!arr)byDay.set(d,arr=[]);arr.push(m);continue;}
+   for(const [source,group] of arr){
+    if(source===m.src)continue;
+    for(const k of group){if(sameMatch(k,m)){keep=k;break;}}
+    if(keep)break;
+   }
+  }
+  if(!keep){
+   let groups=byDay.get(d);
+   if(!groups)byDay.set(d,groups=[]);
+   const last=groups[groups.length-1];
+   if(last&&last[0]===m.src)last[1].push(m);
+   else groups.push([m.src,[m]]);
+   continue;
+  }
   if(isFinished(m)&&!["NS","TBD"].includes(keep.status)){if(keep.htHome==null&&m.htHome!=null){keep.htHome=m.htHome;keep.htAway=m.htAway;}
    if(keep.ftHome==null&&!isLive(keep)){keep.ftHome=m.ftHome;keep.ftAway=m.ftAway;}}
   m._dup=true;
@@ -2892,7 +2904,8 @@ async function afterDataChange(changed,full){
 function renderCalcStatus(){
  const el=$("calcStatus");if(!el)return;
  const count=(statInfo?.count||0).toLocaleString("tr-TR");
- const at=settings.calcAt?formatDateTime(new Date(settings.calcAt).toISOString()):"Henüz hesaplanmadı";
+ const date=new Date(settings.calcAt||NaN);
+ const at=Number.isFinite(date.getTime())?formatDateTime(date.toISOString()):"Henüz hesaplanmadı";
  el.textContent=`Son hesap: ${at} · ${count} biten maç`;
 }
 async function calculateOffline(){
@@ -2929,18 +2942,27 @@ async function recalcNow(){
 }
 function clean(m){let o={};for(const k in m)if(k[0]!=="_")o[k]=m[k];return o;}
 async function prepare(){
+ $("statTotal").textContent=matches.length.toLocaleString("tr-TR");
  setBusy("Yerel maçlar açılıyor…",0);
- await tick();
- parseAliases();
- const sig=(settings.dataVer||0)+"|"+matches.length;
- let savedAliases;try{savedAliases=await IDB.kget("auto-alias-v1");}catch(e){}
- if(savedAliases?.sig===sig&&Array.isArray(savedAliases.entries))autoAlias=new Map(savedAliases.entries);
- else{
-  buildAutoAlias();
-  try{await IDB.kset("auto-alias-v1",{sig,entries:[...autoAlias]});}catch(e){}
+ await new Promise(resolve=>setTimeout(resolve,0));
+ try{
+  parseAliases();
+  const sig=(settings.dataVer||0)+"|"+matches.length;
+  let savedAliases;
+  try{savedAliases=await Promise.race([IDB.kget("auto-alias-v1"),new Promise(resolve=>setTimeout(resolve,1200))]);}catch(e){}
+  if(savedAliases?.sig===sig&&Array.isArray(savedAliases.entries))autoAlias=new Map(savedAliases.entries);
+  else{
+   buildAutoAlias();
+   IDB.kset("auto-alias-v1",{sig,entries:[...autoAlias]}).catch(console.warn);
+  }
+  setBusy("Maçlar dizinleniyor…",0);
+  await new Promise(resolve=>setTimeout(resolve,0));
+  buildIndex();
+  finishStats();renderAll();
+ }catch(error){
+  setBusy("Yerel maçlar hazırlanamadı: "+error.message,0);
+  throw error;
  }
- buildIndex();
- finishStats();renderAll();
  await tick();await computeStats();renderAll();
 }
 
