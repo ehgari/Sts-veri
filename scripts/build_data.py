@@ -54,6 +54,22 @@ def rows_from_zip(data):
                 out.append([d, r.get("Time") or "", r.get("Div") or div, h.strip(), a.strip(), hh, ha, fh, fa])
     return out
 
+def apply_halftime_repairs(rows):
+    path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "halftime-repairs.json")
+    if not os.path.isfile(path):
+        return 0
+    with open(path, encoding="utf-8") as source:
+        repairs = json.load(source)["rows"]
+    key = lambda r: (r[0], r[2], r[3], r[4], r[7], r[8])
+    fixes = {key(r): tuple(r[5:7]) for r in repairs}
+    updated = 0
+    for row in rows:
+        patch = fixes.get(key(row))
+        if patch and None in row[5:7] and all(current is None or current == value for current, value in zip(row[5:7], patch)):
+            row[5:7] = patch
+            updated += 1
+    return updated
+
 def main():
     local = sys.argv[sys.argv.index("--local")+1] if "--local" in sys.argv else None
     rows, log = [], []
@@ -103,6 +119,7 @@ def main():
                     up.append([r["Date"], r.get("Time") or "", r["Div"], r["HomeTeam"].strip(), r["AwayTeam"].strip()])
         except Exception as e:
             log.append(f"fixtures: HATA {e}")
+    log.append(f"Football Charts (Devetak, CC BY 4.0): {apply_halftime_repairs(rows)} ilk yarı skoru · https://doi.org/10.5281/zenodo.23348754")
     # Kapsam özeti (uygulamada ve raporda gösterilir)
     cov = {}
     for r in rows:
