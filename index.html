@@ -342,11 +342,11 @@ const DEFAULT_DATA_URL="https://raw.githubusercontent.com/ehgari/sts-veri/data/s
 const PERIODS=[["10w","10 hafta",70],["1y","1 yıl",365],["2y","2 yıl",730],["4y","4 yıl",1461]];
 const FDEF={win:0,period:"auto",leagueOn:true,type:"",protoLeague:"",best:false},FPAGES=["overview","matches","protocols","picks"];let FT=settings.FT||{};FPAGES.forEach(pg=>FT[pg]=Object.assign({},FDEF,FT[pg]||{}));let curPage="overview",F=FT.overview;
 if(!settings.firstRun)settings.firstRun=Date.now();
-/* 13.0: yeni protokol seti (1-9 sabit + üreteçler), pencere 3-9 (varsayılan 9) */
-if(!settings.v13){settings.v13=1;FPAGES.forEach(pg=>{FT[pg].win=9;FT[pg].best=false;});settings.FT=FT;
+/* 13.0: eski protokol kodlarını taşı. */
+if(!settings.v13){settings.v13=1;settings.FT=FT;
  const ok=b=>/^(1E|2D|3ET|4TD|5ED|6ETD|71EO2D|83TO4D|9EOD)([1-9]|10)$/.test(b);saved=saved.filter(ok);for(const k in boosts)if(!ok(k))delete boosts[k];
  Object.keys(localStorage).forEach(k=>{if(/^STS_SC_|^STS_SCAN|^STS_STATS_V10/.test(k))localStorage.removeItem(k);});}
-{let ty=["","hr","fr","h25","o35","u05","r11","r01","r21","r20","r00","r10","r12","r02","r22","hs","fs","hfs","hfr"].includes(F.type)?F.type:"";FPAGES.forEach(pg=>{FT[pg].type=ty;FT[pg].win=Math.min(9,Math.max(3,FT[pg].win||9));});}
+{let ty=["","hr","fr","h25","o35","u05","r11","r01","r21","r20","r00","r10","r12","r02","r22","hs","fs","hfs","hfr"].includes(F.type)?F.type:"";FPAGES.forEach(pg=>{FT[pg].type=ty;});}
 /* 14.0: filtreler varsayılan "Tümü" (tür seçilmemiş) */
 if(!settings.v145t){settings.v145t=1;FPAGES.forEach(pg=>FT[pg].type="");settings.FT=FT;} /* 14.6: Tümü artık bütün türlerin en yüksek başarılısı; tür filtresi her ekranda bir kez Tümü'ye döner */
 /* 14.1: "En iyi" ve "Önerilen" kaldırıldı */
@@ -357,11 +357,22 @@ if(!settings.v142){settings.v142=1;FPAGES.forEach(pg=>Object.assign(FT[pg],{type
 if(!settings.v164){settings.v164=1;FPAGES.forEach(pg=>FT[pg].leagueOn=true);settings.FT=FT;}
 if(!settings.apiRange)settings.apiRange="1";
 if(!settings.dataVer)settings.dataVer=1;
+applyWindowPreferences(settings,FT);
 
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function storeSmall(){
  localStorage.setItem(PICKKEY,JSON.stringify(picks));localStorage.setItem(PSELKEY,JSON.stringify(psel));localStorage.setItem(SAVEKEY,JSON.stringify(saved));
  localStorage.setItem(SETTINGSKEY,JSON.stringify(settings));localStorage.setItem(BOOSTKEY,JSON.stringify(boosts));
+}
+function applyWindowPreferences(prefs,filters){
+ const legacy=!prefs.windowAutoV1;
+ for(const page of FPAGES){
+  const win=Number(filters[page].win);
+  const fallback=Number(prefs.defsP?.[page]?.win??prefs.defs?.win??0);
+  filters[page].win=Number.isInteger(win)&&win>=1&&win<=10&&!(legacy&&win===9&&fallback===0)?win:0;
+ }
+ prefs.FT=filters;
+ if(legacy){prefs.windowAutoV1=1;storeSmall();}
 }
 /* v185: eski sürümlerden kalan, kapalı özetin arkasında görünmeden protokol listesini sıfırlayan aile filtresini bir kez temizle. */
 if(!settings.protocolFamilyFilterV185){settings.psel=[];settings.protocolFamilyFilterV185=1;storeSmall();}
@@ -3251,6 +3262,12 @@ async function exportData(){
 async function restoreBackup(d){
  picks=d.picks||picks;psel=Array.isArray(d.psel)?d.psel:psel;saved=d.saved||saved;boosts=d.boosts||boosts;
  let key=settings.apiKey;settings={...settings,...(d.settings||{})};if(key)settings.apiKey=key;
+ if(d.settings?.FT){
+  const restored=Object.fromEntries(FPAGES.map(page=>[page,{...FDEF,...d.settings.FT[page]}]));
+  settings.windowAutoV1=d.settings.windowAutoV1;
+  applyWindowPreferences(settings,restored);
+  FT=restored;F=FT[curPage];ui.dr={};
+ }
  if(!d.settings?.protocolFamilyFilterV185||!Array.isArray(settings.psel))settings.psel=[];
  settings.protocolFamilyFilterV185=1;
  await IDB.clear();await clearStatCache();matches=[];
