@@ -1867,6 +1867,7 @@ async function refreshProtocolMeasurements(){
   }
  }finally{protocolMeasurementPending.delete(key);}
 }
+const DATA_PROTOCOLS={EK:"Ev takımı, kendi konumu (evde)",DK:"Deplasman takımı, kendi konumu (deplasmanda)",EKT:"EK, sadece aynı turnuva",DKT:"DK, sadece aynı turnuva",AK:"Aralarındaki maçlar, aynı düzen",AKT:"AK, sadece aynı turnuva",EKDK:"EK ve DK birlikte",EKTDKT:"EKT ve DKT birlikte",HEP:"Hepsi: ev, deplasman ve aralarındaki",HEPO:"Hepsi, O hesabıyla"};
 function renderProtocols(){
  let rows=visibleProtocolRows(),LIM=Number(settings.protocolLimit||100),green=true;ui.sec=ui.sec||{};ui.ss=ui.ss||{};
  const card=row=>row.context?inStatContext(row.context,()=>drawCard(row)):drawCard(row);
@@ -1896,7 +1897,7 @@ function renderProtocols(){
   const top=measured.reduce((max,x)=>Math.max(max,x.r.pct),0);
   return `<div class="pc-mini"><span>${esc(g)}</span><span class="muted">${main} ana · ${entries.length-main} alt · ${measured.length} ölçülen${measured.length?" · En yüksek %"+top.toFixed(1):""}</span></div>`;
  }).join("");
- const VER={EK:"Ev takımı, kendi konumu (evde)",DK:"Deplasman takımı, kendi konumu (deplasmanda)",EKT:"EK, sadece aynı turnuva",DKT:"DK, sadece aynı turnuva",AK:"Aralarındaki maçlar, aynı düzen",AKT:"AK, sadece aynı turnuva",EKDK:"EK ve DK birlikte",EKTDKT:"EKT ve DKT birlikte",HEP:"Hepsi: ev, deplasman ve aralarındaki",HEPO:"Hepsi, O hesabıyla"};
+ const VER=DATA_PROTOCOLS;
  let body=(ui.scope==="boost"&&rows.length?`<button class="btn btn-red" style="margin-bottom:8px" onclick="resetBoost()">Tüm güçlendirmeleri sıfırla</button>`:"")+
   (rows.length?sec("Üreteçler",GENS.length,mini,"gen")+sec("Ana protokoller (üreteç ürünleri)",gens.filter(x=>!isAlt1(x.b)).length+"/"+totalMain,()=>lim(gens.filter(x=>!isAlt1(x.b)),"alt"),"alt")+sec("Alt protokoller (koşullu: lig, uyum, dönem; UY-DA destek uyumu)",gens.filter(x=>isAlt1(x.b)).length+"/"+totalAlt,()=>lim(gens.filter(x=>isAlt1(x.b)),"alt2"),"alt2")
    +sec("Hesaplama kartları (ana protokoller)",fams.length+"/"+FAMS.length,()=>lim(fams,"fam"),"fam")
@@ -2077,33 +2078,58 @@ function plDelNamed(n){delete plNamed()[n];storeSmall();renderPl();}
 function plRemove(i){plist.splice(i,1);plSave();bestCache.clear();renderAll();renderPl();}
 function plOpen(scope){ui.plOpen=true;ui.plMode=scope==="saved"?"saved":"boost";renderPl();}
 
-/* Protokol bilgi ekranı: sadece kod ve docs/DEVIR.md'de yazanlar */
-function infoOpen(){let el=$("plModal");if(!el)return;
- const row=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`,H=x=>`<h4 style="margin:14px 0 4px;color:var(--acc2)">${x}</h4>`;
- const fam=FAMS.map(f=>row(esc(pn(f+"9").replace(/9/,"n")),esc((DESC[f]||"").replace(/\{n\}/g,"n")))).join("");
- const gen=[["TİT / TİTD","Tam isabet takibi: yakın dönemde tam skoru tutan protokolleri izler (TİTD = sadece son 10 hafta). Sadece Action'da."],["OEN / XEN / LEN / ŞEN","EN: kendi hesap ailesinden en iyi en fazla 10 protokolün düz ortalaması."],["OFLT / XFLT / LFLT / ŞFLT","FLT: maçın durumuna göre her tür için en başarılı protokolü seçer."],["UYO / UYX","UY: protokoller aynı sonucu verince birleştirir (uyum). UY-DA: başarılı alt protokoller aynı sonucu verince yeni ana protokol."],["KRM","Poisson yığınlama (karma); pencere uyumu ve kart uyumu çeşitleri."],["DN / DA / DNDA","DN ağırlıklı denklem, DA küçük ağaç toplamı, DNDA ikisinin sıra ortalaması (keşif)."],["AĞ / AĞK","Birlikte doğru sonuç veren etkenlerden düğüm-bağ ağı; AĞK küçük kesişim kümesi."],["AĞN","Etken sayısı sınırsız ağ büyütme; çıktılar sonraki turda girdi, iyileşme bitince durur."],["KŞ","Koşul kuralları (2-4 koşullu kesişim; 0-0 için lig eşiği)."],["ZN","Zincir: en ilişkili hücrelerin kaçı aynı yönde eşik üstü."],["ÖZ","Her tür × sonuç için tüm pozitif maçlardan lojistik denklem (zayıfsa 'zayıf' işaretli ama üretilir)."],["KOMB","Etken hücrelerini 1-2-3'lü kesişimlere genişletir, eğitim dışı dönemde doğrular; 1 etken = ana, 2-3 etken = alt protokol."],["DÖN","2/1, 1/2, İY/MS 0/0 ve İY 0.5 Alt için dönüşüm üreteci."]].map(([a,b])=>row(a,b)).join("");
- el.innerHTML=`<div class="pkh"><b>ⓘ Kod ve başarı tanımları (sabit sistem)</b><button class="chip" onclick="infoClose()">✕ Kapat</button></div><div class="desc" style="font-size:13px;line-height:1.5">
- ${H("1. Başarı oranları ve sıralama (her sekmede aynı)")}
- <table>${row("Kendi başarısı","Tek protokolün, kartın denklemine uygun sonucu verdiği maçlardaki isabeti. Kartta <i>Kendi %X · tutan/maç</i> yazar. İleri test (dönemin son yarısı) yeterliyse (≥"+MIN_N+" maç) o, yoksa tüm dönem; az maçta türün ortalamasına büzülür, böylece 5 maçta %50 ile 200 maçta %19 aynı ölçüyle kıyaslanır. Maç sayısı hep yanında yazar; "+MIN_N+" maçtan azsa 'az veri'.")}
- ${row("Toplam başarısı","O maçta AYNI sonucu veren tüm protokollerin birleşik isabeti (sağ üstteki yeşil %X). Tek protokol varsa toplam = kendi başarısı.")}
- ${row("Sıralama","Toplam başarıya göredir (kartlar, En iyi 5, Maç Havuzu, Seçimlerim, maç detayındaki protokol listesi). Eşitlikte kendi başarısı, sonra maç sayısı. Tür=Tümü’nde kart, tür başına öne çıkan tahminlerden en yüksek toplam yüzdeyi gösterir. Protokol sekmesinde maç olmadığı için kendi başarısına göre sıralanır; "+MIN_N+" maçtan azı en alta düşer ve 'en iyi' özetlerine girmez.")}</table>
- ${H("2. Veri alanları (16)")}
- <p>Son 10 maç. Harfler: <b>E</b> ev takımı · <b>D</b> deplasman takımı · <b>A</b> aralarındaki maçlar; <b>K</b> kendi konumu (ev evde, dep depte) · <b>Z</b> zıt konum · <b>G</b> genel; sonuna <b>T</b> = sadece aynı turnuva.</p>
- <table>${["EK","DK","EZ","DZ","EG","DG","AK","AG"].map(k=>row(k+" / "+k+"T",({EK:"Ev takımı evde",DK:"Dep takımı depte",EZ:"Ev takımı deplasmanda",DZ:"Dep takımı evde",EG:"Ev takımı, tüm maçları",DG:"Dep takımı, tüm maçları",AK:"Karşılıklı, aynı ev/dep düzeni",AG:"Karşılıklı, her düzen"})[k]+(k==="EK"||k==="DK"||k==="AK"?" (uygulamada kullanılan)":""))).join("")}${row("EKDK / HEP","EK+DK birlikte / hepsinin ortalaması")}</table>
- ${H("3. Hesap protokolleri (hesap kartları)")}
- <p>Kod sırası hesap harfi, N ve veri kapsamıdır. Örnek O7EKDK. İY ve MS ayrı hesaplanır. X ve L, atak × rakip savunması çarpımını kendi lig golü ortalamasına böler. X ailesinde rakibe göre düzeltme ilgili bileşende uygulanır. Ş ailesi çarpımın karekökünü kullanır. Hesap kartlarında N 1–10 arasındadır. Seçilen N kadar uygun maç yoksa kart, yeterli geçmiş bulunduğunda daha küçük bir N kullanabilir. Bir tarafın uygun ev veya deplasman maç sayısı seçilen N ile 3’ün küçüğünden azsa kart tahmin üretmez.</p>
- <table>${fam}</table>
- ${H("4. Ana protokol · protokol · alt protokol (kod numarası)")}
- <table>${row("Ana protokol","Tüm veride başarılı; hesap kartı ya da üretecin geniş ürünü. Kod: <code>ÜRETEÇ-ANA-TÜR.no</code> örn. <code>ZN-O7EKDK-MS1.3</code>, <code>OEN-O7EKDK-MS1.2</code>.")}
- ${row("Alt protokol","Bir filtre/lig/dönemde başarılı. Kod: ana protokol kodu + <code>+koşul</code> (örn. <code>…+LG1a2b</code> lig, <code>+ULS</code> uluslararası, <code>+UYM2</code> en az 2 uyum, <code>+D2606</code> dönem). UY-DA2/3/4 = başarılı alt protokollerin uyumu.")}
- ${row("Kod sonu .no","Aynı üretecin aynı tür/sonuç için ürettiği ürünün sıra numarası; 'tür' kısaltması: MS, İYS, İYMS, MS3.5Ü, İYskor, MSskor… Sonuç: 1/X/2, 2/1, 0-0, 2-1…")}
- ${row("Kodun anlamı bulunamazsa","tanım yok demektir; bu pencereye eklenir.")}</table>
- ${H("5. Üreteçler")}
- <table>${gen}</table>
- ${H("6. Ana üreteç")}
- <p>Hangi üretecin hangi türe ve kaç tur çalışacağını yönetir: ÖZ → AĞN döngüsü, çıktılar sonraki turun girdisi; zayıf türlere (0-0, 2/1, 1/2, skorlar, 0.5 alt) daha çok tur; yeni veride iyileşme bitince o tür durur. KOMB'u da kapsar. Hiçbir ürün silinmez; geçemeyen 'zayıf' işaretlenir ve sıralamada geriye düşer.</p>
+/* Protokol bilgi ekranı */
+function infoOpen(){
+ const el=$("plModal");if(!el)return;
+ const row=(label,description)=>`<tr><td><b>${esc(label)}</b></td><td>${esc(description)}</td></tr>`;
+ const section=(title,rows)=>`<h4 style="margin:14px 0 4px;color:var(--acc2)">${esc(title)}</h4><table>${rows.map(([a,b])=>row(a,b)).join("")}</table>`;
+ const families=FAMS.map(f=>[famName(f,"n"),DESC[f].replaceAll("{n}","n")]);
+ const generators=[
+  ["TİT / TİTD","Geçmiş kalıpta gereken sayıda tam isabet varsa ilgili skor tahminini önerir. TİTD dönemsel üründür."],
+  ["OEN / LEN / ŞEN","Seçilen en fazla 10 üyenin o maçta mevcut skor tahminlerini ortalar."],
+  ["XEN","Seçilen en fazla 10 üyenin uygun X bileşenleriyle çapraz hesap yapar."],
+  ["OFLT / XFLT / LFLT / ŞFLT","Maçın form ve gol durumuna uyan hücreden ilgili hesap ailesinin protokolünü ve N değerini seçer."],
+  ["UYO / UYX","Uyuşan protokollerin skor tahminlerini UYO ortalamayla, UYX çapraz hesapla birleştirir."],
+  ["KRM","Poisson modeliyle skor tahmini veya iki pencere ya da iki kart aynı MS skorunu verdiğinde uyum tahmini üretir."],
+  ["DN / DA / DNDA","Denklem, küçük karar ağacı ve bu iki yaklaşımın birleşimiyle etkenlerden kural çıkarır."],
+  ["AĞ / AĞK / AĞN","Birlikte çalışan etkenlerden ağ veya kesişim kuralları oluşturur. AĞN, mevcut ürünlerden de yararlanarak ağı genişletir."],
+  ["KŞ","Birden fazla etkenin birlikte sağlanmasına dayalı koşul kuralları üretir."],
+  ["ZN","Aynı yönde eşiği geçen etkenleri zincir kuralında birleştirir."],
+  ["UY","Uyuşan protokolleri veya alt koşulları bir araya getirir."],
+  ["ÖZ","Tür ve sonuç başına lojistik denklem kurar. Hesaplanan olasılık ürünün eşiğine ulaşınca tahmin verir."],
+  ["KOMB","Bir, iki veya üç etkenli kuralları eğitim dışı maçlarda doğrular. Tek etkenli ürün ana, çok etkenli ürün alt protokol olarak kaydedilir."],
+  ["DÖN","GitHub’daki ayrı dönüşüm üretimi 2/1, 1/2, İY/MS 0/0 ve İY 0.5 Alt sonuçlarını tarar."]
+ ];
+ el.innerHTML=`<div class="pkh"><b>Protokol ve başarı bilgisi</b><button class="chip" onclick="infoClose()">✕ Kapat</button></div><div class="desc" style="font-size:13px;line-height:1.5">
+ ${section("1. Başarı oranları ve sıralama",[
+  ["Kendi başarısı","Maç kartında protokolün ilgili tahminine ait geçmiş isabet kestirimi, Protokol sekmesinde ise protokolün seçili tür ve kapsamdaki isabet kestirimi gösterilir. Yeterli ileri test verisi olduğunda o bölüm, aksi hâlde tüm dönem kullanılır. Tutan ve denenen sayıları ham adettir."],
+  ["Toplam başarı","Maçta aynı sonucu öneren protokollerin tutan ve denenen sayımları birleştirilir. İleri testte en az "+MIN_N+" sayım varsa bu bölüm kullanılır ve yüzde tür ortalamasına yaklaştırılır. Bir maç, birden fazla protokolün sayımına girebilir."],
+  ["Genel / Grup","Genel, tüm ligleri kullanır. Grup, maçın ligini esas alır ve karttaki tek protokol kestiriminde lig verisi yetersizse genel veriden yararlanır."],
+  ["Sıralama","Yaklaşan maçlar ve başarıya göre sıralanan maçlar, kartın gösterilen başarı yüzdesine göre dizilir. Protokol sekmesinde Başarı, Varsayılan ve Maç sıralamaları bulunur. Sabit N’de başarı puanına güçlendirme eklenebilir."],
+  ["Son N otomatik","Son N şartı uygulanmaz. Hazır veya kayıtlı ölçümü bulunan N değerleri diğer seçili filtrelerle karşılaştırılır. Kullanılan N, kartın kodunda veya açıklamasında görülebilir."],
+  ["İY ve MS","İYS + MS veya İY + MS skor kartında İY ve MS yüzdeleri ayrı gösterilebilir."]
+ ])}
+ ${section("2. Veri protokolleri",Object.entries(DATA_PROTOCOLS))}
+ ${section("3. Hesap protokolleri",[
+  ["Kod ve pencere","O7EKDK örneğinde O hesap ailesi, 7 maç sayısı, EKDK veri kapsamıdır. Sabit hesap kartları 1–10 maç penceresini destekler. Uygun geçmiş sınırlıysa maç kartı daha küçük bir pencere kullanabilir."],
+  ["İY ve MS hesabı","İY ve MS ayrı hesaplanır. X ve L’de ev golü ev atağı × deplasman savunması ÷ lig ev golü ortalamasıdır. Deplasman golünde deplasman atağı, ev savunması ve lig deplasman golü ortalaması kullanılır. Ş ailesi çarpımın karekökünü alır."],
+  ...families
+ ])}
+ ${section("4. Ana ve alt protokol kodları",[
+  ["Hesap kartı","Hesap ailesi + maç sayısı + veri kapsamı. Örnek O7EKDK."],
+  ["Ana ürün","Bir üretecin temel tahmini. Kod biçimi üretece göre değişir. Bazı ürünler kendi eşiği veya tahmin türü için koşul içerir."],
+  ["Alt ürün","Lig, dönem, uyum veya etken koşuluyla çalışan ürün. Koşul, ürüne göre kodda veya kart açıklamasında gösterilir."],
+  [".no","Bu biçimi kullanan üreteçlerde aynı kod ailesi ve hedef içindeki ürün sıra numarasıdır."]
+ ])}
+ ${section("5. Üreteçler",generators)}
+ ${section("6. GitHub üretimi ve uygulamadaki hesap",[
+  ["Ana üretim","GitHub’daki ana üretim, ÖZ kalibrasyonu ve AĞN turlarını çalıştırır. Tür bazında ilerlemeyi değerlendirir, KOMB taraması ile hazır ölçüm paketini ayrı adımlarda üretir."],
+  ["Hazır ölçüm","İnternet varken uygulama GitHub’da yayımlanmış ölçüm paketini alabilir."],
+  ["Çevrimdışı hesap","Telefondaki maçları mevcut protokollerle ölçer. Sonuç yerelde tutulur ve uygulama yedeğine dahil edilebilir."]
+ ])}
  </div>`;
- el.style.display="block";}
+ el.style.display="block";
+}
 function infoClose(){let el=$("plModal");if(el){el.style.display="none";el.innerHTML="";}}
 function plClose(){ui.plOpen=false;renderPl();}
 function removeFavorite(i){
