@@ -1847,7 +1847,7 @@ async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||naviga
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
 async function checkReadyRelease(manual=false){
  if(!matches.length||navigator.onLine===false||busy||!manual&&Date.now()-(settings.releaseChecked||0)<DAYMS)return;
- const stamp=Date.now(),per=selectedPeriod()==="auto"?"4y":selectedPeriod(),win=selectedWindow()||9;
+ const stamp=Date.now(),per=selectedPeriod(),win=selectedWindow()||9;
  const get=async url=>{
   const r=await fetch(url,{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(15000)});
   return r.ok?r.json():null;
@@ -1855,8 +1855,10 @@ async function checkReadyRelease(manual=false){
  try{
   const release=await get(preUrl("release"));
   if(!release||release.ver!==PRE_VER||!release.at)return;
-  if(release.at<=Math.max(settings.readyReleaseAt||0,GEN.at||0)){
-   settings.releaseChecked=stamp;storeSmall();return;
+  if(release.at<GEN.at)return false;
+  const cached=await IDB.kget("S|"+statKeyOf(per,win));
+  if(!settings.recheckHalftime&&cached?.info?.releaseAt===release.at&&cached.info.generated===release.generated){
+   settings.releaseChecked=stamp;storeSmall();return true;
   }
   if(settings.recheckHalftime){
    const data=await get(settings.dataUrl||DEFAULT_DATA_URL);
@@ -1867,17 +1869,19 @@ async function checkReadyRelease(manual=false){
   if(!catalog||!Array.isArray(catalog.list)||catalog.at!==release.at||
    fixed?.ver!==PRE_VER||!fixed.S||fixed.generated!==release.generated||
    generated?.ver!==PRE_VER||!generated.S||generated.gat!==release.at||generated.generated!==release.generated)return;
-  if(busy||(selectedPeriod()!=="auto"&&selectedPeriod()!==per)||(selectedWindow()&&selectedWindow()!==win))return;
-  const next={...catalog,ver:(GEN.ver||1)+1,rn:catalog.list.length,src:"gh"};
+  if(busy||selectedPeriod()!==per||(selectedWindow()||9)!==win)return;
+  const next=GEN.at===release.at?GEN:{...catalog,ver:(GEN.ver||1)+1,rn:catalog.list.length,src:"gh"};
   normGen(next.list);genStd(next);
   const Sx=fixed.S;mergeS(Sx,generated.S);
   const cut=Math.min(fixed.cut,generated.cut);
-  const info={count:fixed.count,pre:true},rid=recIds(uniqFinished,cut);
+  const info={count:fixed.count,period:per,pre:true,releaseAt:release.at,generated:release.generated},rid=recIds(uniqFinished,cut);
   const key="p17|"+PRE_VER+"|"+next.ver+"|"+per+"|"+win;
   await IDB.kset("S|"+key,{jl:packS(Sx),info,cut,rid});
-  if(busy||(selectedPeriod()!=="auto"&&selectedPeriod()!==per)||(selectedWindow()&&selectedWindow()!==win)||GEN.at>=release.at)return;
+  if(busy||selectedPeriod()!==per||(selectedWindow()||9)!==win||GEN.at>release.at)return;
   localStorage.setItem(GENKEY,JSON.stringify(next));
-  GEN=next;delete settings.recheckHalftime;settings.readyReleaseAt=release.at;settings.releaseChecked=stamp;storeSmall();
+  GEN=next;delete settings.recheckHalftime;settings.readyReleaseAt=release.at;settings.releaseChecked=stamp;
+  settings.scIdx=[...new Set([...(settings.scIdx||[]),key])].slice(-40);storeSmall();
+  memStats.delete(key);
   predCache.clear();bestCache.clear();statSig="";
   await computeStats();renderAll();return true;
  }catch(e){console.warn("Hazır başarı paketi alınamadı",e);}
@@ -2882,42 +2886,15 @@ async function calculateOffline(){
  finally{busy=false;stopReq=false;job.disabled=false;jobUI();await computeStats();renderAll();}
 }
 async function recalcNow(){
- if(busy||genBusy||isFetching||$("btnAuto").disabled)return toast("Zaten çalışıyor");
+ if(busy||genBusy||isFetching||$("btnAuto").disabled||ui.readyCheckBusy)return toast("Zaten çalışıyor");
  if(!matches.length)return toast("Önce maç verisini indir veya yükle");
- if(selectedPeriod()==="auto")return calculateOffline();
- if(settings.recheckHalftime){
-  if(ui.readyCheckBusy)return;
-  ui.readyCheckBusy=true;
-  const button=$("btnRecalc");
-  button.disabled=true;
-  try{
-   const refreshed=await checkReadyRelease(true);
-   if(!refreshed||settings.recheckHalftime){
-    $("calcStatus").textContent="Yeni hazır hesap bekleniyor. Mevcut ölçümler korunuyor.";
-    toast("Yeni hazır hesap henüz yayımlanmadı");
-   }
-  }finally{ui.readyCheckBusy=false;button.disabled=false;}
-  return;
- }
- const period=selectedPeriod(),win=selectedWindow();
- const windows=win?[win]:WINS;
- busy=true;stopReq=false;jobUI();
+ ui.readyCheckBusy=true;
+ const button=$("btnRecalc");
+ button.disabled=true;
  try{
-  setBusy("GitHub üretimleri yükleniyor…",0);
-  await genFromGitHub(true);
-  deltaOK=true;
-  for(const [i,x] of windows.entries()){
-   if(stopReq)throw Error("DURDURULDU");
-   setBusy("Başarı hesabı "+(i+1)+"/"+windows.length,i/windows.length);
-   await requestStats(period,x,!!settings.recheckHalftime,false,true,false);
-  }
-  settings.calcAt=Date.now();storeSmall();
-  toast("Hesap yenilendi");
- }catch(e){toast(isStop(e)?"Durduruldu":e.message);}
- finally{
-  deltaOK=false;busy=false;stopReq=false;++swTok;SW.clear();statSig="";bestCache.clear();
-  jobUI();renderCalcStatus();await computeStats();renderAll();
- }
+  if(await checkReadyRelease(true))toast("Hazır ölçümler güncel");
+  else toast("Yeni hazır ölçüm paketi henüz alınamadı");
+ }finally{ui.readyCheckBusy=false;button.disabled=false;}
 }
 function clean(m){let o={};for(const k in m)if(k[0]!=="_")o[k]=m[k];return o;}
 async function prepare(){
@@ -3014,13 +2991,15 @@ async function updateMatchData(){
   const res=parseJson(await response.text());
   if(!res.list?.length)throw Error("Dosyada maç yok");
   if(res.generated&&res.generated===settings.dataGenerated&&matches.length){
-   toast("Maç verisi zaten güncel");return;
+   const ready=await checkReadyRelease(true);
+   toast(ready?"Maç verisi ve ölçümler güncel":"Maç verisi güncel · hazır ölçüm bekleniyor");return;
   }
   const added=upsert(res.list);
   settings.dataGenerated=res.generated||new Date().toISOString();
   if(res.coverage)settings.coverage=res.coverage;
   await afterDataChange(res.list);showAutoInfo();
-  toast("Veri güncellendi · "+added+" yeni maç");
+  const ready=await checkReadyRelease(true);
+  toast("Veri güncellendi · "+added+" yeni maç · "+(ready?"ölçümler güncel":"hazır ölçüm bekleniyor"));
  }catch(e){$("autoInfo").textContent="Veri alınamadı: "+e.message;toast("Hata: "+e.message);}
  finally{$("btnAuto").disabled=false;finishStats();}
 }

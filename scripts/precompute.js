@@ -12,6 +12,8 @@ const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
   A.matches = A.fdPackToMatches(d); A.parseAliases(); A.buildAutoAlias(); A.buildIndex();
   const now = Date.now(), cuts = A.PERIODS.map(p => now - p[2] * 864e5);
   const list = A.uniqFinished.filter(m => A.tOf(m) >= cuts[3]).sort((a, b) => A.tOf(a) - A.tOf(b));
+  const all = A.periodList("auto");
+  const forward = all.length ? (A.tOf(all[0]) + now) / 2 : now;
   const cut = list.length ? A.tOf(list[list.length - 1]) : 0;
   // 16.2: 6 dilim (35,70,182,365,730,1461 gün); ileri test = dönemin son yarısı (10w:0, 1y:0-2, 2y:0-3, 4y:0-4)
   const bd = [35, 70, 182, 365, 730, 1461].map(d => now - d * 864e5), parts = [[], [], [], [], [], []]; list.forEach(m => parts[bd.findIndex(x => A.tOf(m) >= x)].push(m));
@@ -27,6 +29,8 @@ const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
       const per = A.PERIODS[pi][0], cnt = parts.slice(0, PM[pi][0] + 1).reduce((s, p) => s + p.length, 0);
       fs.writeFileSync(path.join(outDir, `S-${per}-${n}.json`), JSON.stringify({ ...meta, count: cnt, S: acc }));
     }
+    const fullStats = await A.statsAdd({}, all, n, "fixed", true, null, forward);
+    fs.writeFileSync(path.join(outDir, `S-auto-${n}.json`), JSON.stringify({ ...meta, count: all.length, S: fullStats }));
     console.log(`son ${n}: bitti (${Math.round((Date.now() - t0) / 1000)} sn)`);
   }
   fs.writeFileSync(path.join(outDir, "info.json"), JSON.stringify({ ...meta, matches: A.matches.length, measured: list.length, seconds: Math.round((Date.now() - t0) / 1000) }));

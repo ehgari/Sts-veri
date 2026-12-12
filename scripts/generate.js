@@ -38,6 +38,12 @@ const d = JSON.parse(fs.readFileSync(dataPath, "utf8"));
     fs.writeFileSync(dest + ".tmp", JSON.stringify({ ver: A.PRE_VER, generated: d.generated, gat: G.at, cut, count: parts.slice(0, PM[pi][0] + 1).reduce((s, p) => s + p.length, 0), S: acc }));
     fresh.push(dest);
   }
+  const all = A.periodList("auto");
+  const forward = all.length ? (A.tOf(all[0]) + now) / 2 : now;
+  const fullStats = await A.statsAdd({}, all, 9, "gen", true, null, forward);
+  const fullPath = path.join(preDir, "G-auto.json");
+  fs.writeFileSync(fullPath + ".tmp", JSON.stringify({ ver: A.PRE_VER, generated: d.generated, gat: G.at, cut, count: all.length, S: fullStats }));
+  fresh.push(fullPath);
   fs.writeFileSync(out + ".tmp", JSON.stringify({ at: G.at, last: G.last, std: G.std, list: G.list, inputHash: G.inputHash }));
   for (const dest of fresh) fs.renameSync(dest + ".tmp", dest);
   fs.renameSync(out + ".tmp", out);
