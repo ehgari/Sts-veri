@@ -1417,9 +1417,9 @@ function filterRow(){
  const record=(key,label)=>`<button class="chip ${d[key]?"active":"dim"}" aria-pressed="${!!d[key]}" onclick="chooseSavedFilter('${key}')">${label}</button>`;
  const controls=(key,html)=>filterControl(key,html);
  return `<div class="filter-line first">
- ${controls("type",typeSelHtml())}${controls("win",pkBtn("win",d.win?"N":"N",!!d.win,d.win?"Son "+d.win:"N seç"))}
- ${controls("grp",toggle("leagueOn","Grup","Grup"))}${controls("period",pkBtn("period",d.period!=="auto"?"Dönem":"Dönem",d.period!=="auto",periodLabel(d.period)))}</div>
- <div class="filter-line second">${record("custom","Özel")}${record("matched","Eşleşen")}</div>
+ ${controls("type",typeSelHtml())}${controls("win",pkBtn("win","Son N",!!d.win,d.win?"Son "+d.win:"N seç"))}
+ ${controls("period",pkBtn("period",d.period!=="auto"?"Dönem":"Dönem",d.period!=="auto",periodLabel(d.period)))}</div>
+ <div class="filter-line second">${controls("grp",toggle("leagueOn","Grup","Grup"))}${record("custom","Özel")}${record("matched","Eşleşen")}</div>
  <div class="filter-line actions">${controls("eks",toggle("hideEks","Eksik","Eksik verileri gizle"))}${controls("exact",toggle("exact","🎯","Tam isabet"))}${toggle("boostOnly","⚡","Güçlendirilmiş")}${toggle("favOnly","☆","Favori")}${controls("minPct",pkBtn("pct","%",!!d.minPct,d.minPct?"%"+d.minPct+" ve üzeri":"Yüzde seç"))}
  <button class="chip" aria-label="Temizle" title="Temizle" onclick="clearF()" ${busy?"disabled":""}>↻</button><button class="chip apply ${pending?"on":""}" aria-label="Uygula" title="Uygula" onclick="applyF()" ${busy?"disabled":""}>✓</button></div>`;
 }
