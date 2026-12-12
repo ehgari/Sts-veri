@@ -193,6 +193,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 [hidden]{display:none!important}
 .filter-disabled{display:contents}.filter-disabled>* , .filter-muted{opacity:.45}
 .pred-filters{flex-wrap:wrap}.pred-filters .chip{flex:1 1 auto}.pred-filters .pct-filter{width:auto;min-width:98px}
+@media(max-width:480px){#fs-matches .pred-filters{flex-wrap:nowrap;gap:2px;padding:2px}#fs-matches .pred-filters .pct-filter{min-width:0;flex:1 1 90px}}
 .compact-prefs .srow{display:grid;grid-template-columns:minmax(6em,1fr) minmax(0,auto);gap:8px;padding:5px 0}
 .compact-prefs .srow>span{overflow-wrap:normal;word-break:normal;min-width:0}
 .compact-prefs .srow .seg,.prefs-tabs{flex-wrap:wrap}
@@ -1372,13 +1373,16 @@ function fsum(){let per=PERIODS.find(p=>p[0]===F.period)[1],families=curPage==="
 function renderTop(){
  let pg=curPage;FPAGES.forEach(p=>{if(p!==pg&&$("fs-"+p))$("fs-"+p).innerHTML="";});
  const el=$("fs-"+pg);if(!el)return;
- const open=ui.filterExpanded[pg]??(settings.panelDefaults?.[pg]??(pg==="protocols"));
+ const open=isFilterPanelOpen(pg);
  const summary=`<button class="fsum filter-summary" aria-expanded="${open}" onclick="toggleFilterPanel()"><span>Filtreler</span><span class="filter-values">${esc(fsum())}</span><span aria-hidden="true">${open?"▴":"▾"}</span></button>`;
  el.innerHTML=summary+(open?`<div class="fpanel">${pg!=="overview"?'<div id="predRow"></div>':""}${filterRow(pg==="protocols"?leagueSel():grpChip(),true)}${pg==="protocols"?filterControl("protocols",protoSelHtml())+'<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span id="plimitBtn" style="flex:0 0 86px;min-width:86px;margin-bottom:8px"></span></div>':""}</div>`:"");
  if(pg!=="overview"&&open)renderPred();if(pg==="protocols"&&open){renderLimit();}
 }
+function isFilterPanelOpen(pg){
+ return ui.filterExpanded[pg]??settings.panelDefaults?.[pg]??(pg==="protocols");
+}
 function toggleFilterPanel(){
- ui.filterExpanded[curPage]=!(ui.filterExpanded[curPage]??!!settings.panelDefaults?.[curPage]);
+ ui.filterExpanded[curPage]=!isFilterPanelOpen(curPage);
  renderTop();
 }
 function protoSelHtml(){
@@ -2692,6 +2696,8 @@ function exportData(){
 async function restoreBackup(d){
  picks=d.picks||picks;psel=Array.isArray(d.psel)?d.psel:psel;saved=d.saved||saved;boosts=d.boosts||boosts;
  let key=settings.apiKey;settings={...settings,...(d.settings||{})};if(key)settings.apiKey=key;
+ if(!d.settings?.protocolFamilyFilterV185||!Array.isArray(settings.psel))settings.psel=[];
+ settings.protocolFamilyFilterV185=1;
  await IDB.clear();matches=[];upsert(d.matches.map(m=>({...m,src:m.src||"json"})));await IDB.put(matches.map(clean));
  loadSettings();storeSmall();
 }
