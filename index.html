@@ -222,7 +222,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 .compact-filter .filter-line.second>button[aria-label="Tam isabet"],.compact-filter .filter-line.second>.filter-disabled:has([aria-label="Tam isabet"]),.compact-filter .filter-line.actions>*{flex:0 0 34px;width:34px}
 .compact-filter .filter-line.actions{justify-content:center}
 .compact-filter .filter-line button{text-align:center;padding-inline:3px}
-</style>
+.compact-filter .filter-line.actions>*{flex:0 1 34px;width:34px}.compact-filter .filter-line.actions>button[aria-label="Eksik verileri gizle"],.compact-filter .filter-line.actions>.filter-disabled:has([aria-label="Eksik verileri gizle"]){flex:1 0 46px;width:auto}.compact-filter .filter-line.actions button{font-size:14px}.compact-filter .filter-line.actions [aria-label="Eksik verileri gizle"]{font-size:12px}</style>
 </head>
 <body>
 <header>
@@ -1419,8 +1419,8 @@ function filterRow(){
  return `<div class="filter-line first">
  ${controls("type",typeSelHtml())}${controls("win",pkBtn("win",d.win?"N":"N",!!d.win,d.win?"Son "+d.win:"N seç"))}
  ${controls("grp",toggle("leagueOn","Grup","Grup"))}${controls("period",pkBtn("period",d.period!=="auto"?"Dönem":"Dönem",d.period!=="auto",periodLabel(d.period)))}</div>
- <div class="filter-line second">${controls("exact",toggle("exact","🎯","Tam isabet"))}${controls("eks",toggle("hideEks","Eksik","Eksik verileri gizle"))}${record("custom","Özel")}${record("matched","Eşleşen")}</div>
- <div class="filter-line actions">${toggle("boostOnly","⚡","Güçlendirilmiş")}${toggle("favOnly","☆","Favori")}${controls("minPct",pkBtn("pct","%",!!d.minPct,d.minPct?"%"+d.minPct+" ve üzeri":"Yüzde seç"))}
+ <div class="filter-line second">${record("custom","Özel")}${record("matched","Eşleşen")}</div>
+ <div class="filter-line actions">${controls("eks",toggle("hideEks","Eksik","Eksik verileri gizle"))}${controls("exact",toggle("exact","🎯","Tam isabet"))}${toggle("boostOnly","⚡","Güçlendirilmiş")}${toggle("favOnly","☆","Favori")}${controls("minPct",pkBtn("pct","%",!!d.minPct,d.minPct?"%"+d.minPct+" ve üzeri":"Yüzde seç"))}
  <button class="chip" aria-label="Temizle" title="Temizle" onclick="clearF()" ${busy?"disabled":""}>↻</button><button class="chip apply ${pending?"on":""}" aria-label="Uygula" title="Uygula" onclick="applyF()" ${busy?"disabled":""}>✓</button></div>`;
 }
 function activeRules(key){return (key==="custom"?customRules():uyumRules()).filter(rule=>rule.active!==false);}
