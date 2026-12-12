@@ -222,7 +222,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 .compact-filter .filter-line.second>button[aria-label="Tam isabet"],.compact-filter .filter-line.second>.filter-disabled:has([aria-label="Tam isabet"]),.compact-filter .filter-line.actions>*{flex:0 0 34px;width:34px}
 .compact-filter .filter-line.actions{justify-content:center}
 .compact-filter .filter-line button{text-align:center;padding-inline:3px}
-.compact-filter .filter-line.actions>*{flex:0 1 34px;width:34px}.compact-filter .filter-line.actions>button[aria-label="Eksik verileri gizle"],.compact-filter .filter-line.actions>.filter-disabled:has([aria-label="Eksik verileri gizle"]){flex:1 0 46px;width:auto}.compact-filter .filter-line.actions button{font-size:14px}.compact-filter .filter-line.actions [aria-label="Eksik verileri gizle"]{font-size:12px}.filter-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;font-size:12px;font-weight:600}.compact-filter .filter-line.calc{display:flex;align-items:center}.compact-filter .filter-line.calc>*{flex:1 1 0;min-width:0}.compact-filter .filter-line.calc>*:first-child{flex:2 1 0}</style>
+.compact-filter .filter-line.actions>*{flex:0 1 34px;width:34px}.compact-filter .filter-line.actions>button[aria-label="Eksik verileri gizle"],.compact-filter .filter-line.actions>.filter-disabled:has([aria-label="Eksik verileri gizle"]){flex:1 0 46px;width:auto}.compact-filter .filter-line.actions button{font-size:14px}.compact-filter .filter-line.actions [aria-label="Eksik verileri gizle"]{font-size:12px}.filter-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;font-size:12px;font-weight:600}.compact-filter .filter-line.calc{display:flex;align-items:center}.compact-filter .filter-line.calc>*{flex:1 1 0;min-width:0}.compact-filter .filter-line.calc>*:first-child{flex:2 1 0}.pc-card .top .pct,.sec-h>.muted{white-space:nowrap;flex-shrink:0}.pc-card .pcode{min-width:0;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <header>
@@ -810,12 +810,12 @@ function periodList(per){let from=Date.now()-periodDays(per)*864e5;return uniqFi
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* Hazır hesap (GitHub): IndexedDB'de saklanır; veri sürümü değişince yenisi indirilir */
 function preUrl(name){return (settings.dataUrl||DEFAULT_DATA_URL).replace(/sts-(data|recent)\.json.*$/,"")+"pre/"+name+".json";}
-async function preGet(name){
+async function preGet(name,expected){
  let c=null;try{c=await IDB.pget(name);}catch(e){}
- const ok=x=>x&&x.ver===PRE_VER?x:null;
- if(ok(c)&&c.generated===settings.dataGenerated)return c;
+ const ok=x=>x&&x.ver===PRE_VER&&(!expected||x.gat===expected.at&&(!expected.generated||x.generated===expected.generated))?x:null;
+ if(ok(c)&&(expected||c.generated===settings.dataGenerated))return c;
  if(typeof fetch!=="function"||navigator.onLine===false)return ok(c);
- try{let r=await fetch(preUrl(name),{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(10000)});if(!r.ok)throw Error("HTTP "+r.status);
+ try{let r=await fetch(preUrl(name),{cache:"no-cache",signal:globalThis.AbortSignal?.timeout?.(expected?30000:10000)});if(!r.ok)throw Error("HTTP "+r.status);
   let j=await r.json();if(!ok(j))return ok(c);try{await IDB.pset(name,j);}catch(e){}return j;}
  catch(e){return ok(c);}
 }
@@ -853,7 +853,7 @@ async function restoreMeasuredStats(per,win,online){
  }
  if(valid(fixed)){
   let gen=GEN.at?await local(generatedName):null;
-  if(online&&GEN.at&&(!gen?.S||gen.gat!==GEN.at||gen.generated!==fixed.generated))gen=await preGet(generatedName);
+  if(online&&GEN.at&&(!gen?.S||gen.gat!==GEN.at||gen.generated!==fixed.generated))gen=await preGet(generatedName,{at:GEN.at,generated:fixed.generated});
 
   if(gen?.ver===PRE_VER&&gen.gat===GEN.at&&gen.generated===fixed.generated&&gen.S)mergeS(fixed.S,gen.S);
   return {S:fixed.S,statInfo:{count:fixed.count,pre:true},cut:fixed.cut};
@@ -949,7 +949,7 @@ async function computeStats(force,local){
   S=first?.S||{};SW.clear();for(const [n,table] of first?.windows||[])SW.set(n,table);
   const widest=contexts.reduce((best,row)=>!best||periodDays(row.period)>periodDays(best.period)||row.period===best.period&&row.count>best.count?row:best,null);
   statInfo={count:widest?.count||0,period:widest?.period};
-  statSig=first?sig:"";finishStats();return;
+  statSig=first?sig:"";finishStats();if(curPage==="protocols")refreshProtocolMeasurements().catch(console.warn);return;
  }
  comparisonStats=[];
  const per=F.period,win=F.win;
@@ -967,6 +967,7 @@ async function computeStats(force,local){
   finishStats();return;
  }
  S=r.S;statInfo=r.statInfo;statSig=sig;SW.set(win,S);finishStats();
+ if(curPage==="protocols")refreshProtocolMeasurements().catch(console.warn);
  winsWait=!local&&WINS.some(x=>!SW.has(x));
  if(!winsWait)return;
  const loading=loadWins(tok,per,win,force,cachedOnly).finally(()=>endWins(tok));
@@ -1063,7 +1064,7 @@ function draftToggle(field){const d=dr();d[field]=!d[field];afterDraft();}
 const PAIRT={hfr:["hr","fr"],hfs:["hs","fs"]};
 function sepTxt(fnR,t){let q=PAIRT[t];if(!q)return null;let a=fnR(q[0]),c=fnR(q[1]),A=a.tot===0&&c.tot>0,C=c.tot===0&&a.tot>0,H=t==="hfr"?"İYS":"İY",M="MS"; /* hesaba girmeyen tür (ör. İY skor alt protokolünde MS %0.0) yazılmaz */
  if(a.low&&c.low)return "Ölçüm yok";return A?`${M} %${c.pct.toFixed(1)}`:C?`${H} %${a.pct.toFixed(1)}`:`${H} %${a.pct.toFixed(1)} · ${M} %${c.pct.toFixed(1)}`;}
-function pctTxt(r){return (r.low?"Ölçüm yok":"%"+r.pct.toFixed(1))+(r.boost?` <span class="bo">⚡ Güçlendirildi +${r.boost}</span>`:"")+(r.low?` <span class="lowtag">veri yok</span>`:"");}
+function pctTxt(r){return (r.low?"Ölçüm yok":"%"+r.pct.toFixed(1))+(r.boost?` <span class="bo">⚡ Güçlendirildi +${r.boost}</span>`:"");}
 /* Maç için kart protokolü: seçili türde sinyal veren, TOPLAM (İY+MS skor) başarısı en yüksek olan (V11) */
 /* Kart protokolü: seçili türde sinyal veren ve O TÜRDEKİ başarısı en yüksek olan. Tümü = İY + MS skor birlikte (hfs) */
 const selT=t=>t&&t!=="skor"?t:"hfs";
@@ -1771,6 +1772,26 @@ function visibleProtocolRows(){
  protocolPoolCache={key,codes};
  return rows.filter(row=>codes.has(row.b));
 }
+const protocolMeasurementPending=new Set();
+async function refreshProtocolMeasurements(){
+ if(!GEN.at||settings.recheckHalftime||navigator.onLine===false||!statSig)return;
+ const per=selectedPeriod(),periods=per==="auto"?[...new Set(comparisonStats.map(row=>row.period))]:[per];
+ const at=GEN.at,sig=statSig,key=at+"|"+sig;
+ if(protocolMeasurementPending.has(key))return;
+ protocolMeasurementPending.add(key);
+ try{
+  for(const period of periods){
+   const fixed=await preGet("S-"+period+"-"+(selectedWindow()||9));
+   if(!fixed?.generated)continue;
+   const pack=await preGet("G-"+period,{at,generated:fixed.generated});
+   if(curPage!=="protocols"||at!==GEN.at||statSig!==sig||sigNow()!==sig)break;
+   if(!pack?.S)continue;
+   const tables=comparisonStats.length?comparisonStats.filter(row=>row.period===period).map(row=>row.S):[S,...SW.values()];
+   for(const table of new Set(tables))mergeS(table,pack.S);
+   bestCache.clear();protocolPoolCache=null;renderCur();
+  }
+ }finally{protocolMeasurementPending.delete(key);}
+}
 function renderProtocols(){
  let rows=visibleProtocolRows(),LIM=Number(settings.protocolLimit||100),green=true;ui.sec=ui.sec||{gen:0,pro:0,alt:0,alt2:0,fam:1,ver:0};ui.ss=ui.ss||{};
  const card=row=>row.context?inStatContext(row.context,()=>drawCard(row)):drawCard(row);
@@ -1778,7 +1799,7 @@ function renderProtocols(){
   return `<div class="pc-card" onclick="ui.openProto=ui.openProto==='${b}'?null:'${b}';renderProtocols()">
   <div class="top"><div class="pcode">${esc(pn(b))}</div><div class="pct${green&&!r.low?" g":""}"${PAIRT[t]||(exOn()&&!SINGX())?' style="font-size:12px"':""}>${PAIRT[t]||(exOn()&&!SINGX())?sepTxt(q=>rate(b,q,F.protoLeague||null),exOn()?(F.type==="hs"||F.type==="fs"?F.type:"hfs"):t)+(r.boost?` <span class="bo">⚡+${r.boost}</span>`:""):pctTxt(r)}</div></div>
   <div class="bar"><i style="width:${Math.min(100,Math.max(0,r.low?0:r.pct+r.boost))}%"></i></div>
-  <div class="bot"><span class="small">${exOn()?"Tam isabet · skor "+r.hit+"/"+r.tot:esc(tgtName(t))+" · "+(PAIRT[t]?"":(r.fwd?"ileri test "+r.fh+"/"+r.fn:"tüm dönem "+r.hit+"/"+r.tot)+" maç"+(r.fn<MIN_N?" · az veri":""))}</span><span class="acts" style="margin:0" onclick="event.stopPropagation()">
+  <div class="bot"><span class="small">${exOn()?"Tam isabet · skor "+r.hit+"/"+r.tot:esc(tgtName(t))+(r.low?"":" · ")+(r.low||PAIRT[t]?"":(r.fwd?"ileri test "+r.fh+"/"+r.fn:"tüm dönem "+r.hit+"/"+r.tot)+" maç"+(r.fn<MIN_N?" · az veri":""))}</span><span class="acts" style="margin:0" onclick="event.stopPropagation()">
    ${r.boost?`<button class="ib" onclick="resetBoost('${b}')">↺</button>`:""}<button class="ib ${plHas(b,t)?"on":""}" onclick="boost('${b}','${t}')">⚡${plHas(b,t)?"✓":""}</button><button class="ib ${on?"on":""}" onclick="toggleSaved('${b}')">${on?"★":"☆"}</button></span></div>
   ${open?`<div class="desc"><button class="ib" onclick="event.stopPropagation();pauseProtocol('${b}')">${paused?"Etkinleştir":"Pasife al"}</button><p>${esc(describe(b))}</p><table>${[["skor",rate(b,"skor",F.protoLeague||null)],...STAT_TYPES.map(x=>[x,rate(b,x,F.protoLeague||null)])].filter(([,x])=>x.tot).sort((x,y)=>y[1].pct-x[1].pct).map(([x,q])=>`<tr${x===t?' style="color:var(--acc2)"':""}><td>${esc(tgtName(x))}</td><td>${q.hit}/${q.tot}</td><td>%${q.pct.toFixed(1)}</td></tr>`).join("")}</table></div>`:""}
  </div>`;};
@@ -1818,7 +1839,7 @@ async function genFromGitHub(noRefresh){try{if(typeof fetch!=="function"||naviga
  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(e){}predCache.clear();bestCache.clear();genSC.clear();if(!noRefresh)await refresh();return "new";}catch(e){return "fail";}}
 async function checkReadyRelease(){
  if(!matches.length||navigator.onLine===false||busy||Date.now()-(settings.releaseChecked||0)<DAYMS)return;
- const stamp=Date.now(),per=F.period,win=F.win;
+ const stamp=Date.now(),per=selectedPeriod()==="auto"?"4y":selectedPeriod(),win=selectedWindow()||9;
  const get=async url=>{
   const r=await fetch(url,{cache:"no-cache"});
   return r.ok?r.json():null;
@@ -1834,7 +1855,7 @@ async function checkReadyRelease(){
   if(!catalog||!Array.isArray(catalog.list)||catalog.at!==release.at||
    fixed?.ver!==PRE_VER||!fixed.S||fixed.generated!==release.generated||
    generated?.ver!==PRE_VER||!generated.S||generated.gat!==release.at||generated.generated!==release.generated)return;
-  if(busy||F.period!==per||F.win!==win)return;
+  if(busy||(selectedPeriod()!=="auto"&&selectedPeriod()!==per)||(selectedWindow()&&selectedWindow()!==win))return;
   const next={...catalog,ver:(GEN.ver||1)+1,rn:catalog.list.length,src:"gh"};
   normGen(next.list);genStd(next);
   const Sx=fixed.S;mergeS(Sx,generated.S);
@@ -1842,7 +1863,7 @@ async function checkReadyRelease(){
   const info={count:fixed.count,pre:true},rid=recIds(uniqFinished,cut);
   const key="p17|"+PRE_VER+"|"+next.ver+"|"+per+"|"+win;
   await IDB.kset("S|"+key,{jl:packS(Sx),info,cut,rid});
-  if(busy||F.period!==per||F.win!==win||GEN.at>=release.at)return;
+  if(busy||(selectedPeriod()!=="auto"&&selectedPeriod()!==per)||(selectedWindow()&&selectedWindow()!==win)||GEN.at>=release.at)return;
   localStorage.setItem(GENKEY,JSON.stringify(next));
   GEN=next;settings.readyReleaseAt=release.at;settings.releaseChecked=stamp;storeSmall();
   predCache.clear();bestCache.clear();statSig="";
@@ -2800,6 +2821,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  if(!FT[pg]){if(pg==="prefs")renderPrefs();if(pg==="settings")renderCalcStatus();return;}
  let sw=pg!==curPage;if(sw){(ui.exP||(ui.exP={}))[curPage]=ui.exact;ui.exact=pg in ui.exP?ui.exP[pg]:!!(settings.fdef||{}).exact;curPage=pg;F=FT[pg];}
  renderTop();renderStatic();
+ if(pg==="protocols")refreshProtocolMeasurements().catch(console.warn);
  if((pg!=="picks"||F.custom||F.matched)&&statSig!==sigNow()){refresh().catch(e=>{if(!isStop(e))toast(e.message);});return;} /* sadece pencere/dönem farklıysa yeniden hesap; yoksa kayıtlı sonuç kullanılır */
  renderPage(pg);
 });
