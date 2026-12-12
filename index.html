@@ -856,7 +856,7 @@ async function restoreMeasuredStats(per,win,online){
   if(online&&GEN.at&&(!gen?.S||gen.gat!==GEN.at||gen.generated!==fixed.generated))gen=await preGet(generatedName,{at:GEN.at,generated:fixed.generated});
 
   if(gen?.ver===PRE_VER&&gen.gat===GEN.at&&gen.generated===fixed.generated&&gen.S)mergeS(fixed.S,gen.S);
-  return {S:fixed.S,statInfo:{count:fixed.count,pre:true},cut:fixed.cut};
+  return {S:fixed.S,statInfo:{count:fixed.count,pre:true,previous:!!settings.recheckHalftime},cut:fixed.cut};
  }
  const suffix="|"+per+"|"+win;
  const previous=(settings.scIdx||[]).filter(k=>k.endsWith(suffix)&&k.startsWith("p17|"+PRE_VER+"|")).reverse();
@@ -919,14 +919,14 @@ async function loadComparisonStats(period,win,request,force,local){
  const periods=period==="auto"?PERIODS.map(p=>p[0]):[period];
  const ns=win?[win]:[...WINS].reverse(),result=[];
  for(const per of periods){
-  const windows=new Map(),counts=new Map();
+  const windows=new Map(),counts=new Map(),previous=new Map();
   for(const n of ns){
    if(request!==statsRequest)return [];
    let row=await requestStats(per,n,force,local,true,!/^c/.test(per));
-   if(!row&&!settings.recheckHalftime)row=await restoreMeasuredStats(per,n,true);
-   if(row){windows.set(n,row.S);counts.set(n,row.statInfo?.count||0);}
+   if(!row)row=await restoreMeasuredStats(per,n,true);
+   if(row){windows.set(n,row.S);counts.set(n,row.statInfo?.count||0);previous.set(n,!!row.statInfo?.previous);}
   }
-  for(const [n,S] of windows)result.push({period:per,win:n,S,windows,count:counts.get(n)||0});
+  for(const [n,S] of windows)result.push({period:per,win:n,S,windows,count:counts.get(n)||0,previous:previous.get(n)});
  }
  return automatic||selectedPeriod()!==F.period||selectedWindow()!==F.win||/^c/.test(period)?result:[];
 }
@@ -948,7 +948,7 @@ async function computeStats(force,local){
   const first=contexts[0];
   S=first?.S||{};SW.clear();for(const [n,table] of first?.windows||[])SW.set(n,table);
   const widest=contexts.reduce((best,row)=>!best||periodDays(row.period)>periodDays(best.period)||row.period===best.period&&row.count>best.count?row:best,null);
-  statInfo={count:widest?.count||0,period:widest?.period};
+  statInfo={count:widest?.count||0,period:widest?.period,previous:contexts.some(row=>row.previous)};
   statSig=first?sig:"";finishStats();if(curPage==="protocols")refreshProtocolMeasurements().catch(console.warn);return;
  }
  comparisonStats=[];
@@ -956,7 +956,7 @@ async function computeStats(force,local){
  const cachedOnly=!(force||local||globalThis.HEADLESS);
  if(cachedOnly&&sig===statSig&&SW.has(win))return;
  let r=await requestStats(per,win,force,local,!!statSig,cachedOnly);
- if(!r&&cachedOnly&&!settings.recheckHalftime&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
+ if(!r&&cachedOnly&&req===statsRequest)r=await restoreMeasuredStats(per,win,true);
  if(req!==statsRequest||sig!==sigNow()||curPage==="picks"&&cachedOnly)return;
  const k=settings.dataVer+"|"+GEN.ver+"|"+per;
  if(force||local||swKey!==k){SW.clear();swKey=k;}
@@ -984,7 +984,7 @@ async function loadWins(tok,per,win,force,cachedOnly){
   if(tok!==swTok)return;
   if(SW.has(x))continue;
   let r=await requestStats(per,x,force,false,true,cachedOnly);
-  if(!r&&cachedOnly&&!settings.recheckHalftime)r=await restoreMeasuredStats(per,x,false);
+  if(!r&&cachedOnly)r=await restoreMeasuredStats(per,x,false);
   if(tok!==swTok)return;
   if(r)SW.set(x,r.S);
  }
@@ -1586,7 +1586,7 @@ function renderStatNote(){
  const label=measured?periodLabel(measured):"";
  const count=(statInfo.count||0).toLocaleString("tr-TR");
  const scope=requested==="auto"?(label?"en geniş hazır dönem ("+label+")":"Dönemsiz") : label;
- el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = ${scope} · ${count} biten maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).`;
+ el.textContent=`Veri = tüm kayıt (${dup.toLocaleString("tr-TR")} tekrar dahil). Ölçülen = ${scope} · ${count} biten maç (tüm biten ${uniqFinished.length.toLocaleString("tr-TR")}, bekleyen/canlı ${pend.toLocaleString("tr-TR")}).${statInfo.previous?" İlk yarı güncellemesinden önceki ölçümler gösteriliyor.":""}`;
 }
 function renderAll(){
  $("statTotal").textContent=matches.length.toLocaleString("tr-TR");
@@ -1774,7 +1774,7 @@ function visibleProtocolRows(){
 }
 const protocolMeasurementPending=new Set();
 async function refreshProtocolMeasurements(){
- if(!GEN.at||settings.recheckHalftime||navigator.onLine===false||!statSig)return;
+ if(!GEN.at||settings.recheckHalftime&&!statInfo.previous||navigator.onLine===false||!statSig)return;
  const per=selectedPeriod(),periods=per==="auto"?[...new Set(comparisonStats.map(row=>row.period))]:[per];
  const at=GEN.at,sig=statSig,key=at+"|"+sig;
  if(protocolMeasurementPending.has(key))return;
@@ -1786,7 +1786,7 @@ async function refreshProtocolMeasurements(){
    const pack=await preGet("G-"+period,{at,generated:fixed.generated});
    if(curPage!=="protocols"||at!==GEN.at||statSig!==sig||sigNow()!==sig)break;
    if(!pack?.S)continue;
-   const tables=comparisonStats.length?comparisonStats.filter(row=>row.period===period).map(row=>row.S):[S,...SW.values()];
+   const tables=comparisonStats.length?comparisonStats.filter(row=>row.period===period&&(!settings.recheckHalftime||row.previous)).map(row=>row.S):[S,...SW.values()];
    for(const table of new Set(tables))mergeS(table,pack.S);
    bestCache.clear();protocolPoolCache=null;renderCur();
   }
