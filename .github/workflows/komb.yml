@@ -1,5 +1,8 @@
 name: KOMB uretec (surekli tarama, artimli)
 on:
+  push:
+    branches: [main]
+    paths: [scripts/komb_uretec.js]
   workflow_dispatch:
     inputs:
       zorla:
@@ -28,7 +31,8 @@ jobs:
           git checkout FETCH_HEAD -- gen.json || echo "gen.json yok"
           git checkout FETCH_HEAD -- komb || echo "komb yok (ilk tarama)"
       - name: KOMB uretec (artimli; yeni veri yoksa cikar)
-        run: FORCE="${{ inputs.zorla }}" node --max-old-space-size=10000 scripts/komb_uretec.js sts-data.json gen.json komb | tee komb.log
+        shell: bash
+        run: FORCE="${{ github.event_name == 'push' && '1' || inputs.zorla }}" node --max-old-space-size=10000 scripts/komb_uretec.js sts-data.json gen.json komb | tee komb.log
       - name: Ozet
         run: cat komb/rapor.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Hazir hesap (yeni urunler dahil) ve yayin

@@ -1,8 +1,8 @@
 /* KOMB üreteci (kombinasyon / ana-alt protokol keşfi) — GitHub Actions: komb.yml
    Ne yapar: uygulamanın etken hücrelerini (İÖ/İG/GD/ÖK/2P × pencere × taraf × dönem + protokol olasılık hücreleri: O/X/L/Ş) eşik koşullarına çevirir;
-   her tür×sınıf için koşulları 1 → 2 → 3 etkenli kesişimlere matematikle genişletir (ışın araması); eğitimde en iyi adayları EĞİTİM DIŞI doğrulama
+   her tür×sınıf için koşulları 1–5 etkenli kesişimlere matematikle genişletir (ışın araması); eğitimde en iyi adayları EĞİTİM DIŞI doğrulama
    döneminde sınar (n≥25, iki yarının ikisinde taban üstü, %95 Wilson alt sınır > doğrulama tabanı); geçenleri ürün (gen.json, g="KOMB") yapar.
-   1 etken = ana protokol, 2-3 etken = alt protokol. Dönemsel sonuç verenler de eklenir (genel başarı şartı yok), ama doğrulamayı geçmek şart.
+   1 etken = ana protokol, 2–5 etken = alt protokol. Dönemsel sonuç verenler de eklenir (genel başarı şartı yok), ama doğrulamayı geçmek şart.
    Karıştırılmış etiketle (aynı ay içinde karıştırma) aynı arama yapılır: şansla geçen aday sayısı raporlanır.
    Artımlı: komb/durum.json son işlenen maç gününü ve ürün anahtarlarını tutar; yeni veri (≥7 gün) yoksa çıkar; varsa yeni kesim noktasıyla yeniden arar,
    eski ürünler kalır (kendi kesim tarihleriyle ölçülür), aynı kural tekrar eklenmez, her ürünün test sayıları yeni maçlarla güncellenir.
@@ -94,7 +94,29 @@ const pc32 = v => { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v
       for (let w = 0; w < W; w++) { const x = r.b[w] & r1.b[w]; b[w] = x; if (x) { n += pc32(x); h += pc32(x & yb[w]); } } tried++;
       if (n >= 40 && h / n > baseT * 1.08) { const key = [...r.ids, id].sort().join(","); if (seenK.has(key)) continue; seenK.add(key); lvl3.push({ ids: [...r.ids, id], b, n, h, s: score(n, h) }); } }
     lvl3.sort((a, b) => b.s - a.s);
-    const cand = [...top1.slice(0, 60), ...top2.slice(0, 60), ...lvl3.slice(0, 60)];
+    const extend = (beam, depth) => {
+      const next = [], seen = new Set();
+      for (const r of beam.slice(0, 60)) {
+        for (const single of top1.slice(0, 80)) {
+          const id = single.ids[0], condition = conds[id];
+          if (r.ids.some(j => conds[j].c === condition.c)) continue;
+          const ids = [...r.ids, id].sort((a, b) => a - b), key = ids.join(",");
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const bits = new Int32Array(W);
+          let n = 0, h = 0;
+          for (let w = 0; w < W; w++) {
+            const x = bits[w] = r.b[w] & condition.b[w];
+            if (x) { n += pc32(x); h += pc32(x & yb[w]); }
+          }
+          tried++;
+          if (n >= 40 && h / n > baseT * (1 + .02 * (depth + 1))) next.push({ ids, b: bits, n, h, s: score(n, h) });
+        }
+      }
+      return next.sort((a, b) => b.s - a.s).slice(0, 60);
+    };
+    const lvl4 = extend(lvl3, 4), lvl5 = extend(lvl4, 5);
+    const cand = [...top1.slice(0, 60), ...top2.slice(0, 60), ...lvl3.slice(0, 60), ...lvl4, ...lvl5];
     // doğrulama: eğitim dışı
     const fire = (r, i) => { for (const id of r.ids) { const cd = conds[id], x = cols[cd.c][i]; if (!(x === x) || (cd.ge ? x < cd.th : x > cd.th)) return false; } return true; };
     const stat = (r, ix) => { let n = 0, h = 0; for (const i of ix) if (fire(r, i)) { n++; h += y[i]; } return [n, h]; };
@@ -102,8 +124,25 @@ const pc32 = v => { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v
     for (const r of cand) { const [n1, h1] = stat(r, va1), [n2, h2] = stat(r, va2), n = n1 + n2, h = h1 + h2;
       if (n >= 25 && n1 >= 8 && n2 >= 8 && h1 / n1 > baseV1 && h2 / n2 > baseV2 && wil(h, n, 1.645) > baseV && r.h / r.n > baseT) pass.push({ ...r, n1, h1, n2, h2, nv: n, hv: h }); }
     pass.sort((a, b) => wil(b.hv, b.nv) - wil(a.hv, a.nv));
-    // yinelenenleri ele (ateşleme kümeleri ≥%80 örtüşüyorsa en iyisi kalır), sınıf başına en fazla 3
-    const keep = []; for (const r of pass) { if (keep.length >= 3) break; let dup = false; for (const q of keep) { let a = 0, u = 0; for (let w = 0; w < W; w++) { a += pc32(r.b[w] & q.b[w]); u += pc32(r.b[w] | q.b[w]); } if (u && a / u > .8) { dup = true; break; } } if (!dup) keep.push(r); }
+    // Önce 1–3 etkenli ürünler, ardından farklı çalışan en fazla üç 4–5 etkenli aday.
+    const keep = [];
+    for (const group of [pass.filter(r => r.ids.length <= 3), pass.filter(r => r.ids.length >= 4)]) {
+      let added = 0;
+      for (const r of group) {
+        if (added >= 3) break;
+        const duplicate = keep.some(q => {
+          let common = 0, union = 0;
+          for (let w = 0; w < W; w++) {
+            common += pc32(r.b[w] & q.b[w]);
+            union += pc32(r.b[w] | q.b[w]);
+          }
+          return union > 0 && common / union > .8;
+        });
+        if (duplicate) continue;
+        keep.push(r);
+        added++;
+      }
+    }
     const prods = keep.map(r => { const [nt, ht] = stat(r, te); return { rule: r.ids.map(id => [cn[conds[id].c], conds[id].ge, +conds[id].th.toPrecision(6)]), depth: r.ids.length, trN: r.n, trH: r.h, v1: [r.n1, r.h1], v2: [r.n2, r.h2], nv: r.nv, hv: r.hv, te: [nt, ht], baseT, baseV, baseV1, baseV2, baseTe }; });
     return { tried, validated: cand.length, passed: pass.length, prods, baseT, baseV, baseTe, nTr: tr.length, nVa: va.length, nTe: te.length };
   }
