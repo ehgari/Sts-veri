@@ -295,6 +295,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   <h3>Hesap</h3>
   <div class="small" id="calcStatus"></div>
   <button class="btn" id="btnHalftime" onclick="fillHalftime()">Eksik ilk yarı skorlarını tamamla</button><div class="small" id="halftimeStatus" style="white-space:pre-line" aria-live="polite"></div>
+  <button class="btn" id="btnOfflineCalc" onclick="calculateOffline()">Çevrimdışı hesapla</button>
   <button id="btnRecalc" class="btn btn-acc" onclick="recalcNow()">Hesapla / Yenile</button>
   <div class="small">GitHub’daki üretimleri alır ve seçili dönemin başarı hesabını günceller.</div>
  </div>
@@ -795,14 +796,14 @@ function genCut(b){let g=gmap().get(b);if(!g)return Infinity;return g.cut??-Infi
 /* Sayım: list (eskiden yeniye). cond: koşullu anahtarlar (tür|sonuç) da tutulsun mu. R yoksa yeni nesne. */
 async function statsAdd(R,list,n,mode,cond,label,fcut){
  if(fcut===undefined)fcut=Infinity;
- let o=new Int8Array(ET.length);
+ let o=new Int8Array(ET.length),lastYield=Date.now();
  for(let i=0;i<list.length;i++){
   let m=list[i],L=leagueOf(m),A=actOf(m),fw=tOf(m)>=fcut;
   predsMode(m,n,mode).forEach((pr,b)=>{if(mode==="all"&&isGen(b)&&tOf(m)<=genCut(b))return; /* üretilmiş protokol, formülünün kurulduğu maçlarda ölçülmez */
    evalFast(pr,A,o,m);
    for(let j=0;j<ET.length;j++){let r=o[j];if(r<0)continue;let t=ET[j];addS(R,"*",b,t,r,fw);if(L&&j<18)addS(R,L,b,t,r,fw); /* yeni A/Ü türleri sadece genel sayılır (dosya boyutu) */
     if(cond&&CK[t]){let k=keyOf(pr,t);if(k){addS(R,"*",b,t+"|"+k,r,fw);if(L)addS(R,L,b,t+"|"+k,r,fw);}}}});
-  if(i%300===0){if(label!==null)setBusy((label||"Protokol başarıları hesaplanıyor")+"... "+i+"/"+list.length,i/list.length);await tick();}
+  if(i%300===0||Date.now()-lastYield>32){if(label!==null)setBusy((label||"Protokol başarıları hesaplanıyor")+"... "+i+"/"+list.length,i/list.length);await tick();lastYield=Date.now();}
  }
  return R;
 }
@@ -2852,6 +2853,27 @@ function renderCalcStatus(){
  const at=settings.calcAt?formatDateTime(new Date(settings.calcAt).toISOString()):"Henüz hesaplanmadı";
  el.textContent=`Son hesap: ${at} · ${count} biten maç`;
 }
+async function calculateOffline(){
+ if(busy||genBusy||isFetching)return toast("Zaten çalışıyor");
+ if(!uniqFinished.length)return toast("Önce maç verisini yükleyin");
+ const per=selectedPeriod()==="auto"?"4y":selectedPeriod(),win=selectedWindow()||9;
+ const job=$("btnOfflineCalc"),key=statKeyOf(per,win);
+ busy=true;stopReq=false;job.disabled=true;jobUI();
+ try{
+  const list=periodList(per),cut=cutOf(list),fwd=fwdCut(per);
+  const result=await statsAdd({},list,win,"fixed",true,"Hesaplama protokolleri",fwd);
+  if(GEN.list.length)await statsAdd(result,list,WMAX,"gen",true,"Üreteç protokolleri",fwd);
+  await tick();
+  const info={count:list.length,period:per,pre:false},rid=recIds(list,cut);
+  await IDB.kset("S|"+key,{jl:packS(result),info,cut,rid});
+  settings.scIdx=[...new Set([...(settings.scIdx||[]),key])].slice(-40);
+  settings.calcAt=Date.now();storeSmall();
+  memPut(key,{S:result,statInfo:info,cut,rid});
+  statSig="";SW.clear();bestCache.clear();
+  toast("Çevrimdışı hesap tamamlandı · Son "+win+" · "+periodLabel(per));
+ }catch(error){toast(isStop(error)?"Durduruldu":"Hesap alınamadı: "+error.message);}
+ finally{busy=false;stopReq=false;job.disabled=false;jobUI();await computeStats();renderAll();}
+}
 async function recalcNow(){
  if(busy||genBusy||isFetching||$("btnAuto").disabled)return toast("Zaten çalışıyor");
  if(!matches.length)return toast("Önce maç verisini indir veya yükle");
@@ -3018,7 +3040,7 @@ async function importFiles(e){
  if(backup){await restoreBackup(backup);log.push("Yedek geri yüklendi");}
  let yeni=upsert(all);
  $("histStatus").innerHTML=log.map(esc).join("<br>")+"<br><b>Yeni: "+yeni.toLocaleString("tr-TR")+" · Toplam: "+matches.length.toLocaleString("tr-TR")+"</b>";
- await afterDataChange(all,true);toast("Yüklendi: +"+yeni);
+ await afterDataChange(all,!backup||all.length>0);toast("Yüklendi: +"+yeni);
 }
 
 /* ---------- ESPN (API dışı, ücretsiz): geçmiş boşluk günleri ve ±3/±7 gün ---------- */
@@ -3217,8 +3239,17 @@ async function fetchRecent(){
 }
 
 /* ---------- Yedek ---------- */
-function exportData(){
- let blob=new Blob([JSON.stringify({matches:matches.map(clean),picks,psel,saved,settings:{...settings,apiKey:undefined},boosts})],{type:"application/json"});
+async function exportData(){
+ const tables={};
+ for(const key of settings.scIdx||[]){
+  try{const item=await IDB.kget("S|"+key);if(item?.jl||item?.j)tables[key]=item;}catch(error){console.warn(error);}
+ }
+ const contexts=comparisonStats.length?comparisonStats:[...SW].map(([win,S])=>({period:F.period,win,S,count:statInfo.count,previous:statInfo.previous}));
+ if(statSig)for(const c of contexts){
+  const key=statKeyOf(c.period,c.win);
+  if(!tables[key]&&c.S&&c.count)tables[key]={jl:packS(c.S),info:{count:c.count,period:c.period,previous:!!c.previous},cut:cutOf(uniqFinished),rid:[]};
+ }
+ let blob=new Blob([JSON.stringify({matches:matches.map(clean),picks,psel,saved,settings:{...settings,apiKey:undefined},boosts,measurementBackup:{version:PRE_VER,catalog:GEN,tables}})],{type:"application/json"});
  let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sts-yedek-"+ymd(new Date())+".json";a.click();settings.lastBackup=Date.now();storeSmall();renderBackupHint();toast("Yedek indirildi");
 }
 async function restoreBackup(d){
@@ -3226,7 +3257,17 @@ async function restoreBackup(d){
  let key=settings.apiKey;settings={...settings,...(d.settings||{})};if(key)settings.apiKey=key;
  if(!d.settings?.protocolFamilyFilterV185||!Array.isArray(settings.psel))settings.psel=[];
  settings.protocolFamilyFilterV185=1;
- await IDB.clear();matches=[];upsert(d.matches.map(m=>({...m,src:m.src||"json"})));await IDB.put(matches.map(clean));
+ await IDB.clear();await clearStatCache();matches=[];
+ upsert(d.matches.map(m=>({...m,src:m.src||"json"})));await IDB.put(matches.map(clean));
+ const backup=d.measurementBackup;
+ if(backup?.version===PRE_VER&&Array.isArray(backup.catalog?.list)&&Number.isFinite(backup.catalog.ver)){
+  GEN=backup.catalog;
+  try{localStorage.setItem(GENKEY,JSON.stringify(GEN));}catch(error){console.warn(error);}
+  for(const [name,table] of Object.entries(backup.tables||{}).slice(-40)){
+   if(!name.startsWith("p17|"+PRE_VER+"|"+GEN.ver+"|")||!(table?.jl||table?.j)||!Number.isFinite(table.info?.count))continue;
+   await IDB.kset("S|"+name,table);settings.scIdx.push(name);
+  }
+ }
  loadSettings();storeSmall();
 }
 async function clearData(){
