@@ -365,16 +365,22 @@ function storeSmall(){
  localStorage.setItem(SETTINGSKEY,JSON.stringify(settings));localStorage.setItem(BOOSTKEY,JSON.stringify(boosts));
 }
 function applyWindowPreferences(prefs,filters){
- const legacy=!prefs.windowAutoV2;
- if(legacy&&Number(prefs.defs?.win)===9)prefs.defs.win=0;
+ const legacyNine=!prefs.windowAutoV2,legacyEight=!prefs.windowAutoV3;
+ if(legacyNine&&Number(prefs.defs?.win)===9)prefs.defs.win=0;
  for(const page of FPAGES){
   const defaults=prefs.defsP?.[page];
-  if(legacy&&Number(defaults?.win)===9)defaults.win=0;
+  const resetEight=legacyEight&&(page==="protocols"||page==="picks");
+  if(legacyNine&&Number(defaults?.win)===9)defaults.win=0;
+  if(resetEight&&Number(defaults?.win??prefs.defs?.win)===8){
+   const pages=prefs.defsP||(prefs.defsP={});
+   (pages[page]||(pages[page]={})).win=0;
+  }
   const win=Number(filters[page].win);
-  filters[page].win=Number.isInteger(win)&&win>=1&&win<=10&&!(legacy&&win===9)?win:0;
+  const valid=Number.isInteger(win)&&win>=1&&win<=10;
+  filters[page].win=valid&&!(legacyNine&&win===9)&&!(resetEight&&win===8)?win:0;
  }
  prefs.FT=filters;
- if(legacy){prefs.windowAutoV2=1;storeSmall();}
+ if(legacyNine||legacyEight){prefs.windowAutoV2=1;prefs.windowAutoV3=1;storeSmall();}
 }
 /* v185: eski sürümlerden kalan, kapalı özetin arkasında görünmeden protokol listesini sıfırlayan aile filtresini bir kez temizle. */
 if(!settings.protocolFamilyFilterV185){settings.psel=[];settings.protocolFamilyFilterV185=1;storeSmall();}
@@ -1225,7 +1231,7 @@ const SLN2={all:"son 1 yıl",w10:"son 10 hafta"};
 function describe(b){
  const windows=gmap().get(b)?.windowMatch;
  if(windows)return pn(FAMS[windows.family]+"9").replace(/9$/,"")+" · Son "+windows.ns.join(", ")+" maçta aynı tahmin";
- if(isGen(b)){let g=GEN.list.find(x=>x.code===b);return g?gnTxt(genDesc(g))+(isAltG(g)?"":" Ana protokol: filtre yok, ölçülen tüm maçlar; alt protokolleri ayrı sayılır.")+(g.won&&g.won.length?` Kazandığı birleşimler (${g.nw||g.won.length}): `+g.won.slice(0,4).map(w=>`${tgtName(w[0])} · son ${w[1]} · ${SLN2[w[2]]} %${w[3]}`).join("; "):""):"";}
+ if(isGen(b)){let g=GEN.list.find(x=>x.code===b);return g?gnTxt(genDesc(g))+(isListedAlt(g)?"":" Ana protokol: alt protokolleri ayrı sayılır.")+(g.won&&g.won.length?` Kazandığı birleşimler (${g.nw||g.won.length}): `+g.won.slice(0,4).map(w=>`${tgtName(w[0])} · son ${w[1]} · ${SLN2[w[2]]} %${w[3]}`).join("; "):""):"";}
  let k=famOf(b),n=String(winOf(b));return (DESC[k]||"").replaceAll("{n}",n);
 }
 
@@ -1890,16 +1896,16 @@ function renderProtocols(){
   const g=gmap().get(x.b)?.g||pn(x.b).split("-")[0];
   (byG.get(g)||byG.set(g,[]).get(g)).push(x);
  });
- const totalMain=GEN.list.filter(g=>!isAltG(g)).length,totalAlt=GEN.list.length-totalMain;
+ const totalMain=GEN.list.filter(g=>!isListedAlt(g)).length,totalAlt=GEN.list.length-totalMain;
  const mini=()=>[...new Set([...GENS,...byG.keys()])].map(g=>{
-  const entries=GEN.list.filter(x=>x.g===g),main=entries.filter(x=>!isAltG(x)).length;
+  const entries=GEN.list.filter(x=>x.g===g),main=entries.filter(x=>!isListedAlt(x)).length;
   const measured=(byG.get(g)||[]).filter(x=>!x.r.low);
   const top=measured.reduce((max,x)=>Math.max(max,x.r.pct),0);
   return `<div class="pc-mini"><span>${esc(g)}</span><span class="muted">${main} ana · ${entries.length-main} alt · ${measured.length} ölçülen${measured.length?" · En yüksek %"+top.toFixed(1):""}</span></div>`;
  }).join("");
  const VER=DATA_PROTOCOLS;
  let body=(ui.scope==="boost"&&rows.length?`<button class="btn btn-red" style="margin-bottom:8px" onclick="resetBoost()">Tüm güçlendirmeleri sıfırla</button>`:"")+
-  (rows.length?sec("Üreteçler",GENS.length,mini,"gen")+sec("Ana protokoller (üreteç ürünleri)",gens.filter(x=>!isAlt1(x.b)).length+"/"+totalMain,()=>lim(gens.filter(x=>!isAlt1(x.b)),"alt"),"alt")+sec("Alt protokoller (koşullu: lig, uyum, dönem; UY-DA destek uyumu)",gens.filter(x=>isAlt1(x.b)).length+"/"+totalAlt,()=>lim(gens.filter(x=>isAlt1(x.b)),"alt2"),"alt2")
+  (rows.length?sec("Üreteçler",GENS.length,mini,"gen")+sec("Ana protokoller (üreteç ürünleri)",gens.filter(x=>!isAlt1(x.b)).length+"/"+totalMain,()=>lim(gens.filter(x=>!isAlt1(x.b)),"alt"),"alt")+sec("Alt protokoller (koşul, çoklu etken, uyum)",gens.filter(x=>isAlt1(x.b)).length+"/"+totalAlt,()=>lim(gens.filter(x=>isAlt1(x.b)),"alt2"),"alt2")
    +sec("Hesaplama kartları (ana protokoller)",fams.length+"/"+FAMS.length,()=>lim(fams,"fam"),"fam")
    +sec("Veri Protokolü",Object.keys(VER).length,()=>Object.entries(VER).map(([k,v])=>`<div class="pc-mini"><span>${k}</span><span class="muted">${v}</span></div>`).join(""),"ver"):'<div class="empty">'+(ui.scope==="saved"?"Henüz seçili protokol yok. ☆ ile seç.":ui.scope==="boost"?"Güçlendirilen protokol yok.":"Protokol yok. Önce geçmiş veri yükleyin.")+'</div>');
  const uyH=filterRegistry(true)+filterRegistry(false);
@@ -2639,7 +2645,10 @@ async function titDiscover(rows,nF,h2,tw,cutT,keys,added){
    kendi koşulunun maçlarında anadan belirgin iyi tutması. Yüzdesi sadece koşulun maçlarından; ana yüzdeye karışmaz. Adı: ÜRETEÇ-PROTOKOL-TÜR.no+KOŞUL.
    Destek uyumu (UY-DA): başarılı alt protokollerden en az k tanesi aynı sonucu verince yeni bir ana protokol. Sızıntısız: ürünler sadece kuruldukları tarihten sonraki maçlarda ölçülür. */
 const INTL_RE=/UEFA|Champions|Europa|Conference|World|Nations|Copa|Libertadores|Sudamericana|Euro |International|Friendl|AFC|CAF|CONCACAF|Cup Qual|Qualif/i;
-const isAlt1=b=>{let g=gmap().get(b);return !!g&&isAltG(g);};
+function isListedAlt(g){
+ return isAltG(g)||(g.g==="KOMB"&&((KPMAP.get(g.code)||g.kb)?.e?.r?.length||0)>1);
+}
+const isAlt1=b=>{const g=gmap().get(b);return !!g&&isListedAlt(g);};
 const isAltG=g=>!!(g.alt||g.uya||g.agn),gTT=g=>g.t==="skor"?"fs":g.t;
 let _gl=null,_gn=-1,_gm=null,_ga=[],_gu=[],_gx=[];
 function gmap(){if(_gl!==GEN.list||_gn!==GEN.list.length){_gl=GEN.list;_gn=GEN.list.length;_gm=new Map();_ga=[];_gu=[];_gx=[];for(const g of GEN.list){_gm.set(g.code,g);if(g.alt)_ga.push(g);else if(g.uya)_gu.push(g);else if(g.agn)_gx.push(g);}}return _gm;}
@@ -2933,6 +2942,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  if(!FT[pg]){if(pg==="prefs")renderPrefs();if(pg==="settings")renderCalcStatus();return;}
  let sw=pg!==curPage;if(sw){(ui.exP||(ui.exP={}))[curPage]=ui.exact;ui.exact=pg in ui.exP?ui.exP[pg]:!!(settings.fdef||{}).exact;curPage=pg;F=FT[pg];}
  renderTop();renderStatic();
+ if(pg==="picks"&&statSig&&!busy&&!genBusy&&!isFetching)finishStats();
  if(pg==="protocols")refreshProtocolMeasurements().catch(console.warn);
  if((pg!=="picks"||F.custom||F.matched)&&statSig!==sigNow()){refresh().catch(e=>{if(!isStop(e))toast(e.message);});return;} /* sadece pencere/dönem farklıysa yeniden hesap; yoksa kayıtlı sonuç kullanılır */
  renderPage(pg);
@@ -3351,6 +3361,7 @@ async function restoreBackup(d){
  if(d.settings?.FT){
   const restored=Object.fromEntries(FPAGES.map(page=>[page,{...FDEF,...d.settings.FT[page]}]));
   settings.windowAutoV2=d.settings.windowAutoV2;
+  settings.windowAutoV3=d.settings.windowAutoV3;
   applyWindowPreferences(settings,restored);
   FT=restored;F=FT[curPage];ui.dr={};
  }
