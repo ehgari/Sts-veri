@@ -2884,6 +2884,7 @@ async function calculateOffline(){
 async function recalcNow(){
  if(busy||genBusy||isFetching||$("btnAuto").disabled)return toast("Zaten çalışıyor");
  if(!matches.length)return toast("Önce maç verisini indir veya yükle");
+ if(selectedPeriod()==="auto")return calculateOffline();
  if(settings.recheckHalftime){
   if(ui.readyCheckBusy)return;
   ui.readyCheckBusy=true;
@@ -2899,7 +2900,6 @@ async function recalcNow(){
   return;
  }
  const period=selectedPeriod(),win=selectedWindow();
- if(period==="auto")return calculateOffline();
  const windows=win?[win]:WINS;
  busy=true;stopReq=false;jobUI();
  try{
