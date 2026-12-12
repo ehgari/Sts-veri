@@ -365,14 +365,16 @@ function storeSmall(){
  localStorage.setItem(SETTINGSKEY,JSON.stringify(settings));localStorage.setItem(BOOSTKEY,JSON.stringify(boosts));
 }
 function applyWindowPreferences(prefs,filters){
- const legacy=!prefs.windowAutoV1;
+ const legacy=!prefs.windowAutoV2;
+ if(legacy&&Number(prefs.defs?.win)===9)prefs.defs.win=0;
  for(const page of FPAGES){
+  const defaults=prefs.defsP?.[page];
+  if(legacy&&Number(defaults?.win)===9)defaults.win=0;
   const win=Number(filters[page].win);
-  const fallback=Number(prefs.defsP?.[page]?.win??prefs.defs?.win??0);
-  filters[page].win=Number.isInteger(win)&&win>=1&&win<=10&&!(legacy&&win===9&&fallback===0)?win:0;
+  filters[page].win=Number.isInteger(win)&&win>=1&&win<=10&&!(legacy&&win===9)?win:0;
  }
  prefs.FT=filters;
- if(legacy){prefs.windowAutoV1=1;storeSmall();}
+ if(legacy){prefs.windowAutoV2=1;storeSmall();}
 }
 /* v185: eski sürümlerden kalan, kapalı özetin arkasında görünmeden protokol listesini sıfırlayan aile filtresini bir kez temizle. */
 if(!settings.protocolFamilyFilterV185){settings.psel=[];settings.protocolFamilyFilterV185=1;storeSmall();}
@@ -3264,7 +3266,7 @@ async function restoreBackup(d){
  let key=settings.apiKey;settings={...settings,...(d.settings||{})};if(key)settings.apiKey=key;
  if(d.settings?.FT){
   const restored=Object.fromEntries(FPAGES.map(page=>[page,{...FDEF,...d.settings.FT[page]}]));
-  settings.windowAutoV1=d.settings.windowAutoV1;
+  settings.windowAutoV2=d.settings.windowAutoV2;
   applyWindowPreferences(settings,restored);
   FT=restored;F=FT[curPage];ui.dr={};
  }
